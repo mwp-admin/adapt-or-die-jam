@@ -1,5 +1,5 @@
 import type { SceneId, SceneParams } from '../app/SceneManager';
-import { getMeta } from '../meta';
+import { getMeta, type Town } from '../meta';
 import { el } from '../ui/Hud';
 import { button, type DebugSection } from './DebugPanel';
 
@@ -24,6 +24,25 @@ export function sceneSection(host: SceneDebugHost): DebugSection {
       return () => {
         const p = host.player();
         info.textContent = `${host.build} · ${host.active()} · ${host.fps()} fps · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}`;
+      };
+    },
+  };
+}
+
+/** Save/economy cheats on the Town: resources, unlock everything, wipe the save. */
+export function townSection(town: Town): DebugSection {
+  return {
+    title: 'Town',
+    build(body) {
+      const info = el('div', { className: 'dbg-info' });
+      body.append(info);
+      body.append(
+        button('Give 100 of each resource', () => town.debugGive(100)),
+        button('Unlock all buildings + upgrades', () => town.debugUnlockAll()),
+        button('Reset save', () => town.debugReset()),
+      );
+      return () => {
+        info.textContent = [...getMeta().resources.keys()].map((r) => `${r} ${town.resource(r)}`).join(' · ');
       };
     },
   };

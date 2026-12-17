@@ -3,7 +3,7 @@ import { FixedLoop } from './app/FixedLoop';
 import { type SceneId, type SceneParams, SceneManager } from './app/SceneManager';
 import { BUILD, buildLabel } from './build';
 import { DebugPanel } from './debug/DebugPanel';
-import { sceneSection } from './debug/sections';
+import { sceneSection, townSection } from './debug/sections';
 import { Input } from './input/Input';
 import { type Town, getTown } from './meta';
 import { Prompt } from './ui/Hud';
@@ -111,6 +111,7 @@ debug.addSection(
     build: buildLabel(BUILD),
   }),
 );
+debug.addSection(townSection(save));
 
 window.__game = {
   debug,
