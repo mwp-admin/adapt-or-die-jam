@@ -1,0 +1,8 @@
+{ "id": "harpoon", "tags": ["secondary", "ranged", "spear", "harpoon"], "priority": 0, "cooldown": 3,
+  "states": [
+    { "name": "windup", "duration": 0.12, "steer": 0.2, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "throw", "duration": 0.08, "steer": 0, "face": "lock",
+      "effects": [ { "type": "projectile", "damage": 10, "speed": 34, "size": 0.35, "range": 11, "knockback": 0, "pull": 6, "color": "#ffe27a", "trailLife": 0.8, "trailWidth": 0.8, "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.8 } ] },
+    { "name": "recover", "duration": 0.3, "steer": 0.5, "interruptible": true } ] }

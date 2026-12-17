@@ -41,6 +41,8 @@ export interface Projectile extends Transient {
   /** tail length and width relative to data/tuning/trails.json */
   trailLife: number;
   trailWidth: number;
+  /** metres the germ it hits is dragged toward the owner (0 = none) */
+  pull: number;
   color?: string;
 }
 
@@ -120,6 +122,22 @@ export const ZONE_LINGER = 0.6;
 export const ZONE_SFX_EVERY = 2.4;
 
 const CHAIN_RANGE = 8;
+/** A pulled germ stops this far short of the owner's centre, beyond both radii. */
+const PULL_GAP = 0.3;
+
+/** Drags `target` up to `metres` toward `owner`, never past touching. Germs with poise are too heavy to pull. */
+export function pullToward(owner: Character, target: Character, metres: number): void {
+  const health = target.get(HealthComponent);
+  if (!health.alive || health.poise > 0) return;
+  const orb = owner.get(RigidbodyComponent);
+  const trb = target.get(RigidbodyComponent);
+  const dx = orb.position.x - trb.position.x;
+  const dz = orb.position.z - trb.position.z;
+  const dist = Math.hypot(dx, dz);
+  const room = dist - orb.radius - trb.radius - PULL_GAP;
+  if (room <= 0) return;
+  trb.shove({ x: dx, z: dz }, Math.min(metres, room));
+}
 /** Homing shots only see enemies this close. */
 const HOMING_RANGE = 14;
 
@@ -213,6 +231,7 @@ export class Transients {
         if (Math.hypot(trb.position.x - p.x, trb.position.z - p.z) > p.size + trb.radius) continue;
         p.hit.add(target);
         landHit(p.ctx, p.def, target, p.dir, p.damage, p.knockback);
+        if (p.pull > 0) pullToward(p.ctx.ch, target, p.pull);
         if (typeof p.def.impactSfx === 'string') this.sound(p.def.impactSfx);
         if (p.chain > 0 && this.redirect(p, target)) {
           p.chain--;

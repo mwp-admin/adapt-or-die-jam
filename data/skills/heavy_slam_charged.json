@@ -1,0 +1,14 @@
+{ "id": "heavy_slam_charged", "tags": ["secondary", "melee", "sword", "slam", "charged"], "priority": 0, "cooldown": 4,
+  "states": [
+    { "name": "gather", "duration": 1.2, "exitOn": ["release"], "steer": 0.3, "face": "aim",
+      "tags": { "charge": { "fill": 0.9, "min": 0.25 } },
+      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 1.2, "radius": 5, "arc": 360, "color": "#c69bff" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.6 } ] },
+    { "name": "slam", "duration": 0.14, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "shockwave", "damage": "30 + 45*charge", "radius": "3.4 + 2*charge", "knockback": "10 + 8*charge", "vfx": "shockwave", "color": "#e3ccff",
+                     "onHit": [ { "type": "hitstop", "time": 0.09 }, { "type": "sfx", "sfx": "hit", "pitch": 0.7 } ] },
+                   { "type": "shake", "amount": "0.3 + 0.5*charge" }, { "type": "sfx", "sfx": "slam", "pitch": 0.8 } ] },
+    { "name": "recover", "duration": 0.45, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "follow", "duration": 0.15, "steer": 1, "interruptible": true } ] }

@@ -117,7 +117,11 @@ An effect's final tags = its `type` + its `tags` + the skill's tags (or, if spaw
 
 **`hitstop`** freezes the attacker and victim only (per character), never global time.
 
-Starter types: `swing`, `hitbox`, `projectile`, `shockwave`, `ring`, `lob`, `zone`, `area`, `status` (adds a timed tag to the target, optional `dps`), `damageSelf`, `shake`, `hitstop`, `vfx`, `sfx`.
+Starter types: `swing`, `hitbox`, `projectile`, `shockwave`, `ring`, `lob`, `engulf`, `zone`, `area`, `status` (adds a timed tag to the target, optional `dps`), `damageSelf`, `shake`, `hitstop`, `vfx`, `sfx`.
+
+**`projectile.pull`** drags the germ it hits up to `pull` metres toward the owner (never past touching; germs with `poise` are not pulled): the spear's harpoon. **`engulf`** `{ range, arc, below, heal }` swallows the nearest germ in front whose HP is at or below `below` x max HP (germs with `poise` can't be swallowed): it dies, the owner gets `heal` HP, `onHit` runs on it, and its `hit`/`kill` events carry the tag `engulf` so DNA rules can pay double. No germ weak enough = a whiff.
+
+**Loadout:** `withLoadout(playerDef, weapon, special?)` (`src/game/loadout.ts`) fills the slots from a meta weapon: `primary` = combo + hold, `secondary` = `secondary` + `secondaryHold` (holdTime 0.25), `special` = the DNA-picked special, none = empty. Keys: LMB primary, RMB secondary, Q special, Space/Shift dash.
 
 **`lob`** throws a shot along an arc to a point on the floor and does nothing on the way: `{ "type": "lob", "time": 1.1, "arc": 3.2, "range": 14, "size": 0.45, "color": "#b6ff3a", "vfx": "lob_trail", "impactSfx": "glob_splat", "onGround": [ ... ] }`. It is `time` s in the air and rises `arc` m above the straight line (so gravity = 8 x arc / time²). It lands on the enemy nearest the aim line within `range` (a 60-degree cone), else `range` x 0.75 ahead, never closer than 1.5 m. `onGround` effects spawn at the landing point, through the normal pipeline (tags, procs, mods): a `shockwave` blast and a `zone` puddle, as in `data/skills/lob_acid.json` (the lobber germ) and `data/adaptations/acid_grenade.json` (the same JSON as a proc on `finisher`). The renderer draws a circle on the landing spot that fills as the shot comes down (red when the owner is hostile); `vfx` is a particle recipe trailing the shot.
 

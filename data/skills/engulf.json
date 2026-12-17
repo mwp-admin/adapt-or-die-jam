@@ -1,0 +1,13 @@
+{ "id": "engulf", "tags": ["special", "melee", "engulf"], "priority": 0, "cooldown": 6,
+  "states": [
+    { "name": "open", "duration": 0.18, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.18, "radius": 2.8, "arc": 100, "color": "#ff5fa8" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 1.2 } ] },
+    { "name": "swallow", "duration": 0.12, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 2, "hold": true } },
+      "effects": [ { "type": "engulf", "range": 2.8, "arc": 100, "below": 0.35, "heal": 15, "vfx": "swing", "color": "#ff5fa8",
+                     "onHit": [ { "type": "hitstop", "time": 0.08 }, { "type": "shake", "amount": 0.2 }, { "type": "sfx", "sfx": "hit", "pitch": 0.6 } ] } ] },
+    { "name": "recover", "duration": 0.3, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "follow", "duration": 0.15, "steer": 1, "interruptible": true } ] }

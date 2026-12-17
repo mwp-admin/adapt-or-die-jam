@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type Character, loadContent, SkillAction } from '../core';
 import { readDataDir } from '../core/content/readDataDir';
 import { HealthComponent } from './combat/HealthComponent';
+import { RigidbodyComponent } from './RigidbodyComponent';
 import { stepCharacter } from './combat/HitstopComponent';
 import { PhysicsWorld } from './physics/World';
 import { CONTENT as FIXTURES, DT, makeBody, makeCombat, makeRegistry } from './testkit';
@@ -120,5 +121,94 @@ describe('bow', () => {
     const full = dmg(1, 12);
     expect(full).toBeGreaterThan(quick);
     expect(dmg(1, 24)).toBeGreaterThan(0); // beyond bow_shot's 16 m
+  });
+});
+
+describe('secondaries', () => {
+  it('heavy_slam hits all around and out-damages a sword swing', () => {
+    const a = arena([[0, 2.5], [0, -2.5], [8, 0]]);
+    a.cast('heavy_slam');
+    a.run(0.6);
+    expect(hp(a.targets[0]!)).toBeLessThanOrEqual(2);
+    expect(hp(a.targets[1]!)).toBeLessThanOrEqual(2);
+    expect(hp(a.targets[2]!)).toBe(30);
+  });
+  it('heavy_slam_charged grows with the charge and is cancelled by a quick release', () => {
+    const dmg = (hold: number) => {
+      const a = arena([[0, 3.5]]);
+      a.targets[0]!.ch.get(HealthComponent).maxHp = 500;
+      a.targets[0]!.ch.get(HealthComponent).hp = 500;
+      a.cast('heavy_slam_charged');
+      a.run(hold);
+      (a.p.ac.current as SkillAction).signal('release');
+      a.run(0.6);
+      return 500 - hp(a.targets[0]!);
+    };
+    expect(dmg(0.1)).toBe(0);
+    expect(dmg(1.2)).toBeGreaterThan(dmg(0.5));
+    expect(dmg(0.5)).toBeGreaterThan(0);
+  });
+  it('harpoon drags the germ it hits toward the owner', () => {
+    const a = arena([[0, 8]]);
+    const z0 = a.targets[0]!.ch.get(RigidbodyComponent).position.z;
+    a.cast('harpoon');
+    a.run(0.8);
+    const z1 = a.targets[0]!.ch.get(RigidbodyComponent).position.z;
+    expect(hp(a.targets[0]!)).toBe(20);
+    expect(z0 - z1).toBeGreaterThan(3);
+    expect(z1).toBeGreaterThan(1); // never pulled through the owner
+  });
+  it('harpoon cannot pull a germ with poise', () => {
+    const a = arena([[0, 8]]);
+    a.targets[0]!.ch.get(HealthComponent).poise = 99;
+    a.cast('harpoon');
+    a.run(0.8);
+    expect(a.targets[0]!.ch.get(RigidbodyComponent).position.z).toBeGreaterThan(7.9);
+  });
+  it('volley fires a 5-arrow fan', () => {
+    const a = arena([[0, 8], [4, 8], [-4, 8]]);
+    a.cast('volley');
+    a.run(1);
+    expect(a.targets.filter((t) => hp(t) < 30).length).toBeGreaterThanOrEqual(2);
+    const wide = arena([[0, 8]]);
+    wide.cast('volley_wide');
+    wide.run(0.4);
+    (wide.p.ac.current as SkillAction).signal('release');
+    wide.run(1);
+    expect(hp(wide.targets[0]!)).toBeLessThan(30);
+  });
+});
+
+describe('specials', () => {
+  it('engulf swallows a weakened germ: it dies, the owner heals, and the kill carries the engulf tag', () => {
+    const a = arena([[0, 1.8]]);
+    const h = a.targets[0]!.ch.get(HealthComponent);
+    h.hp = 5;
+    const me = a.p.ch.get(HealthComponent);
+    me.hp = 50;
+    const tags: string[][] = [];
+    a.p.ch.events.on('kill', (e) => tags.push([...(e as { tags: readonly string[] }).tags]));
+    a.cast('engulf');
+    a.run(0.5);
+    expect(h.alive).toBe(false);
+    expect(me.hp).toBe(65);
+    expect(tags[0]).toContain('engulf');
+  });
+  it('engulf does nothing to a healthy germ or one with poise', () => {
+    const a = arena([[0, 1.8], [0.5, 1.8]]);
+    a.targets[1]!.ch.get(HealthComponent).hp = 5;
+    a.targets[1]!.ch.get(HealthComponent).poise = 9;
+    a.cast('engulf');
+    a.run(0.5);
+    expect(a.targets.map(hp)).toEqual([30, 5]);
+  });
+  it('cytokine_burst damages everything near and sets it burning', () => {
+    const a = arena([[0, 4], [-4, 0], [12, 0]]);
+    a.cast('cytokine_burst');
+    a.run(0.8);
+    expect(a.targets[0]!.ch.tags.has('burning')).toBe(true);
+    expect(a.targets[1]!.ch.tags.has('burning')).toBe(true);
+    expect(hp(a.targets[0]!)).toBeLessThan(30);
+    expect(hp(a.targets[2]!)).toBe(30);
   });
 });

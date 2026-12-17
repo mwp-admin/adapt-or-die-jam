@@ -82,6 +82,11 @@ function effectSchema(n: NumSchema): z.ZodType<EffectDef> {
       trailWidth: z.number().min(0).optional(),
       pitch: n.optional(),
       volume: n.optional(),
+      /** projectiles: metres a hit germ is dragged toward the owner (germs with poise are not pulled) */
+      pull: n.optional(),
+      /** engulf: HP the owner gets back, and the fraction of max HP a germ must be at or below to be swallowed */
+      heal: n.optional(),
+      below: n.optional(),
       color: z.string().optional(),
       status: id.optional(),
       /** who a strike hits: the owner's enemies (default) or everyone alive but the owner (blasts) */

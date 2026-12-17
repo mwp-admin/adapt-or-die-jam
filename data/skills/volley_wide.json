@@ -1,0 +1,9 @@
+{ "id": "volley_wide", "tags": ["secondary", "ranged", "bow", "volley", "charged"], "priority": 0, "cooldown": 4,
+  "states": [
+    { "name": "draw", "duration": 0.7, "exitOn": ["release"], "steer": 0.3, "face": "aim",
+      "tags": { "charge": { "fill": 1.5, "min": 0.3 } },
+      "effects": [ { "type": "sfx", "sfx": "windup" } ] },
+    { "name": "loose", "duration": 0.1, "steer": 0.2, "face": "lock",
+      "effects": [ { "type": "projectile", "count": 9, "spread": 11, "damage": "6 + 4*charge", "speed": 26, "size": 0.22, "range": "13 + 4*charge", "knockback": 3, "color": "#fff4b0", "trailLife": 0.6, "trailWidth": 0.5, "impactSfx": "proj_impact" },
+                   { "type": "shake", "amount": 0.18 }, { "type": "sfx", "sfx": "spit", "pitch": 1.1 } ] },
+    { "name": "recover", "duration": 0.3, "steer": 0.6, "interruptible": true } ] }

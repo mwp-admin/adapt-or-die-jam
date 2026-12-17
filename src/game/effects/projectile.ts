@@ -24,7 +24,7 @@ export function originOf(ctx: EffectContext) {
  */
 export function registerProjectile(reg: Registry, combat: CombatWorld): void {
   reg.registerEffect('projectile', {
-    defaults: { count: 1, chain: 0 },
+    defaults: { count: 1, chain: 0, pull: 0 },
     spawn: (ctx, def) => {
       const { pos, dir } = originOf(ctx);
       const count = Math.max(1, Math.round(stat(def, ctx, 'count', 1)));
@@ -53,6 +53,7 @@ export function registerProjectile(reg: Registry, combat: CombatWorld): void {
           trailWidth: stat(def, ctx, 'trailWidth', 1),
           damage: stat(def, ctx, 'damage', 1),
           knockback: stat(def, ctx, 'knockback', 0),
+          pull: stat(def, ctx, 'pull', 0),
           color: def.color as string | undefined,
           hit: new Set(),
         });

@@ -1,0 +1,7 @@
+{ "id": "volley", "tags": ["secondary", "ranged", "bow", "volley"], "priority": 0, "cooldown": 3,
+  "states": [
+    { "name": "draw", "duration": 0.15, "steer": 0.3, "face": "aim" },
+    { "name": "loose", "duration": 0.08, "steer": 0.3, "face": "lock",
+      "effects": [ { "type": "projectile", "count": 5, "spread": 14, "damage": 7, "speed": 26, "size": 0.22, "range": 14, "knockback": 3, "color": "#ffe27a", "trailLife": 0.5, "trailWidth": 0.4, "impactSfx": "proj_impact" },
+                   { "type": "shake", "amount": 0.1 }, { "type": "sfx", "sfx": "spit" } ] },
+    { "name": "recover", "duration": 0.25, "steer": 0.7, "interruptible": true } ] }

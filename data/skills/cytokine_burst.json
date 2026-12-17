@@ -1,0 +1,13 @@
+{ "id": "cytokine_burst", "tags": ["special", "aoe", "cytokine"], "priority": 0, "cooldown": 12,
+  "states": [
+    { "name": "gather", "duration": 0.4, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.4, "radius": 6, "arc": 360, "color": "#ff8a3d" },
+                   { "type": "vfx", "vfx": "flash_white", "duration": 0.4 },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.9 } ] },
+    { "name": "burst", "duration": 0.15, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "shockwave", "damage": 20, "radius": 6, "knockback": 8, "vfx": "shockwave", "color": "#ff8a3d",
+                     "onHit": [ { "type": "status", "status": "burning", "duration": 3, "dps": 8 }, { "type": "sfx", "sfx": "hit", "pitch": 1.2 } ] },
+                   { "type": "shake", "amount": 0.5 }, { "type": "sfx", "sfx": "slam", "pitch": 1.1 } ] },
+    { "name": "recover", "duration": 0.3, "steer": 0.4, "interruptible": true } ] }

@@ -10,7 +10,7 @@ const KEY_BUTTONS: Record<string, Button> = {
   Space: 'dash',
   ShiftLeft: 'dash',
   ShiftRight: 'dash',
-  KeyE: 'special',
+  KeyQ: 'special',
 };
 const MOUSE_BUTTONS: Record<number, Button> = { 0: 'primary', 2: 'secondary' };
 // Standard gamepad mapping: A, B, Y, LT, RT.
