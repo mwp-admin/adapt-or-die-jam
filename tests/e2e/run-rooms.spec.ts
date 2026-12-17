@@ -141,3 +141,28 @@ test('player in the run: keys move them, a chaser bites, acid hurts real HP, dea
   await page.waitForFunction(() => window.__game!.scene() === 'town');
   expect(errors).toEqual([]);
 });
+
+test('an open panel freezes the run: WASD does nothing until it closes', async ({ page }) => {
+  await page.goto('./');
+  await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => {
+    window.__game!.town.setFlag('introSeen');
+    window.__game!.go('run', { incursion: 'lungs' });
+  });
+  await page.waitForFunction(() => window.__game!.scene() === 'run');
+  await frames(page);
+  const x = () => page.evaluate(() => window.__game!.run.scene.playerState()!.x);
+  const x0 = await x();
+
+  await page.evaluate(() => window.__game!.ui.openBuilding('armory'));
+  await page.keyboard.down('KeyD');
+  await frames(page, 30);
+  expect(await x()).toBe(x0);
+
+  await page.keyboard.up('KeyD');
+  await page.keyboard.press('Escape');
+  await page.keyboard.down('KeyD');
+  await frames(page, 30);
+  expect(await x()).toBeGreaterThan(x0);
+  await page.keyboard.up('KeyD');
+});

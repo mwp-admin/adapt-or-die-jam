@@ -60,7 +60,8 @@ export class NpcDialog {
     }
   }
 
-  private finish(): void {
+  /** Close now (Esc, or a scene change); counts as done. */
+  finish(): void {
     if (!this.isOpen) return;
     this.root.classList.remove('open');
     const cb = this.onDone;

@@ -44,6 +44,12 @@ export class UiRoot {
     return this.modal.blocking || this.dialog.isOpen || performance.now() - this.dialogClosedAt < 150;
   }
 
+  /** Drop whatever is up (a scene change starts clean). */
+  closeAll(): void {
+    this.modal.close();
+    this.dialog.finish();
+  }
+
   /** Where the quest arrow should point (an interactable id) or null. */
   get questTarget(): string | null {
     return currentQuest(this.town)?.target ?? null;

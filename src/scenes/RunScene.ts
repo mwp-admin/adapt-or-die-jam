@@ -91,6 +91,7 @@ export class RunScene extends BlockoutScene {
     this.biome = biome;
     this.label = `Run: ${inc?.name ?? this.incursionId}`;
     this.flow = new RunFlow(planRun(biome, inc?.rooms ?? FALLBACK.rooms));
+    this.ctx.ui.closeAll();
     this.ending = false;
     this.deathTimer = -1;
     this.chestLoot = {};
@@ -259,6 +260,8 @@ export class RunScene extends BlockoutScene {
     const rt = this.runtime;
     const sim = this.sim;
     if (!rt || !sim || this.ending) return;
+    // A panel or dialog is up: the fight freezes (PlayerInput listens to the window itself, so Input.blocked can't stop it).
+    if (this.ctx.ui.blocking) return;
     sim.step(dt);
     const { x, z } = sim.position();
     this.mover.reset(x, z);
