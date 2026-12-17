@@ -6,6 +6,8 @@ import { pickSpawns, planRun } from './plan';
 import { RoomRuntime } from './RoomRuntime';
 import { resolveRoom } from './features';
 import { FEATURES } from './schema';
+import { buildEnvRoom } from './envRoom';
+import { placeDecor } from './decor';
 import { worldFiles } from './dataFiles';
 import { metaFiles } from '../../meta/dataFiles';
 import { loadMeta } from '../../meta';
@@ -248,5 +250,64 @@ describe('incursion features', () => {
     expect(bad((r) => delete r.hazards[idx('gust')].push)).toMatch(/gust needs a push/);
     expect(bad((r) => delete r.hazards[idx('mucus')].grip)).toMatch(/mucus needs a grip/);
     expect(bad((r) => delete r.hazards[idx('acid')].damage)).toMatch(/acid needs damage/);
+  });
+});
+
+describe('environment looks (showcase Scene)', () => {
+  it('every biome has a showcase room, a boss arena and scenery', () => {
+    for (const b of W.biomes.values()) {
+      expect(b.showcase, b.id).toBeDefined();
+      expect(b.decor.length, b.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('showcase rooms show only that biome\'s hazards, at most two kinds', () => {
+    const want: Record<string, string[]> = { lungs: ['gust'], gut: ['acid', 'mucus'], marrow: ['spikes'] };
+    for (const [id, kinds] of Object.entries(want)) {
+      const env = buildEnvRoom(W, id);
+      expect(env.room.hazards.map((h) => h.kind).sort()).toEqual([...kinds].sort());
+      env.dispose();
+    }
+  });
+
+  it('boss variant uses the boss arena with only the biome\'s features', () => {
+    const env = buildEnvRoom(W, 'gut', 'boss');
+    expect(env.room.kind).toBe('boss');
+    expect(new Set(env.room.hazards.map((h) => h.kind))).toEqual(new Set(['acid', 'mucus']));
+  });
+
+  it('decor placement is deterministic, off the hazards, spawns and doorways', () => {
+    for (const b of W.biomes.values()) {
+      const room = W.rooms.get(b.showcase!.room)!;
+      for (const d of b.decor) {
+        const a = placeDecor(room, d);
+        expect(placeDecor(room, d)).toEqual(a);
+        expect(a.length, `${b.id}/${d.id}`).toBeGreaterThan(0);
+        for (const s of a) {
+          if (d.zone === 'behind') {
+            expect(Math.abs(s.x) > room.bounds.halfX || s.z < -room.bounds.halfZ, `${d.id} outside the walls`).toBe(true);
+            expect(s.z > room.bounds.halfZ - 1, `${d.id} not on the camera side`).toBe(false);
+          } else {
+            expect(room.hazards.some((h) => Math.abs(h.x - s.x) < h.w / 2 && Math.abs(h.z - s.z) < h.d / 2), `${d.id} on a hazard`).toBe(false);
+            expect(Math.hypot(room.spawns.player.x - s.x, room.spawns.player.z - s.z), `${d.id} on the player`).toBeGreaterThan(1.5);
+            expect(room.spawns.enemies.some((e) => Math.hypot(e.x - s.x, e.z - s.z) < 1.5), `${d.id} on a germ spawn`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it('decor is one draw call per entry', () => {
+    const env = buildEnvRoom(W, 'marrow');
+    const decor = env.view.group.getObjectByName('decor')!;
+    expect(decor.children).toHaveLength(W.biomes.get('marrow')!.decor.length);
+    env.dispose();
+  });
+
+  it('rejects a biome pointing at a missing showcase room', () => {
+    const files = structuredClone(worldFiles) as Record<string, any>;
+    const key = Object.keys(files).find((k) => k.endsWith('lungs.json') && k.includes('/biomes/'))!;
+    files[key].showcase.room = 'nope';
+    expect(loadWorld(files).errors.map(formatWorldError).join()).toMatch(/showcase\.room: unknown room "nope"/);
   });
 });

@@ -41,5 +41,63 @@
     "open_pillars",
     "cross_walls"
   ],
-  "bossRoom": "boss_arena"
+  "bossRoom": "boss_arena",
+  "decor": [
+    {
+      "id": "villi",
+      "shape": "cylinder",
+      "zone": "behind",
+      "count": 30,
+      "color": "#e7a46a",
+      "glow": 0.05,
+      "size": [
+        0.35,
+        0.7
+      ],
+      "height": [
+        2.8,
+        5
+      ]
+    },
+    {
+      "id": "folds",
+      "shape": "sphere",
+      "zone": "behind",
+      "count": 10,
+      "color": "#c98a3d",
+      "glow": 0,
+      "size": [
+        1.6,
+        3
+      ],
+      "height": [
+        2.5,
+        4.5
+      ]
+    },
+    {
+      "id": "chyme",
+      "shape": "sphere",
+      "zone": "floor",
+      "count": 14,
+      "color": "#8a8a2a",
+      "glow": 0.1,
+      "size": [
+        0.3,
+        0.7
+      ],
+      "height": [
+        0.15,
+        0.35
+      ]
+    }
+  ],
+  "showcase": {
+    "room": "showcase_gut",
+    "boss": "boss_arena",
+    "features": [
+      "acid_pool",
+      "mucus_floor"
+    ]
+  }
 }

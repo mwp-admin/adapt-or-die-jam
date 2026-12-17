@@ -41,5 +41,63 @@
     "cross_walls",
     "split_hall"
   ],
-  "bossRoom": "boss_arena"
+  "bossRoom": "boss_arena",
+  "decor": [
+    {
+      "id": "alveoli",
+      "shape": "sphere",
+      "zone": "behind",
+      "count": 22,
+      "color": "#eaf6ff",
+      "glow": 0.15,
+      "size": [
+        1.2,
+        2.6
+      ],
+      "height": [
+        2.5,
+        5.5
+      ]
+    },
+    {
+      "id": "bronchi",
+      "shape": "cylinder",
+      "zone": "behind",
+      "count": 8,
+      "color": "#a9c9de",
+      "glow": 0,
+      "size": [
+        0.5,
+        0.9
+      ],
+      "height": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "bubbles",
+      "shape": "sphere",
+      "zone": "floor",
+      "count": 14,
+      "color": "#ffffff",
+      "glow": 0.25,
+      "size": [
+        0.25,
+        0.55
+      ],
+      "height": [
+        0.3,
+        0.7
+      ]
+    }
+  ],
+  "showcase": {
+    "room": "showcase_lungs",
+    "boss": "boss_arena",
+    "features": [
+      "air_gust",
+      "alveoli_pillar"
+    ]
+  }
 }

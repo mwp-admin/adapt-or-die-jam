@@ -42,6 +42,19 @@ boss rooms need `spawns.boss` (their `enemies` are where its adds appear).
 `floor, wall, obstacle, door{locked,open}, node, rareNode, hazard{acid,spikes,gust,mucus}, chest, background, fog{color,near,far}, ambient{color,intensity}, sun{color,intensity,position}`,
 `rooms` (combat templates, used in order, cycled), `bossRoom`. Biome id = `biome` in `data/meta/incursions/*.json` (lungs, gut, marrow).
 
+**Scenery + showcase (`decor`, `showcase`)**: a biome may list `decor` entries `{id, shape: sphere|cone|cylinder|box|octahedron, zone: behind|floor, count, color, glow, size:[min,max], height:[min,max]}`.
+Each is ONE InstancedMesh (one draw call), placed by a seeded RNG (same room, same look). `behind` = outside the N/E/W walls, tall enough to show over them (alveoli, villi, bone knobs);
+`floor` = flat patches kept off hazards, obstacles, spawns, nodes, chests and doors. Run rooms get it too. `showcase: {room, boss, features}` = the biome's own Scene room (`showcase_<biome>`, 8 germ spawns,
+1-2 hazards) and the arena used for the Boss button, with the hazard features that switch on.
+```ts
+import { buildEnvRoom, loadWorld, worldFiles } from 'src/world/rooms';
+const env = buildEnvRoom(world, 'gut' /* | 'lungs' | 'marrow' */, 'room' /* | 'boss' */);
+scene.add(env.view.group);            // floor, walls, obstacles, hazards, nodes, crate, decor; doors already open
+env.grade(scene, hemiOrAmbient, sun); // background, fog, ambient/hemi, sun from the biome
+env.room.spawns.player / .enemies / .boss   // where to put the player and germs (room coords, centred on 0,0)
+env.dispose();                        // when switching env
+```
+
 ## A run
 `planRun(biome, incursion.rooms)` = the first N combat rooms (cycled) + the boss room. `RunScene` loads them one by one:
 doors lock on entry, open when the room is cleared, walk into the exit strip to go on. After the boss room the run is won.

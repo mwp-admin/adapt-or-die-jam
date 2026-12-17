@@ -1,4 +1,5 @@
-import { Color, type DirectionalLight, type AmbientLight, BoxGeometry, ConeGeometry, Fog, Group, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
+import { Color, type DirectionalLight, type Light, BoxGeometry, ConeGeometry, Fog, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
+import { buildDecor } from './decor';
 import { doorPlug, wallSegments } from './geometry';
 import type { BiomeDef, HazardDef, RoomDef } from './schema';
 
@@ -6,7 +7,7 @@ const mat = (color: string, emissive?: string, k = 0) =>
   new MeshStandardMaterial({ color, ...(emissive ? { emissive, emissiveIntensity: k } : {}) });
 
 /** Tint the shared scene: background, fog, ambient and sun come from the biome, the room templates stay the same. */
-export function applyBiome(scene: Scene, biome: BiomeDef, ambient: AmbientLight, sun: DirectionalLight): void {
+export function applyBiome(scene: Scene, biome: BiomeDef, ambient: Light, sun: DirectionalLight): void {
   scene.background = new Color(biome.background);
   scene.fog = new Fog(biome.fog.color, biome.fog.near, biome.fog.far);
   ambient.color.set(biome.ambient.color);
@@ -55,6 +56,7 @@ export class RoomView {
       this.group.add(crystal);
     }
 
+    this.group.add(buildDecor(room, biome));
     for (const h of room.hazards) this.group.add(hazardMesh(h, biome));
     const chestMat = mat(biome.chest, biome.chest, 0.25);
     for (const c of room.chests) {
@@ -85,6 +87,7 @@ export class RoomView {
       if (o instanceof Mesh) {
         o.geometry.dispose();
         mats.add(o.material as MeshStandardMaterial);
+        if (o instanceof InstancedMesh) o.dispose();
       }
     });
     mats.forEach((m) => m.dispose());

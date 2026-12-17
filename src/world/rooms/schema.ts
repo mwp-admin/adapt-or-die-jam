@@ -95,6 +95,34 @@ export const Room = z.strictObject({
 });
 export type RoomDef = z.infer<typeof Room>;
 
+/**
+ * Scenery for a biome: `count` instances of one shape, drawn as a single InstancedMesh (one draw call).
+ * `behind` = outside the north/east/west walls, tall enough to show over them. `floor` = flat patches on the free floor.
+ * Placement is seeded by room + decor id, so a room always looks the same.
+ */
+export const Decor = z.strictObject({
+  id,
+  shape: z.enum(['sphere', 'cone', 'cylinder', 'box', 'octahedron']),
+  zone: z.enum(['behind', 'floor']),
+  count: z.number().int().min(1).max(60),
+  color,
+  /** 0..1 self-glow in the same colour */
+  glow: n.min(0).max(1).default(0),
+  /** footprint radius range, m */
+  size: z.tuple([n.positive(), n.positive()]),
+  /** height range, m */
+  height: z.tuple([n.positive(), n.positive()]),
+});
+export type DecorDef = z.infer<typeof Decor>;
+
+/** What the showcase Scene shows for this biome: its own room, the boss arena, and the features that switch hazards on. */
+export const BiomeShowcase = z.strictObject({
+  room: id,
+  boss: id,
+  features: z.array(z.enum(FEATURES)),
+});
+export type BiomeShowcaseDef = z.infer<typeof BiomeShowcase>;
+
 export const Biome = z.strictObject({
   id,
   name: z.string().min(1),
@@ -114,5 +142,8 @@ export const Biome = z.strictObject({
   /** combat room templates, used in order and cycled if the incursion has more rooms than this */
   rooms: z.array(id).min(1),
   bossRoom: id,
+  /** scenery, same for every room of this biome */
+  decor: z.array(Decor).max(8).default([]),
+  showcase: BiomeShowcase.optional(),
 });
 export type BiomeDef = z.infer<typeof Biome>;

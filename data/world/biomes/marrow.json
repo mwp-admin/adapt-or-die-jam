@@ -41,5 +41,79 @@
     "split_hall",
     "open_pillars"
   ],
-  "bossRoom": "boss_arena"
+  "bossRoom": "boss_arena",
+  "decor": [
+    {
+      "id": "bone_knobs",
+      "shape": "sphere",
+      "zone": "behind",
+      "count": 18,
+      "color": "#f6f2e6",
+      "glow": 0,
+      "size": [
+        1.0,
+        2.2
+      ],
+      "height": [
+        2.5,
+        5
+      ]
+    },
+    {
+      "id": "bone_shafts",
+      "shape": "cylinder",
+      "zone": "behind",
+      "count": 12,
+      "color": "#e4dcc6",
+      "glow": 0,
+      "size": [
+        0.5,
+        1.0
+      ],
+      "height": [
+        3.5,
+        6.5
+      ]
+    },
+    {
+      "id": "marrow_pools",
+      "shape": "cylinder",
+      "zone": "floor",
+      "count": 6,
+      "color": "#c0583a",
+      "glow": 0.4,
+      "size": [
+        0.6,
+        1.2
+      ],
+      "height": [
+        0.05,
+        0.1
+      ]
+    },
+    {
+      "id": "shards",
+      "shape": "cone",
+      "zone": "floor",
+      "count": 10,
+      "color": "#fffaf0",
+      "glow": 0,
+      "size": [
+        0.2,
+        0.4
+      ],
+      "height": [
+        0.5,
+        1.0
+      ]
+    }
+  ],
+  "showcase": {
+    "room": "showcase_marrow",
+    "boss": "boss_arena",
+    "features": [
+      "bone_spike",
+      "pillar_lanes"
+    ]
+  }
 }

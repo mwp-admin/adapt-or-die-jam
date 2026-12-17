@@ -9,3 +9,5 @@ export { worldFiles } from './dataFiles';
 export { HazardField, ChestSet, type Target, type HazardHit, type ChestBroken, type FloorField } from './extras';
 export { resolveRoom } from './features';
 export { FEATURES, HAZARD_FEATURE, type FeatureId } from './schema';
+export { buildEnvRoom, type EnvRoom } from './envRoom';
+export { placeDecor, buildDecor, type DecorSpot } from './decor';

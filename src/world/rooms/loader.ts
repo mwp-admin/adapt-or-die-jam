@@ -61,6 +61,21 @@ export function loadWorld(files: Record<string, unknown>): { world: WorldContent
       if (!r) errors.push({ file, path: `rooms.${i}`, message: `unknown room "${rid}"` });
       else if (r.kind !== 'combat') errors.push({ file, path: `rooms.${i}`, message: `"${rid}" is a boss room` });
     });
+    if (b.showcase) {
+      const r = rooms.get(b.showcase.room);
+      if (!r) errors.push({ file, path: 'showcase.room', message: `unknown room "${b.showcase.room}"` });
+      else if (r.kind !== 'combat') errors.push({ file, path: 'showcase.room', message: `"${b.showcase.room}" is a boss room` });
+      const sb = rooms.get(b.showcase.boss);
+      if (!sb) errors.push({ file, path: 'showcase.boss', message: `unknown room "${b.showcase.boss}"` });
+      else if (sb.kind !== 'boss') errors.push({ file, path: 'showcase.boss', message: `"${b.showcase.boss}" is not a boss room` });
+    }
+    const ids = new Set<string>();
+    b.decor.forEach((d, i) => {
+      if (ids.has(d.id)) errors.push({ file, path: `decor.${i}.id`, message: `duplicate decor id "${d.id}"` });
+      ids.add(d.id);
+      if (d.size[0] > d.size[1]) errors.push({ file, path: `decor.${i}.size`, message: 'min is above max' });
+      if (d.height[0] > d.height[1]) errors.push({ file, path: `decor.${i}.height`, message: 'min is above max' });
+    });
     const boss = rooms.get(b.bossRoom);
     if (!boss) errors.push({ file, path: 'bossRoom', message: `unknown room "${b.bossRoom}"` });
     else if (boss.kind !== 'boss') errors.push({ file, path: 'bossRoom', message: `"${b.bossRoom}" is not a boss room` });
