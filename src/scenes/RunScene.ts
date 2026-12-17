@@ -65,6 +65,8 @@ export class RunScene extends BlockoutScene {
   encounters = true;
   /** Offer a DNA pick (1 of 3) when a non-boss room is cleared. Placeholder trigger until the DNA meter exists. */
   dnaOffers = true;
+  /** Germ sandbox (`go('run', { sandbox: true })`): no encounter, no DNA offer, doors open. Spawn by id with `spawnNearPlayer`. */
+  sandbox = false;
   /** Where shake/vfx/fx/sfx go (the renderer, audio). Set before entering the run; silent by default. */
   feel?: FeelSink;
 
@@ -97,6 +99,7 @@ export class RunScene extends BlockoutScene {
     }
     this.incursionId = String(params.incursion ?? 'lungs');
     this.bossId = this.ctx.town.bossFor(this.incursionId) ?? undefined;
+    this.sandbox = params.sandbox === true;
     const inc = getMeta().incursions.get(this.incursionId);
     const biome = this.world.biomes.get(inc?.biome ?? FALLBACK.biome) ?? this.world.biomes.get(FALLBACK.biome)!;
     this.biome = biome;
@@ -153,8 +156,26 @@ export class RunScene extends BlockoutScene {
     if (!def) throw new Error(`spawnGerm: no character "${id}"`);
     const ch = spawnGerm(def, g.store, g.registry, this.sim!.world, new Vector3(x, 0, z), g.combat).ch;
     // The incursion's boss drives the HP bar (bossStart/bossHp/bossPhase/bossDead on its events).
-    if ((this.bossId ?? g.store.content.encounters.get(this.incursionId)?.boss) === id) this.ctx.ui.bossBar.track({ on: (type, cb) => ch.events.on(type, cb) });
+    if ((this.bossId ?? g.store.content.encounters.get(this.incursionId)?.boss) === id || (this.sandbox && g.store.content.bosses.has(id))) this.ctx.ui.bossBar.track({ on: (type, cb) => ch.events.on(type, cb) });
     return ch;
+  }
+
+  /** Sandbox/debug: spawn `id` `dist` m in front of the player (facing), or beside them if that is outside the room. */
+  spawnNearPlayer(id: string, dist = 5): Character {
+    const p = this.sim!.position();
+    const f = this.sim!.facing();
+    const len = Math.hypot(f.x, f.z) || 1;
+    return this.spawnGerm(id, p.x + (f.x / len) * dist, p.z + (f.z / len) * dist);
+  }
+
+  /** Sandbox/debug: remove every germ (and boss) still in play. */
+  killAllGerms(): number {
+    const g = this.sim?.game;
+    if (!g) return 0;
+    const germs = [...g.combat.characters].filter((c) => c !== this.sim!.player.ch && c.defId !== 'player');
+    for (const c of germs) this.sim!.removeCharacter(c);
+    this.ctx.ui.bossBar.detach();
+    return germs.length;
   }
 
   /** Take a germ out of the world (the room ended with it alive). */
@@ -282,7 +303,7 @@ export class RunScene extends BlockoutScene {
     });
     runtime.events.on('cleared', () => {
       this.events.emit('roomCleared', { index: flow.index });
-      if (this.dnaOffers && !flow.isBoss) this.offerDna();
+      if (this.dnaOffers && !this.sandbox && !flow.isBoss) this.offerDna();
     });
     runtime.events.on('chest', (b) => {
       view.breakChest(b.index);
@@ -307,9 +328,10 @@ export class RunScene extends BlockoutScene {
       index: flow.index,
       total: flow.plan.length,
     };
-    if (this.encounters) this.encounter?.start(start);
+    if (this.encounters && !this.sandbox) this.encounter?.start(start);
     this.hooks.onRoomStart?.(start);
     this.events.emit('roomStart', start);
+    if (this.sandbox) runtime.clear();
   }
 
   override exit(): void {

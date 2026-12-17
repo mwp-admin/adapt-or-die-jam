@@ -7,7 +7,7 @@ export interface DebugSection {
 }
 
 /**
- * In-game debug overlay, toggled with ` (Backquote) or opened with ?debug.
+ * In-game debug overlay, toggled with ` (Backquote) or opened with ?debug / ?dev / ?sandbox (?sandbox also starts in the germ arena).
  * Systems register sections (scene jump, give resources, unlock all, ...) instead of editing the panel.
  */
 export class DebugPanel {
@@ -20,7 +20,8 @@ export class DebugPanel {
     win.addEventListener('keydown', (e) => {
       if (e.code === 'Backquote') this.toggle();
     });
-    if (new URLSearchParams(win.location.search).has('debug')) this.toggle(true);
+    const q = new URLSearchParams(win.location.search);
+    if (q.has('debug') || q.has('dev') || q.has('sandbox')) this.toggle(true);
   }
 
   get open(): boolean {

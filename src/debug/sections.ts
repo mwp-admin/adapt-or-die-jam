@@ -47,3 +47,50 @@ export function townSection(town: Town): DebugSection {
     },
   };
 }
+
+/** The slice of RunScene the sandbox drives. */
+export interface SandboxHost {
+  active: () => string;
+  /** Enter the sandbox arena (an empty, open room). */
+  enter: () => void;
+  germIds: () => { germs: string[]; bosses: string[] };
+  spawn: (id: string) => void;
+  killAll: () => number;
+  /** Heal the player and toggle the `god` tag. */
+  heal: () => void;
+  god: () => boolean;
+  toggleGod: () => void;
+}
+
+/** Germ sandbox: spawn any germ or boss by id in front of the player, in an empty open room. */
+export function sandboxSection(host: SandboxHost): DebugSection {
+  return {
+    title: 'Germ sandbox',
+    build(body) {
+      const info = el('div', { className: 'dbg-info dbg-sandbox-info' });
+      body.append(info, button('Enter sandbox arena', host.enter));
+      const list = el('div', { className: 'dbg-sandbox-list' });
+      body.append(
+        button('Kill all germs', () => host.killAll()),
+        button('Heal', host.heal),
+        button('Toggle god mode', host.toggleGod),
+        list,
+      );
+      let shown = '';
+      return () => {
+        const inRun = host.active() === 'run';
+        info.textContent = inRun ? `god ${host.god() ? 'ON' : 'off'}` : 'Enter the arena (or any run) to spawn';
+        const { germs, bosses } = host.germIds();
+        const key = `${inRun}|${germs}|${bosses}`;
+        if (key === shown) return;
+        shown = key;
+        list.replaceChildren(
+          el('div', { className: 'dbg-sub', text: 'Germs' }),
+          ...germs.map((id) => button(id, () => inRun && host.spawn(id))),
+          el('div', { className: 'dbg-sub', text: 'Bosses' }),
+          ...bosses.map((id) => button(id, () => inRun && host.spawn(id))),
+        );
+      };
+    },
+  };
+}

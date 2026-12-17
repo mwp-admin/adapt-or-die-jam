@@ -2,8 +2,10 @@ import { WebGLRenderer } from 'three';
 import { FixedLoop } from './app/FixedLoop';
 import { type SceneId, type SceneParams, SceneManager } from './app/SceneManager';
 import { BUILD, buildLabel } from './build';
+import { loadContent } from './core';
+import { dataFiles } from './core/content/dataFiles';
 import { DebugPanel } from './debug/DebugPanel';
-import { sceneSection, townSection } from './debug/sections';
+import { sandboxSection, sceneSection, townSection } from './debug/sections';
 import { Input } from './input/Input';
 import { type Town, getTown } from './meta';
 import { Prompt } from './ui/Hud';
@@ -58,8 +60,12 @@ const run = new RunScene();
 scenes.register(town);
 scenes.register(new MapScene());
 scenes.register(run);
-scenes.go('town');
-if (!save.flag('introSeen')) ui.talk();
+const sandboxUrl = /[?&]sandbox\b/.test(location.search);
+if (sandboxUrl) scenes.go('run', { incursion: 'lungs', sandbox: true });
+else {
+  scenes.go('town');
+  if (!save.flag('introSeen')) ui.talk();
+}
 
 document.getElementById('build')!.textContent = buildLabel(BUILD);
 const label = document.getElementById('scene-label')!;
@@ -112,6 +118,25 @@ debug.addSection(
   }),
 );
 debug.addSection(townSection(save));
+debug.addSection(
+  sandboxSection({
+    active: () => scenes.active?.id ?? '',
+    enter: () => scenes.go('run', { incursion: 'lungs', sandbox: true }),
+    germIds: () => {
+      const g = (run.game?.store.content ?? loadContent(dataFiles).content)!;
+      const bosses = [...g.bosses.keys()];
+      return { germs: [...g.characters.keys()].filter((id) => id !== 'player' && !bosses.includes(id)), bosses };
+    },
+    spawn: (id) => run.spawnNearPlayer(id),
+    killAll: () => run.killAllGerms(),
+    heal: () => run.fight?.hp.revive(),
+    god: () => run.fight?.player.ch.tags.has('god') ?? false,
+    toggleGod: () => {
+      const t = run.fight?.player.ch.tags;
+      if (t) t.has('god') ? t.remove('god') : t.add('god');
+    },
+  }),
+);
 
 window.__game = {
   debug,
