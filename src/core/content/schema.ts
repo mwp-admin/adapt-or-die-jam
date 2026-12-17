@@ -121,6 +121,9 @@ export type StateDef = z.infer<typeof State>;
 export const Skill = z.strictObject({
   id,
   extends: id.optional(),
+  /** display name and one-line description for UI (Gene Lab, tooltips); the id is shown when absent */
+  name: z.string().min(1).optional(),
+  text: z.string().optional(),
   tags: tagList.default([]),
   priority: z.number().int().min(0).max(10).default(0),
   cooldown: Num.default(0),
