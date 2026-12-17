@@ -11,6 +11,7 @@ import {
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
 } from '../world/rooms';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
+import { RunEncounter } from './RunEncounter';
 import { RunSim } from './RunSim';
 
 /** What whoever spawns the germs gets when a room starts. Call `runtime.clear()` (or return 0 from `enemiesAlive`) when it's over. */
@@ -60,6 +61,8 @@ export class RunScene extends BlockoutScene {
   label = 'Run';
   readonly events = new Emitter<RunEvents>();
   hooks: RunHooks = {};
+  /** Spawn the incursion's encounter (data/encounters) in each room. Tests that drive the room by hand switch it off. */
+  encounters = true;
   /** Where shake/vfx/fx/sfx go (the renderer, audio). Set before entering the run; silent by default. */
   feel?: FeelSink;
 
@@ -73,6 +76,7 @@ export class RunScene extends BlockoutScene {
   private ending = false;
   private sim: RunSim | null = null;
   private deathTimer = -1;
+  private encounter: RunEncounter | null = null;
   /** loot from broken chests this run, added to the roll at the end */
   private chestLoot: Record<string, number> = {};
 
@@ -112,6 +116,10 @@ export class RunScene extends BlockoutScene {
       const p = this.sim!.position();
       this.hitChests(p.x + f.x * CHEST_REACH.ahead, p.z + f.z * CHEST_REACH.ahead, CHEST_REACH.radius);
     });
+    this.encounter?.dispose();
+    const layer = new Group();
+    this.three.add(layer);
+    this.encounter = new RunEncounter(this, layer, this.sim.game.store, this.incursionId, inc?.difficulty ?? 1);
     this.loadRoom();
   }
 
@@ -181,6 +189,7 @@ export class RunScene extends BlockoutScene {
   finish(won: boolean): void {
     if (this.ending) return;
     this.ending = true;
+    this.encounter?.end();
     this.hooks.onRoomEnd?.();
     this.events.emit('end', { incursion: this.incursionId, won });
     // Placeholder loot until pickups exist: roll the incursion's budget, then show the summary (nova's UI) and go home.
@@ -236,11 +245,14 @@ export class RunScene extends BlockoutScene {
       index: flow.index,
       total: flow.plan.length,
     };
+    if (this.encounters) this.encounter?.start(start);
     this.hooks.onRoomStart?.(start);
     this.events.emit('roomStart', start);
   }
 
   override exit(): void {
+    this.encounter?.dispose();
+    this.encounter = null;
     this.hooks.onRoomEnd?.();
     this.sim?.dispose();
     this.sim = null;
@@ -272,12 +284,14 @@ export class RunScene extends BlockoutScene {
     }
     rt.stepHazards(dt, [{ id: 'player', x, z, radius: 0.4 }]);
 
-    if (rt.locked && (this.hooks.enemiesAlive?.() ?? 0) <= 0) rt.clear();
+    this.encounter?.update(dt);
+    if (rt.locked && (this.encounter?.alive() ?? 0) + (this.hooks.enemiesAlive?.() ?? 0) <= 0) rt.clear();
 
     const door = rt.exitAt(x, z);
     if (!door) return;
     // Taking the exit: next room, or the run is won after the boss room.
     if (this.flow!.advance()) {
+      this.encounter?.end();
       this.hooks.onRoomEnd?.();
       this.loadRoom();
     } else {

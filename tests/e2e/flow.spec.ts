@@ -32,7 +32,8 @@ test('scene flow: town -> Tree -> map -> run (room 1 -> room 2) -> summary -> to
   await page.waitForFunction(() => window.__game?.scene() === 'run');
   await expect(page.locator('#scene-label')).toContainText('Lung Infection');
 
-  // Room 1 has no germs yet, so it opens at once: walk straight up through its north door into room 2.
+  // Room 1 holds real germs now: open it by hand, then walk straight up through its north door into room 2.
+  await page.evaluate(() => window.__game!.run.scene.debugClear());
   await page.keyboard.down('KeyW');
   await page.waitForFunction(() => window.__game?.run.state()?.index === 1, undefined, { timeout: 10_000 });
   await page.keyboard.up('KeyW');
