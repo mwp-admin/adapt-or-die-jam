@@ -1,6 +1,6 @@
-import { Color, type DirectionalLight, type AmbientLight, BoxGeometry, Fog, Group, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
+import { Color, type DirectionalLight, type AmbientLight, BoxGeometry, ConeGeometry, Fog, Group, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
 import { doorPlug, wallSegments } from './geometry';
-import type { BiomeDef, RoomDef } from './schema';
+import type { BiomeDef, HazardDef, RoomDef } from './schema';
 
 const mat = (color: string, emissive?: string, k = 0) =>
   new MeshStandardMaterial({ color, ...(emissive ? { emissive, emissiveIntensity: k } : {}) });
@@ -19,6 +19,7 @@ export function applyBiome(scene: Scene, biome: BiomeDef, ambient: AmbientLight,
 /** The block-out meshes of one room: floor, walls with door gaps, obstacles, door plugs, crystal nodes. */
 export class RoomView {
   readonly group = new Group();
+  private chestMeshes: Mesh[] = [];
   private plugs = new Map<string, { mesh: Mesh; height: number }>();
   private locked: MeshStandardMaterial;
   private open: MeshStandardMaterial;
@@ -53,6 +54,20 @@ export class RoomView {
       crystal.position.set(n.x, r * 1.5, n.z);
       this.group.add(crystal);
     }
+
+    for (const h of room.hazards) this.group.add(h.kind === 'acid' ? acidPool(h, biome.hazard.acid) : spikePatch(h, biome.hazard.spikes));
+    const chestMat = mat(biome.chest, biome.chest, 0.25);
+    for (const c of room.chests) {
+      const mesh = block(chestMat, c.size, c.size * 0.8, c.size, c.x, c.z);
+      this.chestMeshes.push(mesh);
+      this.group.add(mesh);
+    }
+  }
+
+  /** The chest at `index` was broken: take it off the floor. */
+  breakChest(index: number): void {
+    const m = this.chestMeshes[index];
+    if (m) m.visible = false;
   }
 
   /** Locked: a solid red slab in the doorway. Open: it sinks to a green threshold. */
@@ -75,6 +90,33 @@ export class RoomView {
     mats.forEach((m) => m.dispose());
     this.group.removeFromParent();
   }
+}
+
+/** Flat glowing slab just above the floor. */
+function acidPool(h: HazardDef, color: string): Mesh {
+  const m = new Mesh(new BoxGeometry(h.w, 0.12, h.d), mat(color, color, 0.5));
+  m.position.set(h.x, 0.06, h.z);
+  return m;
+}
+
+/** A dark base with a grid of small cones: reads as spikes from the fixed camera. */
+function spikePatch(h: HazardDef, color: string): Group {
+  const g = new Group();
+  const base = new Mesh(new BoxGeometry(h.w, 0.1, h.d), mat(color));
+  base.position.set(h.x, 0.05, h.z);
+  g.add(base);
+  const spikeMat = mat(color, color, 0.3);
+  const geo = new ConeGeometry(0.22, 0.7, 5);
+  const cols = Math.max(1, Math.round(h.w / 0.9));
+  const rows = Math.max(1, Math.round(h.d / 0.9));
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const s = new Mesh(geo, spikeMat);
+      s.position.set(h.x - h.w / 2 + ((i + 0.5) * h.w) / cols, 0.45, h.z - h.d / 2 + ((j + 0.5) * h.d) / rows);
+      g.add(s);
+    }
+  }
+  return g;
 }
 
 function block(m: MeshStandardMaterial, w: number, h: number, d: number, x: number, z: number): Mesh {

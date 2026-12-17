@@ -87,13 +87,35 @@ function checkRoom(room: RoomDef, file: string, errors: WorldError[]): void {
   if (room.spawns.boss) free('spawns.boss', room.spawns.boss);
   room.nodes.forEach((p, i) => free(`nodes.${i}`, p));
 
+  const ids = new Set<string>();
+  const unique = (path: string, id: string) => {
+    if (ids.has(id)) err(path, `duplicate extra id "${id}"`);
+    ids.add(id);
+  };
+  room.hazards.forEach((h, i) => {
+    unique(`hazards.${i}.id`, h.id);
+    if (Math.abs(h.x) + h.w / 2 > halfX || Math.abs(h.z) + h.d / 2 > halfZ) err(`hazards.${i}`, 'sticks out of the bounds');
+    if (inside({ x: h.x, z: h.z, hx: h.w / 2, hz: h.d / 2 }, room.spawns.player.x, room.spawns.player.z, MARGIN + 1))
+      err(`hazards.${i}`, 'covers the player spawn');
+  });
+  room.chests.forEach((c, i) => {
+    unique(`chests.${i}.id`, c.id);
+    const half = c.size / 2;
+    const box = { x: c.x, z: c.z, hx: half, hz: half };
+    if (Math.abs(c.x) + half > halfX - 0.5 || Math.abs(c.z) + half > halfZ - 0.5) err(`chests.${i}`, 'is outside the bounds');
+    else if (blocks.some((b) => Math.abs(b.x - c.x) < b.hx + half && Math.abs(b.z - c.z) < b.hz + half)) err(`chests.${i}`, 'overlaps an obstacle');
+    const spawns = [room.spawns.player, ...room.spawns.enemies, ...(room.spawns.boss ? [room.spawns.boss] : []), ...room.nodes];
+    if (spawns.some((p) => inside(box, p.x, p.z, MARGIN))) err(`chests.${i}`, 'is on top of a spawn or node');
+    if (room.hazards.some((h) => Math.abs(h.x - c.x) < h.w / 2 + half && Math.abs(h.z - c.z) < h.d / 2 + half)) err(`chests.${i}`, 'overlaps a hazard');
+  });
+
   const entries = room.doors.filter((d) => d.role === 'entry');
   if (entries.length !== 1) err('doors', `needs exactly one entry door (has ${entries.length})`);
   if (!room.doors.some((d) => d.role === 'exit')) err('doors', 'needs at least one exit door');
-  const ids = new Set<string>();
+  const doorIds = new Set<string>();
   room.doors.forEach((d, i) => {
-    if (ids.has(d.id)) err(`doors.${i}.id`, `duplicate door id "${d.id}"`);
-    ids.add(d.id);
+    if (doorIds.has(d.id)) err(`doors.${i}.id`, `duplicate door id "${d.id}"`);
+    doorIds.add(d.id);
     const wallHalf = d.side === 'north' || d.side === 'south' ? halfX : halfZ;
     if (Math.abs(d.offset) + d.width / 2 > wallHalf) err(`doors.${i}`, 'does not fit in its wall');
   });

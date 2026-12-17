@@ -24,6 +24,33 @@ export type DoorDef = z.infer<typeof Door>;
 export const Obstacle = z.strictObject({ x: n, z: n, w: n.positive(), d: n.positive(), h: n.positive().default(2.5) });
 export type ObstacleDef = z.infer<typeof Obstacle>;
 
+/**
+ * A floor hazard: hurts whatever stands on it, `damage` every `interval` seconds.
+ * `acid` = pool (damage zone), `spikes` = spike membrane (contact damage). Same behaviour, different look; tune per entry.
+ */
+export const Hazard = z.strictObject({
+  id,
+  kind: z.enum(['acid', 'spikes']),
+  x: n,
+  z: n,
+  w: n.positive(),
+  d: n.positive(),
+  damage: n.positive(),
+  interval: n.positive().default(0.5),
+});
+export type HazardDef = z.infer<typeof Hazard>;
+
+/** A breakable crate: solid until `hp` hits have landed, then it drops `loot` (resource id → amount) into the run's haul. */
+export const Chest = z.strictObject({
+  id,
+  x: n,
+  z: n,
+  hp: n.positive().default(3),
+  size: n.positive().default(1.4),
+  loot: z.record(id, n.positive()),
+});
+export type ChestDef = z.infer<typeof Chest>;
+
 export const Room = z.strictObject({
   id,
   kind: z.enum(['combat', 'boss']),
@@ -44,6 +71,10 @@ export const Room = z.strictObject({
   enemyCount: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
   /** resource crystal spots; `rare` nodes hold the scarce crystal */
   nodes: z.array(z.strictObject({ x: n, z: n, rare: z.boolean().default(false) })).default([]),
+  /** 1-2 floor hazards per room */
+  hazards: z.array(Hazard).max(2).default([]),
+  /** breakable crates with loot */
+  chests: z.array(Chest).max(2).default([]),
 });
 export type RoomDef = z.infer<typeof Room>;
 
@@ -57,6 +88,8 @@ export const Biome = z.strictObject({
   node: color,
   /** scarce-crystal node colour */
   rareNode: color,
+  hazard: z.strictObject({ acid: color, spikes: color }),
+  chest: color,
   background: color,
   fog: z.strictObject({ color, near: n.positive(), far: n.positive() }),
   ambient: z.strictObject({ color, intensity: n.min(0) }),

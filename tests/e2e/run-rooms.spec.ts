@@ -65,3 +65,31 @@ test('every biome tints the same rooms differently', async ({ page }) => {
     await page.screenshot({ path: `test-results/rooms/${inc}_room1.png` });
   }
 });
+
+test('room extras: acid hurts the player, a chest breaks and drops loot', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./');
+  await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => {
+    const g = window.__game!;
+    (g as any).hurt = [];
+    (g as any).loot = [];
+    g.run.scene.events.on('hazardHit', (h) => (g as any).hurt.push(h.damage));
+    g.run.scene.events.on('chestBroken', (b) => (g as any).loot.push(b.loot));
+    g.go('run', { incursion: 'lungs' });
+  });
+  await page.waitForFunction(() => window.__game!.scene() === 'run');
+  await frames(page);
+  expect(await page.evaluate(() => (window as any).__game.hurt)).toEqual([]);
+
+  await page.evaluate(() => window.__game!.run.scene.mover.reset(0, 2.5)); // middle of the acid pool
+  await frames(page);
+  expect((await page.evaluate(() => (window as any).__game.hurt)).length).toBeGreaterThan(0);
+  await page.screenshot({ path: 'test-results/rooms/lungs_room1_extras.png' });
+
+  await page.evaluate(() => window.__game!.run.scene.debugBreakChests());
+  expect(await page.evaluate(() => (window as any).__game.loot)).toEqual([{ oxygen: 3 }]);
+  await frames(page);
+  expect(errors).toEqual([]);
+});

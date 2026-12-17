@@ -21,14 +21,19 @@ Coordinates: metres, x right, z down the screen, y up. A room is centred on the 
              { "id": "out", "side": "north", "offset": 0, "width": 4, "role": "exit" } ],
   "spawns": { "player": {"x":0,"z":8}, "enemies": [ {"x":-10,"z":-6}, ... ], "boss": {"x":0,"z":-5} },
   "enemyCount": [4, 6],                                // optional: how many enemy points a visit uses
-  "nodes": [ { "x": -11, "z": 6.5, "rare": false } ] } // crystal-node spots; rare = scarce crystal
+  "nodes": [ { "x": -11, "z": 6.5, "rare": false } ], // crystal-node spots; rare = scarce crystal
+  "hazards": [ { "id": "pool", "kind": "acid" | "spikes", "x": 0, "z": 2.5, "w": 6, "d": 3, "damage": 4, "interval": 0.5 } ],  // 0-2 per room
+  "chests": [ { "id": "crate", "x": -11, "z": -3, "hp": 3, "size": 1.4, "loot": { "oxygen": 3 } } ] }  // breakable, loot = resource id -> amount
 ```
+Extras: a hazard hurts a target on entry, then every `interval` s while it stays (`acid` = damage pool, `spikes` = contact membrane;
+same rule, different look). A chest is solid until `hp` hits land, then drops `loot` into the run's haul (added to the summary).
+Not solid or blocking: hazards. Checked on load: inside bounds, not on the player spawn, chests not on obstacles/spawns/nodes/hazards.
 Rules (checked on load, errors read `file › path: why`): nothing spawns outside bounds or inside an obstacle,
 exactly one `entry` door and at least one `exit`, doors fit their wall, the player starts within 5 m of the entry door,
 boss rooms need `spawns.boss` (their `enemies` are where its adds appear).
 
 ## Biome (`data/world/biomes/*.json`)
-`floor, wall, obstacle, door{locked,open}, node, background, fog{color,near,far}, ambient{color,intensity}, sun{color,intensity,position}`,
+`floor, wall, obstacle, door{locked,open}, node, rareNode, hazard{acid,spikes}, chest, background, fog{color,near,far}, ambient{color,intensity}, sun{color,intensity,position}`,
 `rooms` (combat templates, used in order, cycled), `bossRoom`. Biome id = `biome` in `data/meta/incursions/*.json` (lungs, gut, marrow).
 
 ## A run
@@ -41,7 +46,10 @@ Hooks for whoever spawns germs (vex / ivy), set on `RunScene.hooks`:
 - `onRoomEnd()`: remove leftovers.
 - `runtime.colliders()` (XZ boxes for the block-out mover) and `runtime.syncPhysics(world)` (AABBs into the combat `PhysicsWorld`; call again after the doors change).
 Events on `RunScene.events`: `roomStart`, `roomCleared`, `end {incursion, won}`. Player death: `runScene.finish(false)`.
-Debug: `__game.run.state()`, `__game.run.clearRoom()`.
+Extras: `RunScene.events` emits `hazardHit {hazard, target, damage}` (target `"player"`; whoever owns the player's HP applies it)
+and `chestBroken {index, loot}`. Combat calls `runScene.hitChests(x, z, radius, damage)` from the player's attack hits
+(or `runtime.hitChests`); after a `chest` event call `runtime.syncPhysics(world)` again so the crate stops blocking. `runtime.stepHazards(dt, targets)` takes any `{id,x,z,radius}`, so germs can be hurt too.
+Debug: `__game.run.scene.debugBreakChests()`, `__game.run.state()`, `__game.run.clearRoom()`.
 
 ## Town
 `town.layout.json` (pix) is the footprint; `TownScene(levelSource)` paints each building at L0 rubble / L1 frame / L2 built / L3 glowing + roof props.

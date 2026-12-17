@@ -19,5 +19,12 @@
       { "x": -14, "z": -9 }, { "x": 14, "z": -9 }, { "x": -14, "z": 1 }, { "x": 14, "z": 1 }
     ]
   },
-  "nodes": [{ "x": -15, "z": 9, "rare": true }, { "x": 15, "z": 9, "rare": true }]
+  "nodes": [{ "x": -15, "z": 9, "rare": true }, { "x": 15, "z": 9, "rare": true }],
+  "hazards": [
+    {"id": "pool", "kind": "acid", "x": -13, "z": -4.5, "w": 3.5, "d": 3, "damage": 4, "interval": 0.5},
+    {"id": "pool_2", "kind": "acid", "x": 13, "z": -4.5, "w": 3.5, "d": 3, "damage": 4, "interval": 0.5}
+  ],
+  "chests": [
+    {"id": "crate", "x": -16, "z": 4, "hp": 3, "loot": {"calcium": 3}}
+  ]
 }

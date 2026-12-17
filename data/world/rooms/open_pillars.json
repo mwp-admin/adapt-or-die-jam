@@ -20,5 +20,12 @@
     ]
   },
   "enemyCount": [4, 6],
-  "nodes": [{ "x": -11, "z": 6.5 }, { "x": 11, "z": 6.5 }]
+  "nodes": [{ "x": -11, "z": 6.5 }, { "x": 11, "z": 6.5 }],
+  "hazards": [
+    {"id": "pool", "kind": "acid", "x": 0, "z": 2.5, "w": 6, "d": 3, "damage": 4, "interval": 0.5},
+    {"id": "spikes", "kind": "spikes", "x": 0, "z": -4.5, "w": 6, "d": 1.6, "damage": 8, "interval": 0.8}
+  ],
+  "chests": [
+    {"id": "crate", "x": -11, "z": -3, "hp": 3, "loot": {"oxygen": 3}}
+  ]
 }

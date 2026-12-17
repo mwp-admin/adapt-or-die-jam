@@ -10,6 +10,11 @@
   },
   "node": "#6fc3ff",
   "rareNode": "#c45cff",
+  "hazard": {
+    "acid": "#4fbf6a",
+    "spikes": "#6a3a52"
+  },
+  "chest": "#c98a4a",
   "background": "#cfe6f5",
   "fog": {
     "color": "#cfe6f5",

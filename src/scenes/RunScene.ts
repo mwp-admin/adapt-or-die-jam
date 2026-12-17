@@ -3,7 +3,7 @@ import type { SceneParams } from '../app/SceneManager';
 import { getMeta, rollRunLoot } from '../meta';
 import {
   RoomRuntime, RoomView, RunFlow, applyBiome, formatWorldError, loadWorld, pickSpawns, planRun, roomCamera, worldFiles,
-  type BiomeDef, type RoomDef, type WorldContent,
+  type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
 } from '../world/rooms';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
 
@@ -32,7 +32,14 @@ export interface RunHooks {
   onRoomEnd?(): void;
 }
 
-export type RunEvents = { roomStart: RoomStart; roomCleared: { index: number }; end: { incursion: string; won: boolean } };
+export type RunEvents = {
+  roomStart: RoomStart;
+  roomCleared: { index: number };
+  end: { incursion: string; won: boolean };
+  /** a floor hazard hurt `target` ("player" for the player); whoever owns its HP applies `damage` */
+  hazardHit: HazardHit;
+  chestBroken: { index: number; loot: Record<string, number> };
+};
 
 const FALLBACK = { biome: 'lungs', rooms: 2 };
 
@@ -51,6 +58,8 @@ export class RunScene extends BlockoutScene {
   private runtime: RoomRuntime | null = null;
   private currentRig: CameraRig = { x: 0, y: 24, z: 20, lookAt: { x: 0, y: 0, z: 0 }, fov: 38 };
   private ending = false;
+  /** loot from broken chests this run, added to the roll at the end */
+  private chestLoot: Record<string, number> = {};
 
   protected background = () => '#1c1f24';
   protected rig = () => this.currentRig;
@@ -68,6 +77,7 @@ export class RunScene extends BlockoutScene {
     this.label = `Run: ${inc?.name ?? this.incursionId}`;
     this.flow = new RunFlow(planRun(biome, inc?.rooms ?? FALLBACK.rooms));
     this.ending = false;
+    this.chestLoot = {};
     this.loadRoom();
   }
 
@@ -82,6 +92,19 @@ export class RunScene extends BlockoutScene {
     this.runtime?.clear();
   }
 
+  /**
+   * A strike landed at (x, z): chip any breakable chest in reach. Combat calls this from the player's attack hits.
+   * Returns how many chests broke (their loot is added to the run's haul).
+   */
+  hitChests(x: number, z: number, radius: number, damage = 1): number {
+    return this.runtime?.hitChests(x, z, radius, damage).length ?? 0;
+  }
+
+  /** Test/debug: smash every chest in the room. */
+  debugBreakChests(): void {
+    for (const c of this.runtime?.room.chests ?? []) this.runtime!.hitChests(c.x, c.z, 0, c.hp);
+  }
+
   /** Leave the run. Player death calls `finish(false)`; the boss room's exit calls `finish(true)`. */
   finish(won: boolean): void {
     if (this.ending) return;
@@ -90,7 +113,9 @@ export class RunScene extends BlockoutScene {
     this.events.emit('end', { incursion: this.incursionId, won });
     // Placeholder loot until pickups exist: roll the incursion's budget, then show the summary (nova's UI) and go home.
     const { town, ui } = this.ctx;
-    const loot = town.meta.incursions.has(this.incursionId) ? rollRunLoot(town.meta, this.incursionId) : {};
+    const rolled = town.meta.incursions.has(this.incursionId) ? rollRunLoot(town.meta, this.incursionId) : {};
+    const loot = { ...rolled };
+    for (const [id, n] of Object.entries(this.chestLoot)) loot[id] = (loot[id] ?? 0) + n;
     ui.endRun({ incursion: this.incursionId, won, loot }, () => this.ctx.go('town'));
   }
 
@@ -112,6 +137,12 @@ export class RunScene extends BlockoutScene {
     view.setLocked(true);
     runtime.events.on('doors', (locked) => view.setLocked(locked));
     runtime.events.on('cleared', () => this.events.emit('roomCleared', { index: flow.index }));
+    runtime.events.on('chest', (b) => {
+      view.breakChest(b.index);
+      for (const [id, n] of Object.entries(b.loot)) this.chestLoot[id] = (this.chestLoot[id] ?? 0) + n;
+      this.events.emit('chestBroken', { index: b.index, loot: b.loot });
+    });
+    runtime.events.on('hazard', (h) => this.events.emit('hazardHit', h));
     this.mover.reset(room.spawns.player.x, room.spawns.player.z);
 
     const start: RoomStart = {
@@ -143,6 +174,7 @@ export class RunScene extends BlockoutScene {
     if (!rt || this.ending) return;
     const { halfX, halfZ } = rt.room.bounds;
     this.mover.step(dt, this.ctx.input.moveAxis(), { boxes: rt.colliders(), circles: [], halfX, halfZ });
+    rt.stepHazards(dt, [{ id: 'player', x: this.mover.x, z: this.mover.z, radius: 0.4 }]);
 
     if (rt.locked && (this.hooks.enemiesAlive?.() ?? 0) <= 0) rt.clear();
 

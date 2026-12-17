@@ -127,3 +127,68 @@ describe('pickSpawns', () => {
     expect([...got].sort()).toEqual(got);
   });
 });
+
+describe('room extras', () => {
+  const room = W.rooms.get('open_pillars')!;
+  const acid = room.hazards.find((h) => h.kind === 'acid')!;
+  const inAcid = { id: 'player', x: acid.x, z: acid.z, radius: 0.4 };
+
+  it('gives every room 1-2 hazards and a chest whose loot is a real resource', () => {
+    const { meta } = loadMeta(metaFiles);
+    for (const r of W.rooms.values()) {
+      expect(r.hazards.length, r.id).toBeGreaterThanOrEqual(1);
+      expect(r.chests.length, r.id).toBeGreaterThanOrEqual(1);
+      for (const c of r.chests) for (const res of Object.keys(c.loot)) expect(meta!.resources.has(res), `${r.id} ${res}`).toBe(true);
+    }
+  });
+
+  it('hurts on entry, then once per interval while standing in it, and resets after leaving', () => {
+    const rt = new RoomRuntime(room);
+    const hits: number[] = [];
+    rt.events.on('hazard', (h) => hits.push(h.damage));
+    rt.stepHazards(0.1, [inAcid]);
+    expect(hits).toEqual([acid.damage]);
+    rt.stepHazards(0.2, [inAcid]);
+    expect(hits).toHaveLength(1);
+    rt.stepHazards(acid.interval, [inAcid]);
+    expect(hits).toHaveLength(2);
+    rt.stepHazards(0.1, [{ ...inAcid, x: 99 }]);
+    rt.stepHazards(0.1, [inAcid]);
+    expect(hits).toHaveLength(3);
+  });
+
+  it('does not hurt a target that is outside', () => {
+    const rt = new RoomRuntime(room);
+    rt.stepHazards(1, [{ id: 'player', x: room.spawns.player.x, z: room.spawns.player.z, radius: 0.4 }]);
+    let n = 0;
+    rt.events.on('hazard', () => n++);
+    rt.stepHazards(1, [{ id: 'player', x: room.spawns.player.x, z: room.spawns.player.z, radius: 0.4 }]);
+    expect(n).toBe(0);
+  });
+
+  it('chests are solid, break after hp hits with their loot, and then stop blocking', () => {
+    const rt = new RoomRuntime(room);
+    const chest = room.chests[0]!;
+    const solids = rt.colliders().length;
+    const broke: string[] = [];
+    rt.events.on('chest', (b) => broke.push(Object.keys(b.loot).join()));
+    expect(rt.hitChests(chest.x + 20, chest.z, 0.5)).toHaveLength(0);
+    for (let i = 0; i < chest.hp - 1; i++) expect(rt.hitChests(chest.x, chest.z, 0.5)).toHaveLength(0);
+    expect(rt.hitChests(chest.x, chest.z, 0.5)).toHaveLength(1);
+    expect(rt.hitChests(chest.x, chest.z, 0.5)).toHaveLength(0);
+    expect(broke).toEqual([Object.keys(chest.loot).join()]);
+    expect(rt.colliders().length).toBe(solids - 1);
+  });
+
+  it('rejects a chest on an obstacle, a hazard on the player spawn and more than 2 hazards', () => {
+    const bad = (patch: (r: any) => void) => {
+      const key = Object.keys(worldFiles).find((k) => k.endsWith('open_pillars.json'))!;
+      const copy = structuredClone(worldFiles[key]) as any;
+      patch(copy);
+      return loadWorld({ ...worldFiles, [key]: copy }).errors.map(formatWorldError).join('\n');
+    };
+    expect(bad((r) => (r.chests[0].x = -6) && (r.chests[0].z = -3.5))).toMatch(/chests\.0.*obstacle/);
+    expect(bad((r) => r.hazards.push({ ...r.hazards[0], id: 'a', x: 0, z: 8 }))).toMatch(/hazards/);
+    expect(bad((r) => (r.hazards[0] = { ...r.hazards[0], x: 0, z: 8 }))).toMatch(/hazards\.0.*player spawn/);
+  });
+});
