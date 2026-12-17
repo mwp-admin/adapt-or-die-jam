@@ -9,11 +9,13 @@ export class Modal {
   private onClose: (() => void) | null = null;
   private closedAt = -Infinity;
   private renderFn: (() => HTMLElement) | null = null;
+  /** a sticky modal ignores Esc / E / clicking outside: only the panel's own buttons close it (a forced choice) */
+  private sticky = false;
 
   constructor(parent: HTMLElement = document.body, private now: () => number = () => performance.now()) {
     parent.appendChild(this.root);
     this.root.addEventListener('mousedown', (e) => {
-      if (e.target === this.root) this.close();
+      if (e.target === this.root && !this.sticky) this.close();
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
   }
@@ -28,8 +30,9 @@ export class Modal {
   }
 
   /** Show `render()`'s panel; call `refresh()` after data changes to rebuild it in place. */
-  open(render: () => HTMLElement, onClose?: () => void): void {
+  open(render: () => HTMLElement, onClose?: () => void, opts: { sticky?: boolean } = {}): void {
     this.onClose = onClose ?? null;
+    this.sticky = opts.sticky ?? false;
     this.renderFn = render;
     this.refresh();
     this.root.classList.add('open');
@@ -51,6 +54,7 @@ export class Modal {
   close(): void {
     if (!this.isOpen) return;
     this.root.classList.remove('open');
+    this.sticky = false;
     this.root.replaceChildren();
     this.renderFn = null;
     this.closedAt = this.now();
@@ -68,7 +72,7 @@ export class Modal {
     if (!this.isOpen) return;
     if (e.code === 'Escape' || e.code === 'KeyE') {
       e.preventDefault();
-      this.close();
+      if (!this.sticky) this.close();
     } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
       e.preventDefault();
       const btns = [...this.root.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];

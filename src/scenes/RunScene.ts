@@ -5,7 +5,7 @@ import type { CombatWorld, FeelSink } from '../game/combat/CombatWorld';
 import { spawnGerm } from '../game/ai';
 import type { PhysicsWorld } from '../game/physics/World';
 import type { SceneParams } from '../app/SceneManager';
-import { getMeta, rollRunLoot } from '../meta';
+import { getMeta, rollDnaOffer, rollRunLoot } from '../meta';
 import {
   RoomRuntime, RoomView, RunFlow, applyBiome, formatWorldError, loadWorld, pickSpawns, planRun, roomCamera, worldFiles,
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
@@ -46,6 +46,8 @@ export type RunEvents = {
   /** a floor hazard hurt `target` ("player" for the player); whoever owns its HP applies `damage` */
   hazardHit: HazardHit;
   chestBroken: { index: number; loot: Record<string, number> };
+  /** the player took a DNA pick (an adaptation at `rank`, or a special in Q) */
+  dnaPicked: { kind: 'adaptation' | 'special'; id: string; rank: number };
 };
 
 const FALLBACK = { biome: 'lungs', rooms: 2 };
@@ -63,6 +65,8 @@ export class RunScene extends BlockoutScene {
   hooks: RunHooks = {};
   /** Spawn the incursion's encounter (data/encounters) in each room. Tests that drive the room by hand switch it off. */
   encounters = true;
+  /** Offer a DNA pick (1 of 3) when a non-boss room is cleared. Placeholder trigger until the DNA meter exists. */
+  dnaOffers = true;
   /** Where shake/vfx/fx/sfx go (the renderer, audio). Set before entering the run; silent by default. */
   feel?: FeelSink;
 
@@ -109,6 +113,7 @@ export class RunScene extends BlockoutScene {
       { x: 0, z: 0 },
       this.feel,
     );
+    this.ctx.ui.slots.set('special', null);
     this.sim.player.ch.events.on('death', () => (this.deathTimer = DEATH_DELAY));
     this.sim.player.ch.events.on('cast', (c) => {
       if (NOT_ATTACKS.has(c.skill)) return;
@@ -174,6 +179,32 @@ export class RunScene extends BlockoutScene {
     return this.runtime?.hitChests(x, z, radius, damage).length ?? 0;
   }
 
+  /**
+   * The DNA offer: roll up to 3 picks from the town's pools, show them, apply the one taken (adaptation = `grant`, so rank-ups
+   * too; special = into Q, replacing the old one). The fight is frozen while the panel is up. False = nothing to offer.
+   */
+  offerDna(): boolean {
+    const sim = this.sim;
+    if (!sim || this.ending) return false;
+    const { town, ui } = this.ctx;
+    const { adaptations } = sim.game.store.content;
+    // Unknown or never-offered adaptations count as maxed, so a blueprint pointing at a missing file can't crash the run.
+    const maxRank = (id: string) => {
+      const def = adaptations.get(id);
+      return def && def.offered ? def.maxRank : 0;
+    };
+    const choices = rollDnaOffer(town, { owned: sim.adaptations.owned(), maxRank, special: sim.special });
+    return ui.openDnaOffer(choices, { adaptation: (id) => adaptations.get(id) }, (c) => {
+      if (c.kind === 'special') {
+        sim.setSpecial(c.id);
+        ui.slots.set('special', { name: ui.dnaName(c) });
+      } else {
+        sim.adaptations.grant(c.id);
+      }
+      this.events.emit('dnaPicked', { kind: c.kind, id: c.id, rank: c.rank });
+    });
+  }
+
   /** Test/debug: the player dies now (the summary follows after the death animation). */
   debugKillPlayer(): void {
     const hp = this.sim?.hp;
@@ -221,7 +252,10 @@ export class RunScene extends BlockoutScene {
       view.setLocked(locked);
       runtime.syncPhysics(this.sim!.world);
     });
-    runtime.events.on('cleared', () => this.events.emit('roomCleared', { index: flow.index }));
+    runtime.events.on('cleared', () => {
+      this.events.emit('roomCleared', { index: flow.index });
+      if (this.dnaOffers && !flow.isBoss) this.offerDna();
+    });
     runtime.events.on('chest', (b) => {
       view.breakChest(b.index);
       runtime.syncPhysics(this.sim!.world);
@@ -275,6 +309,8 @@ export class RunScene extends BlockoutScene {
     // A panel or dialog is up: the fight freezes (PlayerInput listens to the window itself, so Input.blocked can't stop it).
     if (this.ctx.ui.blocking) return;
     sim.step(dt);
+    const cd = sim.specialCooldown();
+    this.ctx.ui.slots.fill('special', cd.total > 0 ? cd.left / cd.total : 0);
     const { x, z } = sim.position();
     this.mover.reset(x, z);
     if (this.deathTimer >= 0) {

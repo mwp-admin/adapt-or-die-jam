@@ -8,6 +8,8 @@ import { BossBar } from './BossBar';
 import { ResourceHud } from './ResourceHud';
 import { SlotHud } from './SlotHud';
 import { runSummaryPanel } from './RunSummary';
+import { dnaCards, dnaOfferPanel, type DnaLookup } from './DnaOffer';
+import type { DnaChoice } from '../meta/dna';
 import { el } from './Hud';
 import type { Cost, RunReport, TownView } from './townApi';
 
@@ -68,6 +70,40 @@ export class UiRoot {
   openBuilding(id: string): void {
     this.onSound('open');
     this.modal.open(() => buildingPanel(this.town, id, () => this.modal.close(), this.hooks), () => this.onSound('back'));
+  }
+
+  /**
+   * The in-run DNA offer: show `choices`, call `onPick` with the one taken. Esc doesn't close it; keys 1-3 pick.
+   * Returns false (and shows nothing) when there is nothing to offer.
+   */
+  openDnaOffer(choices: readonly DnaChoice[], lookup: DnaLookup, onPick: (c: DnaChoice) => void): boolean {
+    if (!choices.length) return false;
+    const cards = dnaCards(this.town, choices, lookup);
+    this.onSound('open');
+    const pick = (c: DnaChoice) => {
+      this.onSound('confirm');
+      this.modal.close();
+      onPick(c);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
+      if (i < 0 || !cards[i] || !this.modal.isOpen) return;
+      e.preventDefault();
+      window.removeEventListener('keydown', onKey);
+      pick(cards[i]!.choice);
+    };
+    window.addEventListener('keydown', onKey);
+    this.modal.open(
+      () => dnaOfferPanel(cards, pick),
+      () => window.removeEventListener('keydown', onKey),
+      { sticky: true },
+    );
+    return true;
+  }
+
+  /** Display name of a DNA pick (for the Q slot after a special is taken). */
+  dnaName(c: DnaChoice): string {
+    return dnaCards(this.town, [c], { adaptation: () => undefined })[0]!.title;
   }
 
   /** The dying cell talks. Sets the introSeen flag when it's done. */

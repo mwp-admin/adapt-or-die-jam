@@ -1,5 +1,5 @@
 import { CapsuleGeometry, type Group, Mesh, MeshStandardMaterial, type PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from 'three';
-import type { Character } from '../core';
+import { type Adaptations, type Character, type CharacterDef, SlotController, num } from '../core';
 import { bootGame, type Game } from '../game/boot';
 import type { FeelSink } from '../game/combat/CombatWorld';
 import { HealthComponent } from '../game/combat/HealthComponent';
@@ -25,6 +25,8 @@ export class RunSim {
   private readonly ray = new Raycaster();
   private readonly hit = new Vector3();
   private mouse = new Vector2();
+  /** the player's def for this run: a copy, so a DNA special in Q never leaks into the shared content */
+  private readonly def: CharacterDef;
 
   constructor(
     group: Group,
@@ -40,9 +42,35 @@ export class RunSim {
       cameraYaw: () => 0, // the run camera is fixed, looking down -z
       cursorGround: () => this.cursorGround(),
     });
-    this.player = spawnCharacter(store.content.characters.get('player')!, store, registry, input, this.world, new Vector3(at.x, 0, at.z), combat);
+    const base = store.content.characters.get('player')!;
+    this.def = { ...base, slots: { ...base.slots } };
+    this.player = spawnCharacter(this.def, store, registry, input, this.world, new Vector3(at.x, 0, at.z), combat);
     combat.add(this.player.ch);
     input.clearStartPress();
+  }
+
+  /** The run's DNA adaptations (ranks, grant, revoke). */
+  get adaptations(): Adaptations {
+    return this.player.ad;
+  }
+
+  /** The skill id in the Q slot, or null. */
+  get special(): string | null {
+    return this.def.slots.special?.tap?.[0] ?? null;
+  }
+
+  /** Put `id` in the Q slot (replacing what was there), or empty it with null. The slot is read on the next press. */
+  setSpecial(id: string | null): void {
+    if (id) this.def.slots.special = { ...this.def.slots.special, tap: [id] };
+    else delete this.def.slots.special;
+  }
+
+  /** Seconds until the Q special can be used again, and its full cooldown (for the HUD fill). */
+  specialCooldown(): { left: number; total: number } {
+    const id = this.special;
+    if (!id) return { left: 0, total: 0 };
+    const total = num(this.player.ad.skill(id).cooldown, {});
+    return { left: this.player.ch.get(SlotController).cooldownLeft(id), total };
   }
 
   get hp(): HealthComponent {
