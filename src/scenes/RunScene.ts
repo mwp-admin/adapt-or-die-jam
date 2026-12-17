@@ -146,7 +146,10 @@ export class RunScene extends BlockoutScene {
     const g = this.sim!.game;
     const def = g.store.content.characters.get(id);
     if (!def) throw new Error(`spawnGerm: no character "${id}"`);
-    return spawnGerm(def, g.store, g.registry, this.sim!.world, new Vector3(x, 0, z), g.combat).ch;
+    const ch = spawnGerm(def, g.store, g.registry, this.sim!.world, new Vector3(x, 0, z), g.combat).ch;
+    // The incursion's boss drives the HP bar (bossStart/bossHp/bossPhase/bossDead on its events).
+    if (g.store.content.encounters.get(this.incursionId)?.boss === id) this.ctx.ui.bossBar.track({ on: (type, cb) => ch.events.on(type, cb) });
+    return ch;
   }
 
   /** Take a germ out of the world (the room ended with it alive). */
@@ -221,6 +224,7 @@ export class RunScene extends BlockoutScene {
     if (this.ending) return;
     this.ending = true;
     this.encounter?.end();
+    this.ctx.ui.bossBar.detach();
     this.hooks.onRoomEnd?.();
     this.events.emit('end', { incursion: this.incursionId, won });
     // Placeholder loot until pickups exist: roll the incursion's budget, then show the summary (nova's UI) and go home.
@@ -287,6 +291,7 @@ export class RunScene extends BlockoutScene {
   override exit(): void {
     this.encounter?.dispose();
     this.encounter = null;
+    this.ctx.ui.bossBar.detach();
     this.hooks.onRoomEnd?.();
     this.sim?.dispose();
     this.sim = null;
