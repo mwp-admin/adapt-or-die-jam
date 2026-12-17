@@ -1,8 +1,11 @@
 import { WebGLRenderer } from 'three';
 import { FixedLoop } from './app/FixedLoop';
-import { SceneManager } from './app/SceneManager';
+import { type SceneId, type SceneParams, SceneManager } from './app/SceneManager';
 import { BUILD, buildLabel } from './build';
 import { Input } from './input/Input';
+import { Prompt } from './ui/Hud';
+import { MapScene } from './scenes/MapScene';
+import { RunScene } from './scenes/RunScene';
 import { TownScene } from './scenes/TownScene';
 
 declare global {
@@ -12,6 +15,8 @@ declare global {
       scene: () => string;
       player: { x: number; z: number };
       frames: () => number;
+      /** Switch scene (debug panel, tests). */
+      go: (id: SceneId, params?: SceneParams) => void;
     };
   }
 }
@@ -22,9 +27,12 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 host.appendChild(renderer.domElement);
 
 const input = new Input(renderer.domElement);
-const scenes = new SceneManager({ input, renderer });
+const scenes = new SceneManager({ input, renderer, prompt: new Prompt() });
 const town = new TownScene();
+const run = new RunScene();
 scenes.register(town);
+scenes.register(new MapScene());
+scenes.register(run);
 scenes.go('town');
 
 document.getElementById('build')!.textContent = buildLabel(BUILD);
@@ -60,7 +68,9 @@ requestAnimationFrame(frame);
 window.__game = {
   scene: () => scenes.active?.id ?? '',
   get player() {
-    return { x: town.state.x, z: town.state.z };
+    const m = scenes.active?.id === 'run' ? run.mover : town.mover;
+    return { x: m.x, z: m.z };
   },
+  go: (id, params) => scenes.go(id, params),
   frames: () => frames,
 };

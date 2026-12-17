@@ -1,20 +1,26 @@
 import type { WebGLRenderer } from 'three';
 import type { Input } from '../input/Input';
+import type { Prompt } from '../ui/Hud';
 
 /** What every scene gets: input, the shared canvas size, and a way to switch scene. */
 export interface AppContext {
   input: Input;
   renderer: WebGLRenderer;
-  go(scene: SceneId): void;
+  /** The single shared "E: ..." prompt. Scenes clear it on exit. */
+  prompt: Prompt;
+  go(scene: SceneId, params?: SceneParams): void;
 }
 
 export type SceneId = 'town' | 'map' | 'run';
+
+/** Passed from one scene to the next, e.g. which incursion the run is. */
+export type SceneParams = Record<string, unknown>;
 
 export interface Scene {
   readonly id: SceneId;
   readonly label: string;
   /** Build the scene. Called every time it is entered. */
-  enter(ctx: AppContext): void;
+  enter(ctx: AppContext, params: SceneParams): void;
   /** Fixed-step simulation. */
   update(dt: number): void;
   /** Draw. alpha = fixed-step interpolation 0..1. */
@@ -27,7 +33,7 @@ export interface Scene {
 export class SceneManager {
   private scenes = new Map<SceneId, Scene>();
   private current: Scene | null = null;
-  private pending: SceneId | null = null;
+  private pending: { id: SceneId; params: SceneParams } | null = null;
 
   constructor(private ctx: Omit<AppContext, 'go'>) {}
 
@@ -39,19 +45,20 @@ export class SceneManager {
     return this.current;
   }
 
-  go(id: SceneId): void {
+  go(id: SceneId, params: SceneParams = {}): void {
     if (!this.scenes.has(id)) throw new Error(`unknown scene "${id}"`);
-    this.pending = id;
+    this.pending = { id, params };
   }
 
   /** Apply a queued switch. Call once per frame, before update. */
   flush(): void {
     if (!this.pending) return;
-    const next = this.scenes.get(this.pending)!;
+    const { id, params } = this.pending;
+    const next = this.scenes.get(id)!;
     this.pending = null;
     this.current?.exit();
     this.current = next;
-    next.enter({ ...this.ctx, go: (id) => this.go(id) });
+    next.enter({ ...this.ctx, go: (sid, p) => this.go(sid, p) }, params);
   }
 
   update(dt: number): void {
