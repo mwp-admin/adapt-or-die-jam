@@ -7,7 +7,7 @@ import { RoomEncounter, type EncounterHost } from './RoomEncounter';
 
 const points = [{ x: -10, z: 0 }, { x: 10, z: 0 }, { x: 0, z: 10 }];
 
-function setup(incursion: 'lungs' | 'gut' | 'bone_marrow' = 'lungs', difficulty = 1) {
+function setup(incursion: 'lungs' | 'gut' | 'marrow' = 'lungs', difficulty = 1) {
   const a = arena();
   const spawned: string[] = [];
   const telegraphs: string[] = [];
