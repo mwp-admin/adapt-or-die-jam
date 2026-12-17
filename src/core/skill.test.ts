@@ -62,7 +62,7 @@ describe('SkillAction', () => {
     const states: string[] = [];
     ch.events.on('stateStart', (e) => states.push(e.state));
     const a = run('swing_1');
-    expect(body.steer).toBe(0); // attacks root the cell (Kreso)
+    expect(body.steer).toBe(0); // attacks root the cell (playtest)
     expect(body.face).toBe('aim');
     expect(ch.tags.has('primary')).toBe(true);
     expect(a.interruptible).toBe(false);

@@ -6,7 +6,7 @@ import { type Button, InputComponent } from './Input';
 const STICK_DEADZONE = 0.2;
 
 const KEY_BUTTONS: Record<string, Button> = {
-  // No jump for now (Kreso playtest): Space dashes, Shift too.
+  // No jump for now (playtest): Space dashes, Shift too.
   Space: 'dash',
   ShiftLeft: 'dash',
   ShiftRight: 'dash',
