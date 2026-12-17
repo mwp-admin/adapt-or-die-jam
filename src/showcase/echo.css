@@ -1,0 +1,10 @@
+.sc-vgrid { grid-template-columns: repeat(2, 1fr); }
+.sc-fxbtn { min-height: 52px; }
+.sc-sfx { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.sc-sfx .sc-btn { min-height: 48px; text-align: left; line-height: 1.2; }
+.sc-sfx .sc-btn small { display: block; font: 400 11px system-ui; color: #9aa3b0; }
+.sc-sfx .sc-btn.on small { color: #4a1a28; }
+.sc-music { display: flex; flex-direction: column; gap: 8px; }
+.sc-music .sc-btn { min-height: 64px; text-align: left; }
+.sc-music .sc-btn small { display: block; font: 400 12px system-ui; color: #9aa3b0; }
+.sc-music .sc-btn.on small { color: #4a1a28; }
