@@ -35,6 +35,7 @@ export function strike(combat: CombatWorld, ctx: EffectContext, def: EffectDef, 
   const stat = (k: 'damage' | 'radius' | 'arc' | 'knockback') => (def[k] === undefined ? defaults[k] : num(def[k] as number, ctx.vars));
   const [damage, radius, arc, knockback] = [stat('damage'), stat('radius'), stat('arc'), stat('knockback')];
   const origin = at ?? rb.position;
+  owner.events.emit('strike', { pos: { x: origin.x, y: origin.y, z: origin.z }, dir: { x: facing.x, z: facing.y }, radius, arc });
   combat.feel.vfx(def.vfx ?? defaults.vfx, origin, { radius, arc, yaw: mover.facingAngle, color: def.color });
 
   for (const target of def.targets === 'all' ? combat.othersOf(owner) : combat.enemiesOf(owner)) {

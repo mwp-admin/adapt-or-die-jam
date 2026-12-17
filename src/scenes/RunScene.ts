@@ -54,9 +54,6 @@ export type RunEvents = {
 const FALLBACK = { biome: 'lungs', rooms: 2 };
 /** Seconds between the player's death and the summary (lets the die skill play). */
 const DEATH_DELAY = 1.2;
-/** A swing chips breakable chests this far in front of the player (block-out stand-in until strikes report their own hits). */
-const CHEST_REACH = { ahead: 1.2, radius: 1.8 };
-const NOT_ATTACKS = new Set(['dash', 'hurt', 'die']);
 
 /** Block-out run: walks the incursion's room list (data/world), locking doors until each room is cleared. */
 export class RunScene extends BlockoutScene {
@@ -121,11 +118,10 @@ export class RunScene extends BlockoutScene {
     this.ctx.ui.slots.set('special', null);
     this.addDevKeys();
     this.sim.player.ch.events.on('death', () => (this.deathTimer = DEATH_DELAY));
-    this.sim.player.ch.events.on('cast', (c) => {
-      if (NOT_ATTACKS.has(c.skill)) return;
-      const f = this.sim!.facing();
-      const p = this.sim!.position();
-      this.hitChests(p.x + f.x * CHEST_REACH.ahead, p.z + f.z * CHEST_REACH.ahead, CHEST_REACH.radius);
+    this.sim.player.ch.events.on('strike', (st) => {
+      // the swept disc of the strike: a full ring is centred on the player, a sector on its middle
+      const mid = st.arc >= 360 ? 0 : st.radius * 0.5;
+      this.hitChests(st.pos.x + st.dir.x * mid, st.pos.z + st.dir.z * mid, st.radius * (st.arc >= 360 ? 1 : 0.6));
     });
     this.encounter?.dispose();
     const layer = new Group();

@@ -7,6 +7,8 @@ export interface CharacterEvents {
   landed: { fallHeight: number };
   hitWall: Record<string, never>;
   hitTarget: { target: Character };
+  /** a sector/ring strike resolved (hit or whiff): where, which way, how far and wide */
+  strike: { pos: { x: number; y: number; z: number }; dir: { x: number; z: number }; radius: number; arc: number };
   actionStart: { id: string };
   actionEnd: { id: string; reason: string };
   cast: { skill: string; tags: readonly string[] };
