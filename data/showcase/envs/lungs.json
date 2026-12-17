@@ -2,8 +2,8 @@
   "id": "lungs",
   "name": "Lungs",
   "biome": "lungs",
-  "room": "open_pillars",
-  "hazards": ["pool"],
+  "room": "showcase_lungs",
+  "hazards": ["gust"],
   "germs": [
     { "id": "coccus", "count": 4 },
     { "id": "bacillus", "count": 2 },
