@@ -4,6 +4,7 @@ import { NpcDialog } from './NpcDialog';
 import { Modal } from './Modal';
 import { buildingPanel, type PanelHooks } from './BuildingPanel';
 import { currentQuest } from './quest';
+import { BossBar } from './BossBar';
 import { ResourceHud } from './ResourceHud';
 import { runSummaryPanel } from './RunSummary';
 import { el } from './Hud';
@@ -13,6 +14,7 @@ export type UiSound = 'build' | 'upgrade' | 'equip' | 'denied' | 'open' | 'confi
 
 export class UiRoot {
   readonly hud: ResourceHud;
+  readonly bossBar: BossBar;
   readonly modal: Modal;
   readonly dialog: NpcDialog;
   private questEl = el('div', { id: 'quest', className: 'ui' });
@@ -22,6 +24,7 @@ export class UiRoot {
 
   constructor(readonly town: TownView, parent: HTMLElement = document.body) {
     this.hud = new ResourceHud(town, parent);
+    this.bossBar = new BossBar(parent);
     this.modal = new Modal(parent);
     this.dialog = new NpcDialog(parent);
     parent.appendChild(this.questEl);

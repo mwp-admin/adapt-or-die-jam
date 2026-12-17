@@ -103,3 +103,13 @@
 .summary .title.win { color: var(--ui-good); }
 .summary .title.lose { color: var(--ui-bad); }
 .summary .line { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; background: var(--ui-bg-2); border-radius: 6px; }
+
+/* Boss bar: top centre while a boss lives. */
+#boss-bar { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); width: min(520px, 60vw); display: none; pointer-events: none; z-index: 20; }
+#boss-bar.on { display: block; }
+#boss-bar .boss-head { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+#boss-bar .boss-track { height: 14px; background: var(--ui-bg); border: 1px solid var(--ui-line); border-radius: 4px; overflow: hidden; }
+#boss-bar .boss-fill { height: 100%; width: 100%; background: var(--ui-bad); transition: width 0.15s; }
+#boss-bar[data-phase]:not([data-phase="0"]) .boss-fill { background: #ff8a3d; }
+#boss-bar.flash .boss-track { animation: boss-flash 0.6s ease-out; }
+@keyframes boss-flash { 0% { box-shadow: 0 0 0 0 #fff; } 100% { box-shadow: 0 0 0 10px #fff0; } }
