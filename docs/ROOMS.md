@@ -53,6 +53,7 @@ The player is real now (src/scenes/RunSim.ts): `bootGame()` per run, ivy's playe
 block-out capsules for every character in `combat.characters` (colour = `model.color`). On `RunScene`:
 - `game` -> `{combat, world, registry, store}`; `playerState()` -> `{ch, x, z, hp, maxHp}`; `spawnGerm(id, x, z)` / `despawn(ch)` for the encounter host; `teleport(x, z)`; `feel` (a `FeelSink`, set before the run) for shake/vfx/sfx.
 - Acid/spikes damage the player's real HP (tag `hazard`); player death -> 1.2 s -> `finish(false)`. A non-dash/hurt/die `cast` chips chests 1.2 m ahead (radius 1.8) until strikes report their own hits.
+- Encounters: `RunEncounter` (src/scenes) runs `data/encounters/<incursion>.json` per room (waves, ground tell, boss alone in the boss room) and holds the room shut until every germ is dead. `RunScene.encounters = false` switches it off for tests that drive the room by hand.
 - Not done: the UI-blocking flag does not stop the player (a panel open during a run still lets WASD through).
 Debug: `__game.run.scene.debugBreakChests()`, `__game.run.state()`, `__game.run.clearRoom()`.
 
