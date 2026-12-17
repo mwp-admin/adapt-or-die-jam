@@ -1,0 +1,37 @@
+{
+  "id": "adaptation_lab",
+  "name": "Adaptation Lab",
+  "text": "Build blueprints into adaptations for the DNA pool.",
+  "levels": [
+    {
+      "cost": {},
+      "unlocks": [],
+      "text": "Ruined. Only the starter adaptations."
+    },
+    {
+      "cost": {
+        "oxygen": 8,
+        "glucose": 8
+      },
+      "unlocks": [],
+      "text": "Build common blueprints."
+    },
+    {
+      "cost": {
+        "glucose": 16,
+        "calcium": 6
+      },
+      "unlocks": [],
+      "text": "Build rare blueprints."
+    },
+    {
+      "cost": {
+        "iron": 15,
+        "glucose": 30,
+        "stem_crystal": 2
+      },
+      "unlocks": [],
+      "text": "Build exotic blueprints."
+    }
+  ]
+}

@@ -13,8 +13,8 @@ const btn = (root: ParentNode, sel: string) => root.querySelector(sel) as HTMLBu
 describe('building panel', () => {
   it('shows level, next cost vs owned, and disables Build while short', () => {
     const t = testTown();
-    const p = buildingPanel(t, 'bone_forge', () => {});
-    expect(p.textContent).toContain('Bone Forge');
+    const p = buildingPanel(t, 'armory', () => {});
+    expect(p.textContent).toContain('Armory');
     expect(p.textContent).toContain('Level 0/3');
     expect(p.querySelector('.cost.short')).not.toBeNull();
     expect(btn(p, '[data-action="build"]').disabled).toBe(true);
@@ -23,32 +23,28 @@ describe('building panel', () => {
 
   it('Build spends the cost, raises the level and unlocks the spear for equipping', () => {
     const t = testTown();
-    const cost = t.nextBuildingLevel('bone_forge')!.cost; // read from data so Gale's retuning can't break this
+    const cost = t.nextBuildingLevel('armory')!.cost; // read from data so Gale's retuning can't break this
     t.add(cost);
-    let p = buildingPanel(t, 'bone_forge', () => {});
+    let p = buildingPanel(t, 'armory', () => {});
     expect(btn(p, '[data-action="build"]').disabled).toBe(false);
     expect(btn(p, '[data-key="equip:weapon:spear"]').disabled).toBe(true);
     click(p, '[data-action="build"]');
-    expect(t.buildingLevel('bone_forge')).toBe(1);
+    expect(t.buildingLevel('armory')).toBe(1);
     for (const r of Object.keys(cost)) expect(t.resource(r)).toBe(0);
-    p = buildingPanel(t, 'bone_forge', () => {});
+    p = buildingPanel(t, 'armory', () => {});
     expect(p.textContent).toContain('Level 1/3');
     click(p, '[data-key="equip:weapon:spear"]');
     expect(t.loadout.weapon).toBe('spear');
   });
 
-  it('is generic: Gene Lab lists skills, the Gym lists upgrades, the Mitochondrion shows production', () => {
+  it('is generic: the Armory lists weapons with their secondary, the Gym lists upgrades', () => {
     const t = testTown((x) => x.debugGive(100));
-    for (const id of ['gene_lab', 'marrow_gym', 'mitochondrion']) t.upgradeBuilding(id);
-    const lab = buildingPanel(t, 'gene_lab', () => {});
-    expect(lab.textContent).toMatch(/Secondary skills/);
-    click(lab, '[data-key^="equip:secondary:"]');
-    expect(t.loadout.secondary).toBeDefined();
+    for (const id of ['armory', 'marrow_gym']) t.upgradeBuilding(id);
+    expect(buildingPanel(t, 'armory', () => {}).textContent).toMatch(/RMB: /);
     const gym = buildingPanel(t, 'marrow_gym', () => {});
     expect(gym.textContent).toContain('Membrane');
     click(gym, '[data-key="buy:membrane"]');
     expect(t.upgradeLevel('membrane')).toBe(1);
-    expect(buildingPanel(t, 'mitochondrion', () => {}).textContent).toContain('Production per run');
   });
 
   it('says so for an unknown building instead of throwing', () => {
@@ -113,7 +109,7 @@ describe('modal', () => {
     const m = new Modal(host, () => now);
     let closed = 0;
     const t = testTown();
-    m.open(() => buildingPanel(t, 'bone_forge', () => m.close()), () => closed++);
+    m.open(() => buildingPanel(t, 'armory', () => m.close()), () => closed++);
     expect(m.isOpen).toBe(true);
     expect(m.blocking).toBe(true);
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));

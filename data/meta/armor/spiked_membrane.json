@@ -1,0 +1,8 @@
+{
+  "id": "spiked_membrane",
+  "name": "Spiked Membrane",
+  "tier": 2,
+  "damageTaken": 0.9,
+  "thorns": 5,
+  "text": "-10% damage taken. Attackers take 5 damage."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cytokine_burst",
+  "name": "Cytokine Burst",
+  "tier": 3,
+  "special": "cytokine_burst",
+  "cost": {
+    "iron": 10,
+    "glucose": 14,
+    "stem_crystal": 1
+  },
+  "requires": "adaptation_lab:3",
+  "text": "Special: a nova that burns everything nearby."
+}

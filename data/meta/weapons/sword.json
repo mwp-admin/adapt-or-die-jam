@@ -7,5 +7,7 @@
     "sword_3"
   ],
   "hold": "sword_spin",
-  "starter": true
+  "starter": true,
+  "secondary": "heavy_slam",
+  "secondaryHold": "heavy_slam_charged"
 }

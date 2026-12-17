@@ -2,8 +2,8 @@
 // Bad data never half-loads: loadMeta returns meta only when there are no errors.
 import type { z } from 'zod';
 import {
-  Building, Incursion, MetaConfig, Resource, Upgrade, Weapon,
-  type BuildingDef, type IncursionDef, type MetaConfigDef, type ResourceDef, type UpgradeDef, type WeaponDef,
+  Armor, Blueprint, Building, Incursion, Medicine, MetaConfig, Resource, Upgrade, Weapon,
+  type ArmorDef, type BlueprintDef, type BuildingDef, type IncursionDef, type MedicineDef, type MetaConfigDef, type ResourceDef, type UpgradeDef, type WeaponDef,
 } from './schema';
 
 export interface MetaError {
@@ -19,23 +19,28 @@ export interface MetaContent {
   incursions: Map<string, IncursionDef>;
   weapons: Map<string, WeaponDef>;
   upgrades: Map<string, UpgradeDef>;
+  armor: Map<string, ArmorDef>;
+  blueprints: Map<string, BlueprintDef>;
+  medicines: Map<string, MedicineDef>;
 }
 
 export interface MetaLoadOptions {
-  /** Skill ids from core content; when given, weapon combos/holds and secondary/special unlocks must exist. */
+  /** Skill ids from core content; when given, weapon skills (combo, hold, secondary) and special blueprints must exist. */
   skillIds?: Iterable<string>;
+  /** Adaptation ids from core content; when given, blueprints must point at one. */
+  adaptationIds?: Iterable<string>;
   /** Germ and boss character ids from core content; when given, incursion enemies/bosses must exist. */
   characterIds?: Iterable<string>;
 }
 
-const FOLDERS = { resources: Resource, buildings: Building, incursions: Incursion, weapons: Weapon, upgrades: Upgrade } as const;
+const FOLDERS = { resources: Resource, buildings: Building, incursions: Incursion, weapons: Weapon, upgrades: Upgrade, armor: Armor, blueprints: Blueprint, medicines: Medicine } as const;
 type Folder = keyof typeof FOLDERS;
 
 export function formatMetaError(e: MetaError): string {
   return `${e.file}${e.path ? ` › ${e.path}` : ''}: ${e.message}`;
 }
 
-/** `files` maps a path containing `data/meta/...` (or relative to it, e.g. "buildings/bone_forge.json") to parsed JSON. */
+/** `files` maps a path containing `data/meta/...` (or relative to it, e.g. "buildings/armory.json") to parsed JSON. */
 export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions = {}): { meta: MetaContent | null; errors: MetaError[] } {
   const errors: MetaError[] = [];
   const err = (file: string, path: string, message: string) => errors.push({ file, path, message });
@@ -46,16 +51,19 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
     return null;
   };
 
-  const maps = { resources: new Map<string, ResourceDef>(), buildings: new Map<string, BuildingDef>(), incursions: new Map<string, IncursionDef>(), weapons: new Map<string, WeaponDef>(), upgrades: new Map<string, UpgradeDef>() };
+  const maps = {
+    resources: new Map<string, ResourceDef>(), buildings: new Map<string, BuildingDef>(), incursions: new Map<string, IncursionDef>(), weapons: new Map<string, WeaponDef>(),
+    upgrades: new Map<string, UpgradeDef>(), armor: new Map<string, ArmorDef>(), blueprints: new Map<string, BlueprintDef>(), medicines: new Map<string, MedicineDef>(),
+  };
   const fileOf = new Map<string, string>(); // "folder/id" -> file, for cross-ref errors
   let config: MetaConfigDef | null = null;
 
   for (const [fullPath, data] of Object.entries(files)) {
     const rel = fullPath.replace(/^.*?data\/meta\//, '');
     const file = `data/meta/${rel}`;
-    const m = /^(?:(resources|buildings|incursions|weapons|upgrades)\/)?([^/]+)\.json$/.exec(rel);
+    const m = /^(?:(resources|buildings|incursions|weapons|upgrades|armor|blueprints|medicines)\/)?([^/]+)\.json$/.exec(rel);
     if (!m || (!m[1] && m[2] !== 'config')) {
-      err(file, '', 'unexpected file: use resources/, buildings/, incursions/, weapons/, upgrades/ or config.json');
+      err(file, '', 'unexpected file: use resources/, buildings/, incursions/, weapons/, upgrades/, armor/, blueprints/, medicines/ or config.json');
       continue;
     }
     const name = m[2]!;
@@ -78,6 +86,7 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
   };
   const skills = opts.skillIds ? new Set(opts.skillIds) : null;
   const chars = opts.characterIds ? new Set(opts.characterIds) : null;
+  const adaptations = opts.adaptationIds ? new Set(opts.adaptationIds) : null;
 
   // Cross references.
   for (const b of maps.buildings.values()) {
@@ -91,8 +100,9 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
   function checkUnlock(u: string, file: string, path: string) {
     const [kind, uid] = u.split(':') as [string, string];
     if (kind === 'weapon' && !maps.weapons.has(uid)) err(file, path, `unknown weapon "${uid}"`);
+    else if (kind === 'armor' && !maps.armor.has(uid)) err(file, path, `unknown armor "${uid}"`);
+    else if (kind === 'medicine' && !maps.medicines.has(uid)) err(file, path, `unknown medicine "${uid}"`);
     else if (kind === 'incursion' && !maps.incursions.has(uid)) err(file, path, `unknown incursion "${uid}"`);
-    else if ((kind === 'secondary' || kind === 'special') && skills && !skills.has(uid)) err(file, path, `unknown skill "${uid}"`);
   }
   const checkReq = (req: string, file: string, path: string) => {
     const [bid, lvl] = req.split(':') as [string, string];
@@ -105,6 +115,9 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
     for (const r of Object.keys(inc.loot)) if (!maps.resources.has(r)) err(f, `loot.${r}`, `unknown resource "${r}"`);
     checkCost('incursions', inc.id, 'bossLoot', inc.bossLoot);
     if (inc.requires) checkReq(inc.requires, f, 'requires');
+    inc.bossBlueprints.forEach((b, i) => {
+      if (!maps.blueprints.has(b)) err(f, `bossBlueprints.${i}`, `unknown blueprint "${b}"`);
+    });
     if (chars) {
       for (const e of [...inc.enemies, inc.boss]) if (!chars.has(e)) err(f, 'enemies', `unknown character "${e}"`);
     }
@@ -116,7 +129,7 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
   }
   for (const w of maps.weapons.values()) {
     const f = at('weapons', w.id);
-    if (skills) for (const s of [...w.combo, ...(w.hold ? [w.hold] : [])]) if (!skills.has(s)) err(f, 'combo', `unknown skill "${s}"`);
+    if (skills) for (const s of [...w.combo, ...(w.hold ? [w.hold] : []), w.secondary, ...(w.secondaryHold ? [w.secondaryHold] : [])]) if (!skills.has(s)) err(f, 'combo', `unknown skill "${s}"`);
     if (w.craft) {
       const b = maps.buildings.get(w.craft.building);
       if (!b) err(f, 'craft.building', `unknown building "${w.craft.building}"`);
@@ -127,6 +140,23 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
       err(f, '', `weapon is neither a starter nor unlocked by any building level (unobtainable)`);
     }
   }
+  for (const a of maps.armor.values()) {
+    const f = at('armor', a.id);
+    if (!isUnlockable(`armor:${a.id}`)) err(f, '', 'armor is not unlocked by any building level (unobtainable)');
+  }
+  function isUnlockable(token: string) {
+    return [...maps.buildings.values()].some((b) => b.levels.some((l) => l.unlocks.includes(token)));
+  }
+  for (const m of maps.medicines.values()) {
+    if (!isUnlockable(`medicine:${m.id}`)) err(at('medicines', m.id), '', 'medicine is not unlocked by any building level (unobtainable)');
+  }
+  for (const b of maps.blueprints.values()) {
+    const f = at('blueprints', b.id);
+    checkCost('blueprints', b.id, 'cost', b.cost);
+    if (b.requires) checkReq(b.requires, f, 'requires');
+    if (b.adaptation && adaptations && !adaptations.has(b.adaptation)) err(f, 'adaptation', `unknown adaptation "${b.adaptation}"`);
+    if (b.special && skills && !skills.has(b.special)) err(f, 'special', `unknown skill "${b.special}"`);
+  }
   if (config) {
     const cf = 'data/meta/config.json';
     for (const r of Object.keys(config.startResources)) if (!maps.resources.has(r)) err(cf, `startResources.${r}`, `unknown resource "${r}"`);
@@ -134,10 +164,8 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
     const l = config.startLoadout;
     if (!maps.weapons.has(l.weapon)) err(cf, 'startLoadout.weapon', `unknown weapon "${l.weapon}"`);
     else if (!maps.weapons.get(l.weapon)!.starter && !config.startUnlocks.includes(`weapon:${l.weapon}`)) err(cf, 'startLoadout.weapon', `"${l.weapon}" is not unlocked at start`);
-    for (const k of ['secondary', 'special'] as const) {
-      const s = l[k];
-      if (s && !config.startUnlocks.includes(`${k}:${s}`)) err(cf, `startLoadout.${k}`, `"${s}" is not in startUnlocks`);
-    }
+    if (l.armor && !maps.armor.has(l.armor)) err(cf, 'startLoadout.armor', `unknown armor "${l.armor}"`);
+    else if (l.armor && !config.startUnlocks.includes(`armor:${l.armor}`)) err(cf, 'startLoadout.armor', `"${l.armor}" is not in startUnlocks`);
   }
 
   if (errors.length || !config) return { meta: null, errors };

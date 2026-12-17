@@ -1,0 +1,21 @@
+{
+  "id": "flagellum",
+  "name": "Flagellum (move speed)",
+  "requires": "marrow_gym:2",
+  "stat": "moveSpeed",
+  "perLevel": 0.05,
+  "levels": [
+    {
+      "cost": {
+        "oxygen": 10,
+        "calcium": 4
+      }
+    },
+    {
+      "cost": {
+        "oxygen": 20,
+        "calcium": 8
+      }
+    }
+  ]
+}

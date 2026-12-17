@@ -38,6 +38,8 @@ export interface WeaponDef {
   name: string;
   combo: string[];
   hold?: string;
+  secondary: string;
+  secondaryHold?: string;
   starter: boolean;
   craft?: { building: string; level: number };
 }
@@ -52,15 +54,17 @@ export interface UpgradeDef {
 
 export type BuyResult =
   | { ok: true }
-  | { ok: false; reason: 'unknown' | 'maxed' | 'locked' | 'cantAfford'; missing?: Cost };
+  | { ok: false; reason: 'unknown' | 'maxed' | 'locked' | 'notFound' | 'cantAfford'; missing?: Cost };
 
-export type SlotKind = 'weapon' | 'secondary' | 'special';
-export type UnlockKind = SlotKind | 'adaptation' | 'incursion';
+export type SlotKind = 'weapon' | 'armor';
+export type UnlockKind = SlotKind | 'medicine' | 'incursion';
 
 export interface RunReward {
   kept: Cost;
   boss: Cost;
   produced: Cost;
+  /** blueprint ids found this run that were new */
+  blueprints?: string[];
   total: Cost;
 }
 
@@ -83,7 +87,7 @@ export interface TownView {
   upgradeLevel(id: string): number;
   buyUpgrade(id: string): BuyResult;
   incursionOpen(id: string): boolean;
-  readonly loadout: Readonly<{ weapon: string; secondary?: string; special?: string }>;
+  readonly loadout: Readonly<{ weapon: string; armor?: string }>;
   equip(slot: SlotKind, id: string | null): boolean;
   production(): Cost;
   finishRun(report: RunReport): RunReward;
@@ -96,4 +100,5 @@ export interface RunReport {
   incursion: string;
   won: boolean;
   loot: Cost;
+  blueprints?: string[];
 }

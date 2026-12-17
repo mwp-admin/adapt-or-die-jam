@@ -1,23 +1,17 @@
 // The panel behind E at a building. Generic: everything it shows is read from the building's data and from
 // the items that name it (weapons crafted here, upgrades gated by it, skills its levels unlock).
 // A new building or weapon in JSON shows up here without touching this file.
-import { skillInfo, skillName } from '../meta';
+import { skillName } from '../meta';
 import { costText, prettyId, requirementText, statText, unlockInfo } from './format';
 import { el } from './Hud';
 import { panelFrame } from './Modal';
-import type { SlotKind, TownView } from './townApi';
+import type { TownView } from './townApi';
 import { button, costChips, heading } from './widgets';
 
 export interface PanelHooks {
   /** Called after a successful purchase/equip so the UI can play a sound. */
   onAction?: (kind: 'build' | 'upgrade' | 'equip' | 'denied') => void;
 }
-
-const SLOTS: { kind: SlotKind; title: string }[] = [
-  { kind: 'weapon', title: 'Weapons' },
-  { kind: 'secondary', title: 'Secondary skills' },
-  { kind: 'special', title: 'Special skills' },
-];
 
 /** Runs after the town call, so the call happens whether or not anyone listens. */
 function act(hooks: PanelHooks, kind: 'build' | 'upgrade' | 'equip' | 'denied'): void {
@@ -65,7 +59,7 @@ export function buildingPanel(town: TownView, buildingId: string, close: () => v
   }
 
   // Sections found by scanning the data, not by building id.
-  body.push(...weaponSection(town, b.id, hooks), ...skillSections(town, b.id, hooks), ...upgradeSection(town, b.id, hooks), ...productionSection(town, b.id));
+  body.push(...weaponSection(town, b.id, hooks), ...upgradeSection(town, b.id, hooks), ...productionSection(town, b.id));
 
   return panelFrame(b.name, `Level ${level}/${max}`, body, close);
 }
@@ -85,46 +79,12 @@ function weaponSection(town: TownView, bid: string, hooks: PanelHooks): HTMLElem
     const equipped = town.loadout.weapon === id;
     const reqLevel = w.craft?.level ?? b.levels.findIndex((l) => l.unlocks.includes(`weapon:${id}`));
     items.append(
-      itemRow(w.name, owned ? (w.hold ? `Tap: combo · Hold: ${skillName(w.hold)}` : 'Primary weapon') : `Unlocks at ${b.name} level ${reqLevel}`, owned, [
+      itemRow(w.name, owned ? (w.hold ? `Tap: combo · Hold: ${skillName(w.hold)} · RMB: ${skillName(w.secondary)}` : `RMB: ${skillName(w.secondary)}`) : `Unlocks at ${b.name} level ${reqLevel}`, owned, [
         button(equipped ? 'Equipped' : 'Equip', () => act(hooks, town.equip('weapon', id) ? 'equip' : 'denied'), { disabled: !owned || equipped, on: equipped, key: `equip:weapon:${id}` }),
       ]),
     );
   }
   return [heading('Weapons'), items];
-}
-
-/** Secondary/special skills this building unlocks: list, equip one per slot, or clear the slot. */
-function skillSections(town: TownView, bid: string, hooks: PanelHooks): HTMLElement[] {
-  const b = town.meta.buildings.get(bid)!;
-  const out: HTMLElement[] = [];
-  for (const slot of SLOTS.filter((s) => s.kind !== 'weapon')) {
-    const kind = slot.kind as 'secondary' | 'special';
-    const levelOf = new Map<string, number>();
-    b.levels.forEach((l, i) => l.unlocks.forEach((u) => u.startsWith(`${kind}:`) && levelOf.set(u.slice(kind.length + 1), i)));
-    if (!levelOf.size) continue;
-    const items = el('div', { className: 'items' });
-    for (const [id, lvl] of levelOf) {
-      const owned = town.isUnlocked(kind, id);
-      const equipped = town.loadout[kind] === id;
-      items.append(
-        itemRow(skillName(id), owned ? (equipped ? 'Equipped for runs' : skillInfo(id).text || 'Unlocked') : `Unlocks at ${b.name} level ${lvl}`, owned, [
-          button(equipped ? 'Unequip' : 'Equip', () => act(hooks, town.equip(kind, equipped ? null : id) ? 'equip' : 'denied'), { disabled: !owned, on: equipped, key: `equip:${kind}:${id}` }),
-        ]),
-      );
-    }
-    out.push(heading(slot.title), items);
-  }
-  // Adaptations: no equip, they join the run pool.
-  const adapts = b.levels.flatMap((l, i) => l.unlocks.filter((u) => u.startsWith('adaptation:')).map((u) => ({ id: u.slice(11), lvl: i })));
-  if (adapts.length) {
-    const items = el('div', { className: 'items' });
-    for (const a of adapts) {
-      const owned = town.isUnlocked('adaptation', a.id);
-      items.append(itemRow(prettyId(a.id), owned ? 'In your run pool' : `Unlocks at ${b.name} level ${a.lvl}`, owned, []));
-    }
-    out.push(heading('Adaptations'), items);
-  }
-  return out;
 }
 
 /** Character upgrades gated by this building (Marrow Gym). */

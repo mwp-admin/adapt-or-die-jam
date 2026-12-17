@@ -40,8 +40,8 @@
   },
   "buildings": [
     {
-      "id": "bone_forge",
-      "name": "Bone Forge",
+      "id": "armory",
+      "name": "Armory",
       "x": -13,
       "z": -8,
       "w": 8,
@@ -60,8 +60,8 @@
       ]
     },
     {
-      "id": "gene_lab",
-      "name": "Gene Lab",
+      "id": "adaptation_lab",
+      "name": "Adaptation Lab",
       "x": 13,
       "z": -8,
       "w": 8,
@@ -100,8 +100,8 @@
       ]
     },
     {
-      "id": "mitochondrion",
-      "name": "Mitochondrion",
+      "id": "medicine_lab",
+      "name": "Medicine Lab",
       "x": 13,
       "z": 8,
       "w": 9,
@@ -123,7 +123,7 @@
   "paths": [
     {
       "from": "plaza",
-      "to": "bone_forge",
+      "to": "armory",
       "width": 3,
       "points": [
         [
@@ -138,7 +138,7 @@
     },
     {
       "from": "plaza",
-      "to": "gene_lab",
+      "to": "adaptation_lab",
       "width": 3,
       "points": [
         [
@@ -168,7 +168,7 @@
     },
     {
       "from": "plaza",
-      "to": "mitochondrion",
+      "to": "medicine_lab",
       "width": 3,
       "points": [
         [

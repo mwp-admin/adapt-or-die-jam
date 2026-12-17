@@ -1,0 +1,19 @@
+{
+  "id": "painkiller",
+  "name": "Painkiller",
+  "duration": 10,
+  "rules": [
+    {
+      "mod": {
+        "match": [
+          "player"
+        ],
+        "mul": {
+          "damageTaken": 0.5
+        }
+      }
+    }
+  ],
+  "color": "#c45cff",
+  "text": "-50% damage taken."
+}

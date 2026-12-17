@@ -1,0 +1,29 @@
+{
+  "id": "antibiotic",
+  "name": "Antibiotic",
+  "duration": 12,
+  "rules": [
+    {
+      "mod": {
+        "match": [
+          "primary"
+        ],
+        "mul": {
+          "damage": 1.5
+        }
+      }
+    },
+    {
+      "mod": {
+        "match": [
+          "secondary"
+        ],
+        "mul": {
+          "damage": 1.5
+        }
+      }
+    }
+  ],
+  "color": "#7fe7ff",
+  "text": "Germs take +50% damage."
+}

@@ -14,8 +14,8 @@ test('Forge: short on resources -> Build disabled; give resources -> build L1 ->
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  await page.evaluate(() => window.__game!.ui.openBuilding('bone_forge'));
-  await expect(page.locator('.panel h2')).toHaveText('Bone Forge');
+  await page.evaluate(() => window.__game!.ui.openBuilding('armory'));
+  await expect(page.locator('.panel h2')).toHaveText('Armory');
   await expect(page.locator('[data-action="build"]')).toBeDisabled();
   await expect(page.locator('.cost.short').first()).toBeVisible();
   await page.screenshot({ path: 'test-results/ui/forge-short.png' });

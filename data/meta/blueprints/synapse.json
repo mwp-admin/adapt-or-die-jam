@@ -1,0 +1,7 @@
+{
+  "id": "synapse",
+  "name": "Synapse",
+  "tier": 1,
+  "adaptation": "synapse",
+  "starter": true
+}

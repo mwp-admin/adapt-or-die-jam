@@ -1,0 +1,45 @@
+{
+  "id": "medicine_lab",
+  "name": "Medicine Lab",
+  "text": "Research exotic substances found on runs.",
+  "levels": [
+    {
+      "cost": {},
+      "unlocks": [],
+      "text": "Ruined. No substances yet."
+    },
+    {
+      "cost": {
+        "oxygen": 8,
+        "glucose": 8
+      },
+      "unlocks": [
+        "medicine:antibiotic"
+      ],
+      "text": "Research Antibiotic."
+    },
+    {
+      "cost": {
+        "iron": 6,
+        "calcium": 4
+      },
+      "unlocks": [
+        "medicine:adrenaline",
+        "medicine:painkiller"
+      ],
+      "text": "Research Adrenaline and Painkiller."
+    },
+    {
+      "cost": {
+        "iron": 15,
+        "calcium": 12,
+        "stem_crystal": 1
+      },
+      "unlocks": [],
+      "boosts": {
+        "medicineDuration": 0.5
+      },
+      "text": "Every researched substance lasts 50% longer."
+    }
+  ]
+}

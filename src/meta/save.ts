@@ -14,7 +14,13 @@ export interface KeyValueStorage {
 export const SAVE_KEY = 'adapt-or-die/save';
 
 /** Upgrades old saves one version at a time. Add `n: (raw) => ...` that returns version n+1 when SAVE_VERSION grows. */
-const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
+  // v1 -> v2 (GDD 0.2): the weapon owns its secondary and specials come from DNA picks, so the loadout keeps only weapon + armor; blueprints start empty.
+  1: (raw) => {
+    const { secondary: _s, special: _p, ...loadout } = (raw.loadout ?? {}) as Record<string, unknown>;
+    return { ...raw, version: 2, loadout, blueprints: {} };
+  },
+};
 
 export type LoadStatus = 'fresh' | 'loaded' | 'reset';
 
@@ -46,14 +52,16 @@ function sanitise(meta: MetaContent, s: SaveDataT): SaveDataT {
   for (const b of meta.buildings.values()) buildings[b.id] = Math.min(s.buildings[b.id] ?? 0, b.levels.length - 1);
   const upgrades: Record<string, number> = {};
   for (const u of meta.upgrades.values()) if (s.upgrades[u.id]) upgrades[u.id] = Math.min(s.upgrades[u.id]!, u.levels.length);
+  const blueprints: SaveDataT['blueprints'] = {};
+  for (const b of meta.blueprints.values()) if (!b.starter && s.blueprints[b.id]) blueprints[b.id] = s.blueprints[b.id]!;
   const wins: Record<string, number> = {};
   for (const [id, n] of Object.entries(s.wins)) if (meta.incursions.has(id)) wins[id] = n;
-  const out: SaveDataT = { ...s, resources, buildings, upgrades, wins, loadout: { ...s.loadout } };
+  const out: SaveDataT = { ...s, resources, buildings, upgrades, blueprints, wins, loadout: { ...s.loadout } };
   // Loadout must be unlocked under the sanitised levels; otherwise fall back to the fresh-save loadout.
   const town = new Town(meta, out);
   const l = out.loadout;
   if (!town.isUnlocked('weapon', l.weapon)) l.weapon = fresh.loadout.weapon;
-  for (const k of ['secondary', 'special'] as const) if (l[k] && !town.isUnlocked(k, l[k]!)) delete l[k];
+  if (l.armor && !town.isUnlocked('armor', l.armor)) delete l.armor;
   return out;
 }
 

@@ -8,7 +8,8 @@
   ],
   "hold": "spear_charge_thrust",
   "craft": {
-    "building": "bone_forge",
+    "building": "armory",
     "level": 1
-  }
+  },
+  "secondary": "harpoon"
 }

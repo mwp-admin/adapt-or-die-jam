@@ -10,7 +10,7 @@ describe('format', () => {
     expect(prettyId('spore_queen')).toBe('Spore Queen');
     expect(costText(t, {})).toBe('Free');
     expect(costText(t, { oxygen: 10, iron: 3 })).toBe('10 Oxygen, 3 Iron');
-    expect(requirementText(t, 'bone_forge:2')).toBe('Bone Forge level 2');
+    expect(requirementText(t, 'armory:2')).toBe('Armory level 2');
     expect(unlockInfo(t, 'weapon:spear').name).toBe('Spear');
     expect(unlockInfo(t, 'secondary:heavy_slam').name).toBe('Heavy Slam');
   });
@@ -33,9 +33,9 @@ describe('quest line', () => {
     t.setFlag('introSeen');
     expect(currentQuest(t)?.target).toBe('tree');
     t.setFlag('mapOpened');
-    expect(currentQuest(t)?.target).toBe('bone_forge');
+    expect(currentQuest(t)?.target).toBe('armory');
     t.add({ oxygen: 99, iron: 99 });
-    t.upgradeBuilding('bone_forge');
+    t.upgradeBuilding('armory');
     expect(currentQuest(t)).toBeNull();
   });
 });

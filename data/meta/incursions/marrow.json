@@ -30,5 +30,8 @@
     "stem_crystal": 2
   },
   "difficulty": 3,
-  "text": "Bone white and hard. Pays Iron, Calcium, Stem Crystal."
+  "text": "Bone white and hard. Pays Iron, Calcium, Stem Crystal.",
+  "bossBlueprints": [
+    "cytokine_storm"
+  ]
 }

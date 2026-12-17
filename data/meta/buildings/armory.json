@@ -1,7 +1,7 @@
 {
-  "id": "bone_forge",
-  "name": "Bone Forge",
-  "text": "Craft and upgrade weapons.",
+  "id": "armory",
+  "name": "Armory",
+  "text": "Craft weapons and armor.",
   "levels": [
     {
       "cost": {},
@@ -14,9 +14,10 @@
         "iron": 1
       },
       "unlocks": [
-        "weapon:spear"
+        "weapon:spear",
+        "armor:chitin_plate"
       ],
-      "text": "Craft the Spear."
+      "text": "Craft the Spear and Chitin Plate."
     },
     {
       "cost": {
@@ -25,9 +26,10 @@
         "stem_crystal": 1
       },
       "unlocks": [
-        "weapon:bow"
+        "weapon:bow",
+        "armor:spiked_membrane"
       ],
-      "text": "Craft the Bow."
+      "text": "Craft the Bow and Spiked Membrane."
     },
     {
       "cost": {

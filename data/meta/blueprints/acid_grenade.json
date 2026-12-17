@@ -1,0 +1,12 @@
+{
+  "id": "acid_grenade",
+  "name": "Acid Grenade",
+  "tier": 1,
+  "adaptation": "acid_grenade",
+  "cost": {
+    "oxygen": 6,
+    "glucose": 6
+  },
+  "requires": "adaptation_lab:1",
+  "text": "Your finisher lobs an acid grenade."
+}

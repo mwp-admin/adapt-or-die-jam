@@ -1,9 +1,9 @@
-// The town's rules: stash, buildings, upgrades, unlocks, loadout, run results.
+// The town's rules: stash, buildings, upgrades, blueprints, medicines, unlocks, loadout, run results.
 // Pure state + methods (no DOM, no Three). Everything it decides comes from MetaContent (data/meta).
 // UI and scenes call these methods and subscribe to `onChange`; they never edit `state` themselves.
 import { Emitter } from '../core/events';
 import type { MetaContent } from './loader';
-import type { BonusStat, CostDef, SaveDataT, UnlockKind } from './schema';
+import type { ArmorDef, BlueprintDef, BonusStat, CostDef, MedicineDef, SaveDataT, UnlockKind, WeaponDef } from './schema';
 import { SAVE_VERSION } from './schema';
 
 export type Loadout = SaveDataT['loadout'];
@@ -11,13 +11,18 @@ export type Bonuses = Record<BonusStat, number>;
 
 export type BuyResult =
   | { ok: true }
-  | { ok: false; reason: 'unknown' | 'maxed' | 'locked' | 'cantAfford'; missing?: CostDef };
+  | { ok: false; reason: 'unknown' | 'maxed' | 'locked' | 'notFound' | 'cantAfford'; missing?: CostDef };
+
+/** 'hidden' = not found yet (not shown in the lab), 'found' = can be built, 'built' = in the DNA pool. */
+export type BlueprintStatus = 'hidden' | 'found' | 'built';
 
 export interface RunReport {
   incursion: string;
   won: boolean;
   /** resources the player picked up during the run */
   loot: CostDef;
+  /** blueprints picked up (elites, nodes). Kept even on death. The boss's guaranteed ones are added by finishRun on a win. */
+  blueprints?: string[];
 }
 
 export interface RunReward {
@@ -25,8 +30,10 @@ export interface RunReward {
   kept: CostDef;
   /** boss drop (win only) */
   boss: CostDef;
-  /** Mitochondrion output */
+  /** building output (`produces`); no building uses it right now */
   produced: CostDef;
+  /** blueprints found this run that were not found before (boss drops included) */
+  blueprints: string[];
   /** everything added to the stash, summed */
   total: CostDef;
 }
@@ -50,6 +57,7 @@ export class Town {
       resources: { ...c.startResources },
       buildings: Object.fromEntries([...meta.buildings.keys()].map((id) => [id, 0])),
       upgrades: {},
+      blueprints: {},
       loadout: { ...c.startLoadout },
       flags: {},
       wins: {},
@@ -114,7 +122,7 @@ export class Town {
   }
 
   // ---- requirements and unlocks ------------------------------------------------------------------------------
-  /** "bone_forge:1" is met when that building is at level 1 or higher. */
+  /** "armory:1" is met when that building is at level 1 or higher. */
   meets(requirement: string | undefined): boolean {
     if (!requirement) return true;
     const [id, lvl] = requirement.split(':') as [string, string];
@@ -156,8 +164,87 @@ export class Town {
   }
   /** Sum of every bought upgrade level per stat. The player adds these to base stats: maxHp +60, damage +0.3, ... */
   bonuses(): Bonuses {
-    const out: Bonuses = { maxHp: 0, damage: 0, dashCharges: 0, dnaGain: 0 };
+    const out: Bonuses = { maxHp: 0, damage: 0, dashCharges: 0, dnaGain: 0, moveSpeed: 0 };
     for (const u of this.meta.upgrades.values()) out[u.stat] += u.perLevel * this.upgradeLevel(u.id);
+    return out;
+  }
+
+  // ---- blueprints (Adaptation Lab) ---------------------------------------------------------------------------
+  blueprintStatus(id: string): BlueprintStatus {
+    const b = this.meta.blueprints.get(id);
+    if (!b) return 'hidden';
+    return b.starter ? 'built' : (this.state.blueprints[id] ?? 'hidden');
+  }
+  /** Every blueprint the lab panel lists: found or built, sorted by tier then name. Hidden ones are not shown. */
+  blueprintList(): { def: BlueprintDef; status: 'found' | 'built'; locked: boolean }[] {
+    return [...this.meta.blueprints.values()]
+      .map((def) => ({ def, status: this.blueprintStatus(def.id) }))
+      .filter((e): e is { def: BlueprintDef; status: 'found' | 'built' } => e.status !== 'hidden')
+      .map((e) => ({ ...e, locked: !this.meets(e.def.requires) }))
+      .sort((a, b) => a.def.tier - b.def.tier || a.def.name.localeCompare(b.def.name));
+  }
+  /** Mark a blueprint found (a drop). False when unknown or already found/built. Kept on death: it lives in the save. */
+  findBlueprint(id: string): boolean {
+    if (!this.meta.blueprints.has(id) || this.blueprintStatus(id) !== 'hidden') return false;
+    this.state.blueprints[id] = 'found';
+    this.touch();
+    return true;
+  }
+  buildBlueprint(id: string): BuyResult {
+    const b = this.meta.blueprints.get(id);
+    if (!b) return { ok: false, reason: 'unknown' };
+    const status = this.blueprintStatus(id);
+    if (status === 'built') return { ok: false, reason: 'maxed' };
+    if (status === 'hidden') return { ok: false, reason: 'notFound' };
+    if (!this.meets(b.requires)) return { ok: false, reason: 'locked' };
+    const missing = this.missing(b.cost);
+    if (Object.keys(missing).length) return { ok: false, reason: 'cantAfford', missing };
+    this.spend(b.cost);
+    this.state.blueprints[id] = 'built';
+    this.touch();
+    return { ok: true };
+  }
+  private builtBlueprints(): BlueprintDef[] {
+    return [...this.meta.blueprints.values()].filter((b) => this.blueprintStatus(b.id) === 'built');
+  }
+  /** Adaptation ids the run's DNA offer may draw from (starter pool + built blueprints). */
+  adaptationPool(): string[] {
+    return this.builtBlueprints().flatMap((b) => (b.adaptation ? [b.adaptation] : []));
+  }
+  /** Special skill ids a DNA pick may offer for the Q slot (built special blueprints). */
+  specialPool(): string[] {
+    return this.builtBlueprints().flatMap((b) => (b.special ? [b.special] : []));
+  }
+  /** A random blueprint that is not found yet (elite / node drop), lower tiers likelier. Null when nothing is left. */
+  rollBlueprint(rng: Rng = Math.random): string | null {
+    const left = [...this.meta.blueprints.values()].filter((b) => this.blueprintStatus(b.id) === 'hidden');
+    if (!left.length) return null;
+    const weights = left.map((b) => 1 / b.tier);
+    let r = rng() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < left.length; i++) {
+      r -= weights[i]!;
+      if (r < 0) return left[i]!.id;
+    }
+    return left[left.length - 1]!.id;
+  }
+
+  // ---- medicines (Medicine Lab) ------------------------------------------------------------------------------
+  /** Substances researched so far: they can appear as pickups in runs. */
+  researchedMedicines(): string[] {
+    return this.unlockedIds('medicine');
+  }
+  /** Seconds a medicine lasts now: base duration x (1 + the Medicine Lab's `medicineDuration` boost). */
+  medicineDuration(id: string): number {
+    const m = this.meta.medicines.get(id);
+    return m ? m.duration * (1 + this.boost('medicineDuration')) : 0;
+  }
+  medicine(id: string): MedicineDef | undefined {
+    return this.meta.medicines.get(id);
+  }
+  /** Sum of the `boosts[name]` of every building at its current level (levels are not cumulative). */
+  boost(name: string): number {
+    let out = 0;
+    for (const b of this.meta.buildings.values()) out += b.levels[this.buildingLevel(b.id)]?.boosts[name] ?? 0;
     return out;
   }
 
@@ -181,8 +268,16 @@ export class Town {
   get loadout(): Readonly<Loadout> {
     return this.state.loadout;
   }
-  /** Equip only what's unlocked. Secondary/special can be cleared with `null`. */
-  equip(slot: 'weapon' | 'secondary' | 'special', id: string | null): boolean {
+  /** The weapon owns its primary and secondary skills (see WeaponDef). Specials are not equipped: they come from DNA picks. */
+  weapon(): WeaponDef {
+    return this.meta.weapons.get(this.state.loadout.weapon)!;
+  }
+  armor(): ArmorDef | undefined {
+    const id = this.state.loadout.armor;
+    return id ? this.meta.armor.get(id) : undefined;
+  }
+  /** Equip only what's unlocked. Armor can be cleared with `null`; a weapon is always equipped. */
+  equip(slot: 'weapon' | 'armor', id: string | null): boolean {
     if (id === null) {
       if (slot === 'weapon') return false;
       delete this.state.loadout[slot];
@@ -195,7 +290,7 @@ export class Town {
   }
 
   // ---- runs --------------------------------------------------------------------------------------------------
-  /** Settle a finished run: win keeps everything + boss loot, death keeps `keepOnDeath`; Mitochondrion pays out either way. */
+  /** Settle a finished run: win keeps everything + boss loot + the boss's blueprints, death keeps `keepOnDeath` of the resources and all blueprints found. */
   finishRun(report: RunReport): RunReward {
     const inc = this.meta.incursions.get(report.incursion);
     if (!inc) throw new Error(`unknown incursion "${report.incursion}"`);
@@ -209,10 +304,11 @@ export class Town {
     const total: CostDef = {};
     for (const part of [kept, boss, produced]) for (const [r, n] of Object.entries(part)) total[r] = (total[r] ?? 0) + n;
     for (const [r, n] of Object.entries(total)) this.state.resources[r] = this.resource(r) + n;
+    const blueprints = [...(report.blueprints ?? []), ...(report.won ? inc.bossBlueprints : [])].filter((b, i, all) => all.indexOf(b) === i && this.findBlueprint(b));
     this.state.runs += 1;
     if (report.won) this.state.wins[inc.id] = (this.state.wins[inc.id] ?? 0) + 1;
     this.touch();
-    return { kept, boss, produced, total };
+    return { kept, boss, produced, blueprints, total };
   }
   /** What the buildings pay out after a run, at their current levels. */
   production(): CostDef {
@@ -241,6 +337,7 @@ export class Town {
   debugUnlockAll() {
     for (const b of this.meta.buildings.values()) this.state.buildings[b.id] = b.levels.length - 1;
     for (const u of this.meta.upgrades.values()) this.state.upgrades[u.id] = u.levels.length;
+    for (const b of this.meta.blueprints.values()) this.state.blueprints[b.id] = 'built';
     this.touch();
   }
   debugReset() {

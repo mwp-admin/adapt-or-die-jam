@@ -25,5 +25,8 @@
     "stem_crystal": 1
   },
   "difficulty": 1,
-  "text": "Airy, pale blue. Pays Oxygen and Iron."
+  "text": "Airy, pale blue. Pays Oxygen and Iron.",
+  "bossBlueprints": [
+    "acid_grenade"
+  ]
 }

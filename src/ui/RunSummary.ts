@@ -1,5 +1,5 @@
-// Run-end summary: what you collected, what you keep, what the boss and Mitochondrion added.
-import { costText, resourceName } from './format';
+// Run-end summary: what you collected, what you keep, what the boss added.
+import { costText, prettyId, resourceName } from './format';
 import { el } from './Hud';
 import { panelFrame } from './Modal';
 import type { Cost, RunReward, TownView } from './townApi';

@@ -1,8 +1,7 @@
 // Pure text helpers shared by every panel. No DOM here, so they're unit-tested.
-import { skillName } from '../meta';
 import type { Cost, TownView } from './townApi';
 
-/** "bone_forge" -> "Bone Forge". Fallback name for ids that have no def (skills, adaptations). */
+/** "armory" -> "Armory". Fallback name for ids that have no def (skills, adaptations). */
 export function prettyId(id: string): string {
   return id
     .split('_')
@@ -51,9 +50,7 @@ export function unlockInfo(town: TownView, token: string): { kind: string; id: s
       ? town.meta.weapons.get(id)?.name
       : kind === 'incursion'
         ? town.meta.incursions.get(id)?.name
-        : kind === 'secondary' || kind === 'special'
-          ? skillName(id)
-          : undefined;
+        : undefined;
   return { kind, id, name: name ?? prettyId(id) };
 }
 
@@ -61,7 +58,7 @@ export function unlockInfo(town: TownView, token: string): { kind: string; id: s
 export function statText(stat: string, amount: number): string {
   const sign = amount >= 0 ? '+' : '-';
   const a = Math.abs(amount);
-  if (stat === 'damage' || stat === 'dnaGain') return `${sign}${Math.round(a * 100)}% ${STAT_NAMES[stat]}`;
+  if (stat === 'damage' || stat === 'dnaGain' || stat === 'moveSpeed') return `${sign}${Math.round(a * 100)}% ${STAT_NAMES[stat]}`;
   return `${sign}${a} ${STAT_NAMES[stat] ?? prettyId(stat)}`;
 }
 const STAT_NAMES: Record<string, string> = {
@@ -69,6 +66,7 @@ const STAT_NAMES: Record<string, string> = {
   damage: 'damage',
   dashCharges: 'dash charges',
   dnaGain: 'DNA gain',
+  moveSpeed: 'move speed',
 };
 
 /** Why an incursion is closed, as "Bloodstream Tree level 1", or null when it's open. Reads `requires` and the building level that lists it. */

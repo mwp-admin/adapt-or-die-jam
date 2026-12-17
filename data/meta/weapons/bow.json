@@ -6,7 +6,9 @@
   ],
   "hold": "bow_charged_arrow",
   "craft": {
-    "building": "bone_forge",
+    "building": "armory",
     "level": 2
-  }
+  },
+  "secondary": "volley",
+  "secondaryHold": "volley_wide"
 }

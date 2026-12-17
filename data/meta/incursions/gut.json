@@ -25,5 +25,8 @@
     "stem_crystal": 1
   },
   "difficulty": 2,
-  "text": "Warm yellow and wet. Pays Glucose and Calcium."
+  "text": "Warm yellow and wet. Pays Glucose and Calcium.",
+  "bossBlueprints": [
+    "charged_slam"
+  ]
 }

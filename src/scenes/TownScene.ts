@@ -33,7 +33,7 @@ export class TownScene extends BlockoutScene {
   protected background = () => layout.ground.void;
   protected rig = () => CAMERA;
 
-  /** Point the quest arrow at an interactable id ('tree', 'bone_forge', ...), or null to hide it (nova's UI). */
+  /** Point the quest arrow at an interactable id ('tree', 'armory', ...), or null to hide it (nova's UI). */
   setQuestTarget(id: string | null): void {
     this.questTarget = id;
     this.arrow.setTarget(this.model.spots.find((s) => s.id === id) ?? null);

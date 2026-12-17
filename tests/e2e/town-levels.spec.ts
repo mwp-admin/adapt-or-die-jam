@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const BUILDINGS = ['bone_forge', 'gene_lab', 'marrow_gym', 'mitochondrion'];
+const BUILDINGS = ['armory', 'adaptation_lab', 'marrow_gym', 'medicine_lab'];
 
 test('town renders at every building level (screenshots in test-results/town)', async ({ page }) => {
   const errors: string[] = [];

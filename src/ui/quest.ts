@@ -4,7 +4,7 @@ import steps from './quest.json';
 
 export interface QuestStep {
   id: string;
-  /** Interactable id the arrow points at (tree, bone_forge, ...). */
+  /** Interactable id the arrow points at (tree, armory, ...). */
   target: string;
   text: string;
   /** Step is done when ALL of these hold. */

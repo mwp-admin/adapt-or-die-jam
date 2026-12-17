@@ -1,0 +1,7 @@
+{
+  "id": "infection",
+  "name": "Infection",
+  "tier": 1,
+  "adaptation": "infection",
+  "starter": true
+}

@@ -20,8 +20,8 @@ describe('town model', () => {
   });
 
   it('picks the closest interactable in reach, else nothing', () => {
-    const forge = layout.buildings.find((b) => b.id === 'bone_forge')!;
-    expect(nearestInteractable(model.spots.map((s) => ({ ...s, onInteract: () => {} })), forge.door.x, forge.door.z)?.id).toBe('bone_forge');
+    const forge = layout.buildings.find((b) => b.id === 'armory')!;
+    expect(nearestInteractable(model.spots.map((s) => ({ ...s, onInteract: () => {} })), forge.door.x, forge.door.z)?.id).toBe('armory');
     expect(nearestInteractable(model.spots.map((s) => ({ ...s, onInteract: () => {} })), layout.playerStart.x, layout.playerStart.z)).toBeNull();
   });
 
@@ -45,11 +45,11 @@ describe('levels', () => {
     const l = new StaticLevels({ tree: 1 });
     let n = 0;
     const off = l.onChange(() => n++);
-    l.set('bone_forge', 2);
-    expect(l.levelOf('bone_forge')).toBe(2);
-    expect(l.levelOf('gene_lab')).toBe(0);
+    l.set('armory', 2);
+    expect(l.levelOf('armory')).toBe(2);
+    expect(l.levelOf('adaptation_lab')).toBe(0);
     off();
-    l.set('bone_forge', 3);
+    l.set('armory', 3);
     expect(n).toBe(1);
   });
 });
@@ -65,9 +65,9 @@ describe('town adapter', () => {
     const src = townLevels(town);
     let n = 0;
     src.onChange(() => n++);
-    const before = src.levelOf('bone_forge');
-    town.upgradeBuilding('bone_forge');
-    expect(src.levelOf('bone_forge')).toBe(before + 1);
+    const before = src.levelOf('armory');
+    town.upgradeBuilding('armory');
+    expect(src.levelOf('armory')).toBe(before + 1);
     expect(n).toBeGreaterThan(0);
   });
 });
