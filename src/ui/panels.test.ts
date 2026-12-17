@@ -131,6 +131,18 @@ describe('incursion card', () => {
     click(c, '[data-action="go"]');
     expect(went).toBe(1);
   });
+  it('GDD 0.5: shows threat, features and the rolled boss, no germ list', () => {
+    const t = testTown();
+    const inc = { ...t.meta.incursions.get('lungs')!, threat: 2, features: ['air_gust', 'alveoli_pillar'], bosses: ['colony_colossus', 'capsid_prime'], enemies: ['coccus'] };
+    const view = Object.assign(Object.create(t), { rolledBoss: () => 'capsid_prime' });
+    const c = incursionCard(view, inc, '#4aa8e8', () => {});
+    const text = c.textContent ?? '';
+    expect(text).toContain('Threat');
+    expect(text).toContain('Air Gust, Alveoli Pillar');
+    expect(text).toContain('Capsid Prime');
+    expect(text).not.toContain('Germs');
+    expect(text).not.toContain('Coccus');
+  });
   it('locked incursions show their requirement and block Go', () => {
     const t = testTown();
     const id = [...t.meta.incursions.keys()].find((i) => !t.incursionOpen(i))!;

@@ -25,11 +25,16 @@ export interface IncursionDef {
   name: string;
   biome: string;
   rooms: number;
-  enemies: string[];
-  boss: string;
+  /** GDD 0.5: no enemy list; the encounter picks families filtered by `threat` */
+  enemies?: string[];
+  /** legacy single boss; GDD 0.5 uses the `bosses` pool and a per-visit roll */
+  boss?: string;
+  bosses?: string[];
+  threat?: number;
+  features?: string[];
   loot: Record<string, [number, number]>;
   bossLoot: Cost;
-  difficulty: number;
+  difficulty?: number;
   requires?: string;
   text?: string;
 }
@@ -117,6 +122,8 @@ export interface TownView {
   upgradeLevel(id: string): number;
   buyUpgrade(id: string): BuyResult;
   incursionOpen(id: string): boolean;
+  /** this visit's rolled boss for an incursion (rex's per-visit roll); absent -> first of the pool / legacy `boss` */
+  rolledBoss?(incursionId: string): string | undefined;
   readonly loadout: Readonly<{ weapon: string; armor?: string }>;
   equip(slot: SlotKind, id: string | null): boolean;
   production(): Cost;

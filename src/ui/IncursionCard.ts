@@ -6,11 +6,14 @@ import { button } from './widgets';
 
 export function incursionCard(town: TownView, inc: IncursionDef, color: string, go: () => void): HTMLElement {
   const open = town.incursionOpen(inc.id);
-  const dots = '●'.repeat(inc.difficulty) + '○'.repeat(Math.max(0, 3 - inc.difficulty));
+  const threat = inc.threat ?? inc.difficulty ?? 1;
+  const dots = '●'.repeat(threat) + '○'.repeat(Math.max(0, 3 - threat));
+  const boss = town.rolledBoss?.(inc.id) ?? inc.bosses?.[0] ?? inc.boss;
+  const features = inc.features?.length ? inc.features.map(prettyId).join(', ') : 'None';
   const rows: [string, string][] = [
-    ['Danger', dots],
-    ['Germs', inc.enemies.map(prettyId).join(', ')],
-    ['Boss', prettyId(inc.boss)],
+    ['Threat', dots],
+    ['Features', features],
+    ['Boss', boss ? prettyId(boss) : 'Unknown'],
     ['Pays', lootText(town, inc.loot)],
     ['Boss drop', Object.keys(inc.bossLoot).length ? costText(town, inc.bossLoot) : 'Nothing'],
     ['Rooms', `${inc.rooms} + boss`],
