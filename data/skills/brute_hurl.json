@@ -1,0 +1,12 @@
+{ "id": "brute_hurl", "tags": ["germ_attack", "ranged"], "priority": 0, "cooldown": 5,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 1.0 }, { "type": "sfx", "sfx": "windup", "pitch": 0.8 } ] },
+    { "name": "hurl", "duration": 0.35, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "damage": 14, "speed": 3.4, "size": 0.8, "range": 15, "homing": 50, "trailLife": 2.2, "trailWidth": 1.4, "color": "#7bff3a", "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.7 } ] },
+    { "name": "recover", "duration": 0.6, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

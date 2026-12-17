@@ -1,0 +1,9 @@
+{ "id": "brute",
+  "tags": ["germ", "bacterium", "big"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 3.2, "attackCooldown": 3, "hurlRange": 11, "hurlCooldown": 6 },
+  "model": { "shape": "capsule", "color": "#8a3ffc", "radius": 0.8, "body": { "kind": "sphere" } },
+  "stats": { "maxHp": 140, "moveSpeed": 2.6, "accel": 12, "gravity": 30, "size": 1.8, "poise": 8 },
+  "slots": { "primary": { "tap": ["brute_smash"] }, "secondary": { "tap": ["brute_hurl"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 4, "dnaTags": ["slam"] }

@@ -188,3 +188,24 @@ function setup2(id: string, dist: number) {
   for (const e of ['bossStart', 'bossHp', 'bossPhase', 'bossDead'] as const) q.ch.events.on(e, (p) => log.push([e, p]));
   return { a, q, seen, log };
 }
+
+describe('encounters use only their incursion pool', () => {
+  const pool: Record<string, string[]> = { gut: ['chaser', 'lobber', 'bloater'], marrow: ['brute', 'chaser', 'spitter', 'lobber'] };
+  it.each(Object.keys(pool))('%s', (id) => {
+    const used = new Set(DATA.encounters.get(id)!.rooms.flatMap((r) => r.waves.flatMap((w) => Object.keys(w.spawn))));
+    for (const g of used) expect(pool[id], g).toContain(g);
+    expect(used.has('shelled')).toBe(false);
+  });
+});
+
+describe('marrow colossus', () => {
+  it('phase 1 is smashes and stomps only; bone shards arrive in phase 2; the smash sends rings', () => {
+    const b = DATA.bosses.get('marrow_colossus')!;
+    expect(b.phases).toHaveLength(2);
+    expect(b.phases[0]!.patterns.map((p) => p.slot)).toEqual(['primary', 'secondary']);
+    expect(b.phases[1]!.patterns.map((p) => p.slot)).toContain('special');
+    const smash = JSON.stringify(DATA.skills.get('marrow_smash'));
+    expect(smash).toContain('"type":"ring"');
+    expect(DATA.skills.get('marrow_charge')).toBeUndefined();
+  });
+});

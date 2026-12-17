@@ -7,8 +7,9 @@ import { arena, germ } from './aitestkit';
 const hp = (b: { ch: Character }) => b.ch.get(HealthComponent).hp;
 
 describe('germ data', () => {
-  it('chaser, spitter and bloater load with registered brains', () => {
-    for (const id of ['chaser', 'spitter', 'bloater']) {
+  it('the five germs load with registered brains and no resist map', () => {
+    for (const id of ['chaser', 'spitter', 'bloater', 'brute', 'lobber']) {
+      expect(germ(id).resist).toEqual({});
       const d = germ(id);
       expect(d.team).toBe('germ');
       expect(d.input === 'player' ? '' : brainNames()).toContain(d.input === 'player' ? '' : d.input.ai);
