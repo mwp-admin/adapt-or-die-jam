@@ -1,0 +1,5 @@
+{
+  "id": "gut_worm",
+  "blueprint": "engulf",
+  "requires": "tree:2"
+}

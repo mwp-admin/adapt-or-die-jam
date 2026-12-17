@@ -56,19 +56,41 @@ export const Incursion = z.strictObject({
   biome: id,
   /** combat rooms before the boss room */
   rooms: z.number().int().min(1).max(8),
-  enemies: z.array(id).min(1),
-  boss: id,
+  /** GDD 0.5: the encounter picks families by `threat`, so the body part lists no enemies. Legacy: kept optional. */
+  enemies: z.array(id).default([]),
+  /** how far up the germ tiers it reaches: 1 = tier 1 only, 2 adds tier 2, 3+ all tiers and more elites */
+  threat: z.number().int().min(1),
+  /** environment features of the arena (air_gust, acid_pool ...): rooms and hazards read them */
+  features: z.array(id).default([]),
+  /** boss pool in unlock order: one is rolled per visit from those whose data/meta/bosses entry is met (GDD 5.1) */
+  bosses: z.array(id).min(1),
+  /** the boss of the first visit, whatever the roll (the first Lungs visit is always the Colony Colossus) */
+  firstBoss: id.optional(),
   /** per run: resource -> [min, max] before the boss drop */
   loot: z.record(id, z.tuple([count, count]).refine(([a, b]) => a <= b, 'loot range must be [min, max]')),
   /** boss drops on a win, added on top of the run's loot */
   bossLoot: Cost.default({}),
-  /** blueprints the boss always drops on a win (those not yet found; GDD 4.5: one guaranteed per boss) */
-  bossBlueprints: z.array(id).default([]),
-  difficulty: z.number().int().min(1),
   requires: requirement.optional(),
   text: z.string().optional(),
 });
 export type IncursionDef = z.infer<typeof Incursion>;
+
+/**
+ * What a boss means to the town (data/meta/bosses/<id>.json; the fight itself is data/bosses/<id>.json).
+ * The blueprint belongs to the boss, not to the body part: whichever incursion it is fought in, a win drops it.
+ */
+export const BossMeta = z
+  .strictObject({
+    id,
+    /** the blueprint this boss always drops on a win (when not found yet) */
+    blueprint: id.optional(),
+    /** or: one blueprint of this tier that is not found yet (rolled) */
+    blueprintTier: z.number().int().min(1).max(3).optional(),
+    /** building level that puts the boss in the per-visit roll, e.g. "tree:1"; none = from the start */
+    requires: requirement.optional(),
+  })
+  .refine((b) => Number(b.blueprint !== undefined) + Number(b.blueprintTier !== undefined) === 1, { message: 'set exactly one of "blueprint" or "blueprintTier"' });
+export type BossMetaDef = z.infer<typeof BossMeta>;
 
 export const Weapon = z.strictObject({
   id,
@@ -167,7 +189,7 @@ export const MetaConfig = z.strictObject({
 export type MetaConfigDef = z.infer<typeof MetaConfig>;
 
 /** What a save file holds. Bump SAVE_VERSION and add a migration in save.ts when this changes. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SaveData = z.strictObject({
   version: z.number().int(),
   resources: z.record(id, count),
@@ -181,5 +203,9 @@ export const SaveData = z.strictObject({
   /** incursion id -> times won; also how "completed" is read */
   wins: z.record(id, count),
   runs: count,
+  /** incursion id -> finished runs there; the first visit gets the incursion's `firstBoss` */
+  visits: z.record(id, count),
+  /** incursion id -> the boss rolled for the next visit. Kept so reopening the card (or reloading) shows the same boss. */
+  nextBoss: z.record(id, id),
 });
 export type SaveDataT = z.infer<typeof SaveData>;

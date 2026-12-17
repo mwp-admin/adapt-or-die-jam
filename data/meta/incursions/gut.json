@@ -3,12 +3,21 @@
   "name": "Gut Outbreak",
   "biome": "gut",
   "rooms": 3,
+  "threat": 2,
+  "features": [
+    "acid_pool",
+    "mucus_floor"
+  ],
   "enemies": [
     "chaser",
     "lobber",
     "bloater"
   ],
-  "boss": "gut_worm",
+  "bosses": [
+    "marrow_colossus",
+    "spore_queen",
+    "gut_worm"
+  ],
   "loot": {
     "glucose": [
       10,
@@ -24,9 +33,5 @@
     "calcium": 2,
     "stem_crystal": 1
   },
-  "difficulty": 2,
-  "text": "Warm yellow and wet. Pays Glucose and Calcium.",
-  "bossBlueprints": [
-    "engulf"
-  ]
+  "text": "Warm yellow and wet. Pays Glucose and Calcium."
 }

@@ -30,6 +30,7 @@ export interface IncursionDef {
   /** legacy single boss; GDD 0.5 uses the `bosses` pool and a per-visit roll */
   boss?: string;
   bosses?: string[];
+  firstBoss?: string;
   threat?: number;
   features?: string[];
   loot: Record<string, [number, number]>;
@@ -142,4 +143,5 @@ export interface RunReport {
   won: boolean;
   loot: Cost;
   blueprints?: string[];
+  boss?: string;
 }

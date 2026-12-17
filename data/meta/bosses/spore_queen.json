@@ -1,0 +1,5 @@
+{
+  "id": "spore_queen",
+  "blueprint": "cytokine_burst",
+  "requires": "tree:1"
+}

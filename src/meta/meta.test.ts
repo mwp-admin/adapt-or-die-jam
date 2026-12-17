@@ -40,7 +40,12 @@ describe('meta data', () => {
     expect(errorsOf((f) => (f['blueprints/engulf.json'].adaptation = 'x'))).toContain('data/meta/blueprints/engulf.json: set exactly one of "adaptation" or "special"');
     expect(errorsOf((f) => (f['blueprints/engulf.json'].cost = {}))).toContain('data/meta/blueprints/engulf.json › cost: a blueprint you build needs a cost (or set "starter": true)');
     expect(errorsOf((f) => (f['blueprints/acid_grenade.json'].requires = 'adaptation_lab:7'))).toContain('data/meta/blueprints/acid_grenade.json › requires: adaptation_lab only has levels 0-3');
-    expect(errorsOf((f) => (f['incursions/gut.json'].bossBlueprints = ['nope']))).toContain('data/meta/incursions/gut.json › bossBlueprints.0: unknown blueprint "nope"');
+    expect(errorsOf((f) => (f['bosses/gut_worm.json'].blueprint = 'nope'))).toContain('data/meta/bosses/gut_worm.json › blueprint: unknown blueprint "nope"');
+    expect(errorsOf((f) => (f['incursions/gut.json'].bosses = ['ghost']))).toContain('data/meta/incursions/gut.json › bosses.0: "ghost" has no data/meta/bosses/ghost.json');
+    expect(errorsOf((f) => (f['incursions/lungs.json'].firstBoss = 'gut_worm', f['incursions/lungs.json'].bosses = ['spore_queen']))).toContain('data/meta/incursions/lungs.json › firstBoss: "gut_worm" is not in the boss pool');
+    expect(errorsOf((f) => (f['bosses/gut_worm.json'].blueprintTier = 2))).toContain('data/meta/bosses/gut_worm.json: set exactly one of "blueprint" or "blueprintTier"');
+    expect(errorsOf((f) => (f['bosses/spore_queen.json'] = { id: 'spore_queen', blueprintTier: 2 }))).toContain('data/meta/bosses/spore_queen.json › blueprintTier: no blueprint of tier 2 to drop');
+    expect(errorsOf((f) => (f['bosses/spore_queen.json'].requires = 'tree:9'))).toContain('data/meta/bosses/spore_queen.json › requires: tree only has levels 0-3');
     expect(errorsOf((f) => (f['buildings/armory.json'].levels[2].unlocks = ['weapon:bow']))).toContain('data/meta/armor/spiked_membrane.json: armor is not unlocked by any building level (unobtainable)');
     expect(errorsOf((f) => (f['buildings/medicine_lab.json'].levels[2].unlocks = ['medicine:adrenaline']))).toContain('data/meta/medicines/painkiller.json: medicine is not unlocked by any building level (unobtainable)');
     expect(errorsOf((f) => (f['medicines/painkiller.json'].rules = [{ nope: 1 }]))[0]).toMatch(/medicines\/painkiller.json › rules.0/);
@@ -295,6 +300,55 @@ describe('adaptation lab, medicine lab and armor', () => {
     expect(t.blueprintStatus('engulf')).toBe('found');
   });
 
+  it('boss roll: first visit is firstBoss, then a roll over the unlocked pool, stable until the run is settled', () => {
+    const t = real();
+    expect(t.unlockedBosses('lungs')).toEqual(['marrow_colossus']); // spore_queen needs tree:1, gut_worm tree:2
+    expect(t.bossFor('lungs', () => 0.99)).toBe('marrow_colossus');
+    t.state.buildings.tree = 2;
+    expect(t.unlockedBosses('lungs')).toEqual(['marrow_colossus', 'spore_queen', 'gut_worm']);
+    expect(t.bossFor('lungs', () => 0.99)).toBe('marrow_colossus'); // kept: reopening the card never rerolls
+    t.finishRun({ incursion: 'lungs', won: false, loot: {} });
+    expect(t.state.nextBoss.lungs).toBeUndefined();
+    expect(t.state.visits.lungs).toBe(1);
+    expect([0, 0.4, 0.99].map((r) => { const b = t.bossFor('lungs', () => r); delete t.state.nextBoss.lungs; return b; })).toEqual(['marrow_colossus', 'spore_queen', 'gut_worm']);
+    expect(t.bossFor('nowhere')).toBeNull();
+  });
+
+  it('the blueprint belongs to the boss: a win against gut_worm drops engulf wherever it was fought, a death drops nothing', () => {
+    const t = real();
+    t.state.buildings.tree = 2;
+    expect(t.finishRun({ incursion: 'lungs', won: false, loot: {}, boss: 'gut_worm' }).blueprints).toEqual([]);
+    expect(t.finishRun({ incursion: 'lungs', won: true, loot: {}, boss: 'gut_worm' }).blueprints).toEqual(['engulf']);
+    expect(t.blueprintStatus('engulf')).toBe('found');
+    // a run settles the boss rolled for it when the report doesn't name one
+    t.bossFor('gut', () => 0.5);
+    const rolled = t.state.nextBoss.gut!;
+    const drop = t.meta.bossMeta.get(rolled)!.blueprint!;
+    const wasFound = t.blueprintStatus(drop) === 'found';
+    expect(t.finishRun({ incursion: 'gut', won: true, loot: {} }).blueprints).toEqual(wasFound ? [] : [drop]);
+  });
+
+  it('a tier boss drops one unfound blueprint of that tier', () => {
+    const f = files() as Record<string, any>;
+    f['blueprints/acid_spit.json'] = { id: 'acid_spit', name: 'Acid Spit', tier: 2, adaptation: 'acid_grenade', cost: { glucose: 5 } };
+    f['bosses/spore_queen.json'] = { id: 'spore_queen', blueprintTier: 2 };
+    const t = new Town(load(f));
+    t.state.buildings.tree = 2;
+    expect(t.finishRun({ incursion: 'lungs', won: true, loot: {}, boss: 'spore_queen' }).blueprints).toEqual(['acid_spit']);
+    expect(t.finishRun({ incursion: 'lungs', won: true, loot: {}, boss: 'spore_queen' }).blueprints).toEqual([]); // none left
+  });
+
+  it('a saved boss that left the pool or is no longer unlocked is dropped on load', () => {
+    const meta = load();
+    const st = Town.freshState(meta);
+    st.nextBoss = { lungs: 'gut_worm', gut: 'ghost', nowhere: 'spore_queen' };
+    st.visits = { lungs: 2, nowhere: 5 };
+    const out = readSave(meta, JSON.stringify(st))!;
+    expect(out.nextBoss).toEqual({ lungs: 'gut_worm' }); // sanitise keeps the pool check; the roll re-checks `requires` (tree:2 not met)
+    expect(new Town(meta, out).bossFor('lungs')).toBe('marrow_colossus');
+    expect(out.visits).toEqual({ lungs: 2 });
+  });
+
   it('rollBlueprint draws only unfound blueprints, lower tiers likelier, null when none left', () => {
     const t = real();
     const first = t.rollBlueprint(() => 0)!;
@@ -380,7 +434,8 @@ describe('save', () => {
     delete v1.blueprints;
     v1.buildings = { tree: 1, bone_forge: 2, gene_lab: 3 };
     const out = readSave(meta, JSON.stringify(v1))!;
-    expect(out.version).toBe(2);
+    expect(out.version).toBe(3);
+    expect(out.visits).toEqual({});
     expect(out.loadout).toEqual({ weapon: 'sword' });
     expect(out.blueprints).toEqual({});
     expect(out.buildings.tree).toBe(1);

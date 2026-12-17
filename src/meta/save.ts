@@ -20,6 +20,8 @@ const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string
     const { secondary: _s, special: _p, ...loadout } = (raw.loadout ?? {}) as Record<string, unknown>;
     return { ...raw, version: 2, loadout, blueprints: {} };
   },
+  // v2 -> v3 (GDD 0.5): the boss is rolled per visit, so the save counts visits and remembers the rolled boss.
+  2: (raw) => ({ ...raw, version: 3, visits: {}, nextBoss: {} }),
 };
 
 export type LoadStatus = 'fresh' | 'loaded' | 'reset';
@@ -56,7 +58,11 @@ function sanitise(meta: MetaContent, s: SaveDataT): SaveDataT {
   for (const b of meta.blueprints.values()) if (!b.starter && s.blueprints[b.id]) blueprints[b.id] = s.blueprints[b.id]!;
   const wins: Record<string, number> = {};
   for (const [id, n] of Object.entries(s.wins)) if (meta.incursions.has(id)) wins[id] = n;
-  const out: SaveDataT = { ...s, resources, buildings, upgrades, blueprints, wins, loadout: { ...s.loadout } };
+  const visits: Record<string, number> = {};
+  for (const [id, n] of Object.entries(s.visits)) if (meta.incursions.has(id)) visits[id] = n;
+  const nextBoss: Record<string, string> = {};
+  for (const [id, b] of Object.entries(s.nextBoss)) if (meta.incursions.get(id)?.bosses.includes(b) && meta.bossMeta.has(b)) nextBoss[id] = b;
+  const out: SaveDataT = { ...s, resources, buildings, upgrades, blueprints, wins, visits, nextBoss, loadout: { ...s.loadout } };
   // Loadout must be unlocked under the sanitised levels; otherwise fall back to the fresh-save loadout.
   const town = new Town(meta, out);
   const l = out.loadout;

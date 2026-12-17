@@ -33,6 +33,8 @@ export interface RunnerOptions {
   tell: number;
   /** 1 = the incursion's base difficulty (data/meta/incursions `difficulty`) */
   difficulty: number;
+  /** the boss of the boss room; the incursion rolls one per visit. Default: the encounter file's `boss`. */
+  boss?: string;
   /** 0..1, injectable for tests */
   rng?: () => number;
 }
@@ -110,7 +112,7 @@ export class EncounterRunner {
   private nextWave(): { who: string; boss: boolean }[] {
     if (this.room === 'boss') {
       this.bossDone = true;
-      return [{ who: this.def.boss, boss: true }];
+      return [{ who: this.opts.boss ?? this.def.boss, boss: true }];
     }
     const waves = this.def.rooms[this.room]!.waves;
     const spawn = waves[this.wave]!.spawn;

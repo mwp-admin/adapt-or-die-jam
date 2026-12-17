@@ -70,6 +70,8 @@ export class RunScene extends BlockoutScene {
 
   private world: WorldContent | null = null;
   private incursionId = '';
+  /** the boss rolled for this visit (Town.bossFor), shown on the card before Go */
+  private bossId: string | undefined;
   private flow: RunFlow | null = null;
   private biome: BiomeDef | null = null;
   private view: RoomView | null = null;
@@ -94,6 +96,7 @@ export class RunScene extends BlockoutScene {
       this.world = world;
     }
     this.incursionId = String(params.incursion ?? 'lungs');
+    this.bossId = this.ctx.town.bossFor(this.incursionId) ?? undefined;
     const inc = getMeta().incursions.get(this.incursionId);
     const biome = this.world.biomes.get(inc?.biome ?? FALLBACK.biome) ?? this.world.biomes.get(FALLBACK.biome)!;
     this.biome = biome;
@@ -126,7 +129,7 @@ export class RunScene extends BlockoutScene {
     this.encounter?.dispose();
     const layer = new Group();
     this.three.add(layer);
-    this.encounter = new RunEncounter(this, layer, this.sim.game.store, this.incursionId, inc?.difficulty ?? 1);
+    this.encounter = new RunEncounter(this, layer, this.sim.game.store, this.incursionId, inc?.threat ?? 1, this.bossId);
     this.loadRoom();
   }
 
@@ -150,7 +153,7 @@ export class RunScene extends BlockoutScene {
     if (!def) throw new Error(`spawnGerm: no character "${id}"`);
     const ch = spawnGerm(def, g.store, g.registry, this.sim!.world, new Vector3(x, 0, z), g.combat).ch;
     // The incursion's boss drives the HP bar (bossStart/bossHp/bossPhase/bossDead on its events).
-    if (g.store.content.encounters.get(this.incursionId)?.boss === id) this.ctx.ui.bossBar.track({ on: (type, cb) => ch.events.on(type, cb) });
+    if ((this.bossId ?? g.store.content.encounters.get(this.incursionId)?.boss) === id) this.ctx.ui.bossBar.track({ on: (type, cb) => ch.events.on(type, cb) });
     return ch;
   }
 
@@ -253,7 +256,7 @@ export class RunScene extends BlockoutScene {
     const rolled = town.meta.incursions.has(this.incursionId) ? rollRunLoot(town.meta, this.incursionId) : {};
     const loot = { ...rolled };
     for (const [id, n] of Object.entries(this.chestLoot)) loot[id] = (loot[id] ?? 0) + n;
-    ui.endRun({ incursion: this.incursionId, won, loot }, () => this.ctx.go('town'));
+    ui.endRun({ incursion: this.incursionId, won, loot, ...(this.bossId ? { boss: this.bossId } : {}) }, () => this.ctx.go('town'));
   }
 
   private loadRoom(): void {

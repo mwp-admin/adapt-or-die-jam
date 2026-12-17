@@ -29,6 +29,8 @@ export interface RoomEncounterOptions {
   minDist: number;
   tell: number;
   difficulty: number;
+  /** the rolled boss for the boss room (default: the encounter file's) */
+  boss?: string;
   rng?: () => number;
 }
 
@@ -52,7 +54,7 @@ export class RoomEncounter {
       return;
     }
     const at = room.isBoss ? 'boss' : Math.min(room.index, def.rooms.length - 1);
-    this.runner = new EncounterRunner(def, at, { points, minDist: room.isBoss ? 0 : this.opts.minDist, tell: this.opts.tell, difficulty: this.opts.difficulty, ...(this.opts.rng ? { rng: this.opts.rng } : {}) });
+    this.runner = new EncounterRunner(def, at, { points, minDist: room.isBoss ? 0 : this.opts.minDist, tell: this.opts.tell, difficulty: this.opts.difficulty, ...(this.opts.boss ? { boss: this.opts.boss } : {}), ...(this.opts.rng ? { rng: this.opts.rng } : {}) });
   }
 
   update(dt: number): void {

@@ -21,8 +21,10 @@ export interface RunReport {
   won: boolean;
   /** resources the player picked up during the run */
   loot: CostDef;
-  /** blueprints picked up (elites, nodes). Kept even on death. The boss's guaranteed ones are added by finishRun on a win. */
+  /** blueprints picked up (elites, nodes). Kept even on death. The boss's own one is added by finishRun on a win. */
   blueprints?: string[];
+  /** the boss that was fought; default is the one `bossFor(incursion)` rolled for this visit */
+  boss?: string;
 }
 
 export interface RunReward {
@@ -62,6 +64,8 @@ export class Town {
       flags: {},
       wins: {},
       runs: 0,
+      visits: {},
+      nextBoss: {},
     };
   }
 
@@ -215,9 +219,9 @@ export class Town {
   specialPool(): string[] {
     return this.builtBlueprints().flatMap((b) => (b.special ? [b.special] : []));
   }
-  /** A random blueprint that is not found yet (elite / node drop), lower tiers likelier. Null when nothing is left. */
-  rollBlueprint(rng: Rng = Math.random): string | null {
-    const left = [...this.meta.blueprints.values()].filter((b) => this.blueprintStatus(b.id) === 'hidden');
+  /** A random blueprint that is not found yet (elite / node drop), lower tiers likelier. `tier` limits it to that tier. Null when nothing is left. */
+  rollBlueprint(rng: Rng = Math.random, tier?: number): string | null {
+    const left = [...this.meta.blueprints.values()].filter((b) => this.blueprintStatus(b.id) === 'hidden' && (tier === undefined || b.tier === tier));
     if (!left.length) return null;
     const weights = left.map((b) => 1 / b.tier);
     let r = rng() * weights.reduce((a, b) => a + b, 0);
@@ -248,6 +252,39 @@ export class Town {
     return out;
   }
 
+  // ---- bosses (rolled per visit) ----------------------------------------------------------------------------
+  /** Bosses of the incursion's pool whose `requires` is met, in pool order. */
+  unlockedBosses(incursion: string): string[] {
+    return (this.meta.incursions.get(incursion)?.bosses ?? []).filter((b) => this.meets(this.meta.bossMeta.get(b)?.requires));
+  }
+  /**
+   * The boss of this incursion's next visit. Rolled the first time it is asked (the body map card shows it before Go) and
+   * kept in the save until the run is settled, so reopening the card never rerolls. A fresh visit 0 gets `firstBoss`.
+   */
+  bossFor(incursion: string, rng: Rng = Math.random): string | null {
+    const inc = this.meta.incursions.get(incursion);
+    if (!inc) return null;
+    const pool = this.unlockedBosses(incursion);
+    const kept = this.state.nextBoss[incursion];
+    if (kept && pool.includes(kept)) return kept;
+    const first = (this.state.visits[incursion] ?? 0) === 0 ? inc.firstBoss : undefined;
+    const boss = first ?? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+    if (!boss) return null;
+    this.state.nextBoss[incursion] = boss;
+    this.touch();
+    return boss;
+  }
+  /** `bossFor` for views that only read (the incursion card): undefined when the incursion has no usable boss. */
+  rolledBoss(incursion: string): string | undefined {
+    return this.bossFor(incursion) ?? undefined;
+  }
+  /** The blueprint a win against `boss` drops: its own, or a rolled one of its tier. Null when it has nothing left to give. */
+  private bossDrop(boss: string, rng: Rng): string | null {
+    const m = this.meta.bossMeta.get(boss);
+    if (!m) return null;
+    return m.blueprint ?? (m.blueprintTier ? this.rollBlueprint(rng, m.blueprintTier) : null);
+  }
+
   // ---- incursions --------------------------------------------------------------------------------------------
   /** An incursion is open when its requirement is met and, if a building level lists it, that level is reached. */
   incursionOpen(id: string): boolean {
@@ -257,10 +294,10 @@ export class Town {
     return !gated || this.isUnlocked('incursion', id);
   }
   openIncursions(): string[] {
-    // by difficulty so the body map and the pacing tests don't depend on file order
+    // by threat so the body map and the pacing tests don't depend on file order
     return [...this.meta.incursions.values()]
       .filter((i) => this.incursionOpen(i.id))
-      .sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id))
+      .sort((a, b) => a.threat - b.threat || a.id.localeCompare(b.id))
       .map((i) => i.id);
   }
 
@@ -291,7 +328,7 @@ export class Town {
 
   // ---- runs --------------------------------------------------------------------------------------------------
   /** Settle a finished run: win keeps everything + boss loot + the boss's blueprints, death keeps `keepOnDeath` of the resources and all blueprints found. */
-  finishRun(report: RunReport): RunReward {
+  finishRun(report: RunReport, rng: Rng = Math.random): RunReward {
     const inc = this.meta.incursions.get(report.incursion);
     if (!inc) throw new Error(`unknown incursion "${report.incursion}"`);
     const kept: CostDef = {};
@@ -304,8 +341,12 @@ export class Town {
     const total: CostDef = {};
     for (const part of [kept, boss, produced]) for (const [r, n] of Object.entries(part)) total[r] = (total[r] ?? 0) + n;
     for (const [r, n] of Object.entries(total)) this.state.resources[r] = this.resource(r) + n;
-    const blueprints = [...(report.blueprints ?? []), ...(report.won ? inc.bossBlueprints : [])].filter((b, i, all) => all.indexOf(b) === i && this.findBlueprint(b));
+    const bossId = report.boss ?? this.bossFor(inc.id, rng);
+    const drop = report.won && bossId ? this.bossDrop(bossId, rng) : null;
+    const blueprints = [...(report.blueprints ?? []), ...(drop ? [drop] : [])].filter((b, i, all) => all.indexOf(b) === i && this.findBlueprint(b));
     this.state.runs += 1;
+    this.state.visits[inc.id] = (this.state.visits[inc.id] ?? 0) + 1;
+    delete this.state.nextBoss[inc.id];
     if (report.won) this.state.wins[inc.id] = (this.state.wins[inc.id] ?? 0) + 1;
     this.touch();
     return { kept, boss, produced, blueprints, total };

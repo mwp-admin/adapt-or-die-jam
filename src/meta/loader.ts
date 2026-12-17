@@ -2,8 +2,8 @@
 // Bad data never half-loads: loadMeta returns meta only when there are no errors.
 import type { z } from 'zod';
 import {
-  Armor, Blueprint, Building, Incursion, Medicine, MetaConfig, Resource, Upgrade, Weapon,
-  type ArmorDef, type BlueprintDef, type BuildingDef, type IncursionDef, type MedicineDef, type MetaConfigDef, type ResourceDef, type UpgradeDef, type WeaponDef,
+  Armor, Blueprint, BossMeta, Building, Incursion, Medicine, MetaConfig, Resource, Upgrade, Weapon,
+  type ArmorDef, type BlueprintDef, type BossMetaDef, type BuildingDef, type IncursionDef, type MedicineDef, type MetaConfigDef, type ResourceDef, type UpgradeDef, type WeaponDef,
 } from './schema';
 
 export interface MetaError {
@@ -22,6 +22,8 @@ export interface MetaContent {
   armor: Map<string, ArmorDef>;
   blueprints: Map<string, BlueprintDef>;
   medicines: Map<string, MedicineDef>;
+  /** data/meta/bosses: the blueprint each boss drops and what puts it in the roll */
+  bossMeta: Map<string, BossMetaDef>;
 }
 
 export interface MetaLoadOptions {
@@ -33,7 +35,7 @@ export interface MetaLoadOptions {
   characterIds?: Iterable<string>;
 }
 
-const FOLDERS = { resources: Resource, buildings: Building, incursions: Incursion, weapons: Weapon, upgrades: Upgrade, armor: Armor, blueprints: Blueprint, medicines: Medicine } as const;
+const FOLDERS = { resources: Resource, buildings: Building, incursions: Incursion, weapons: Weapon, upgrades: Upgrade, armor: Armor, blueprints: Blueprint, medicines: Medicine, bosses: BossMeta } as const;
 type Folder = keyof typeof FOLDERS;
 
 export function formatMetaError(e: MetaError): string {
@@ -54,6 +56,7 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
   const maps = {
     resources: new Map<string, ResourceDef>(), buildings: new Map<string, BuildingDef>(), incursions: new Map<string, IncursionDef>(), weapons: new Map<string, WeaponDef>(),
     upgrades: new Map<string, UpgradeDef>(), armor: new Map<string, ArmorDef>(), blueprints: new Map<string, BlueprintDef>(), medicines: new Map<string, MedicineDef>(),
+    bosses: new Map<string, BossMetaDef>(),
   };
   const fileOf = new Map<string, string>(); // "folder/id" -> file, for cross-ref errors
   let config: MetaConfigDef | null = null;
@@ -61,9 +64,9 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
   for (const [fullPath, data] of Object.entries(files)) {
     const rel = fullPath.replace(/^.*?data\/meta\//, '');
     const file = `data/meta/${rel}`;
-    const m = /^(?:(resources|buildings|incursions|weapons|upgrades|armor|blueprints|medicines)\/)?([^/]+)\.json$/.exec(rel);
+    const m = /^(?:(resources|buildings|incursions|weapons|upgrades|armor|blueprints|medicines|bosses)\/)?([^/]+)\.json$/.exec(rel);
     if (!m || (!m[1] && m[2] !== 'config')) {
-      err(file, '', 'unexpected file: use resources/, buildings/, incursions/, weapons/, upgrades/, armor/, blueprints/, medicines/ or config.json');
+      err(file, '', 'unexpected file: use resources/, buildings/, incursions/, weapons/, upgrades/, armor/, blueprints/, medicines/, bosses/ or config.json');
       continue;
     }
     const name = m[2]!;
@@ -115,12 +118,20 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
     for (const r of Object.keys(inc.loot)) if (!maps.resources.has(r)) err(f, `loot.${r}`, `unknown resource "${r}"`);
     checkCost('incursions', inc.id, 'bossLoot', inc.bossLoot);
     if (inc.requires) checkReq(inc.requires, f, 'requires');
-    inc.bossBlueprints.forEach((b, i) => {
-      if (!maps.blueprints.has(b)) err(f, `bossBlueprints.${i}`, `unknown blueprint "${b}"`);
+    inc.bosses.forEach((b, i) => {
+      if (!maps.bosses.has(b)) err(f, `bosses.${i}`, `"${b}" has no data/meta/bosses/${b}.json`);
     });
+    if (inc.firstBoss && !inc.bosses.includes(inc.firstBoss)) err(f, 'firstBoss', `"${inc.firstBoss}" is not in the boss pool`);
     if (chars) {
-      for (const e of [...inc.enemies, inc.boss]) if (!chars.has(e)) err(f, 'enemies', `unknown character "${e}"`);
+      for (const e of [...inc.enemies, ...inc.bosses]) if (!chars.has(e)) err(f, 'enemies', `unknown character "${e}"`);
     }
+  }
+  for (const b of maps.bosses.values()) {
+    const f = at('bosses', b.id);
+    if (b.requires) checkReq(b.requires, f, 'requires');
+    if (b.blueprint && !maps.blueprints.has(b.blueprint)) err(f, 'blueprint', `unknown blueprint "${b.blueprint}"`);
+    if (b.blueprintTier && ![...maps.blueprints.values()].some((bp) => !bp.starter && bp.tier === b.blueprintTier)) err(f, 'blueprintTier', `no blueprint of tier ${b.blueprintTier} to drop`);
+    if (chars && !chars.has(b.id)) err(f, '', `unknown character "${b.id}"`);
   }
   for (const u of maps.upgrades.values()) {
     const f = at('upgrades', u.id);
@@ -169,5 +180,6 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
   }
 
   if (errors.length || !config) return { meta: null, errors };
-  return { meta: { config, ...maps }, errors };
+  const { bosses: bossMeta, ...rest } = maps;
+  return { meta: { config, ...rest, bossMeta }, errors };
 }

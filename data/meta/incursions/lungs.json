@@ -3,12 +3,22 @@
   "name": "Lung Infection",
   "biome": "lungs",
   "rooms": 3,
+  "threat": 1,
+  "features": [
+    "air_gust",
+    "alveoli_pillar"
+  ],
   "enemies": [
     "chaser",
     "spitter",
     "bloater"
   ],
-  "boss": "spore_queen",
+  "bosses": [
+    "marrow_colossus",
+    "spore_queen",
+    "gut_worm"
+  ],
+  "firstBoss": "marrow_colossus",
   "loot": {
     "oxygen": [
       10,
@@ -24,9 +34,5 @@
     "iron": 2,
     "stem_crystal": 1
   },
-  "difficulty": 1,
-  "text": "Airy, pale blue. Pays Oxygen and Iron.",
-  "bossBlueprints": [
-    "acid_grenade"
-  ]
+  "text": "Airy, pale blue. Pays Oxygen and Iron."
 }

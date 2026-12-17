@@ -13,7 +13,7 @@ function setup(incursion = 'lungs') {
     despawn: (ch) => a.fx.combat.remove(ch),
     playerState: () => ({ x: 0, z: 0 }),
   };
-  const enc = new RunEncounter(scene, layer, a.store, incursion, 1, () => 0);
+  const enc = new RunEncounter(scene, layer, a.store, incursion, 1, undefined, () => 0);
   const tick = (s: number) => a.run(s, () => enc.update(1 / 60));
   const room = { enemySpawns: [{ x: -10, z: 0 }, { x: 10, z: 0 }], isBoss: false, index: 0 };
   const killAll = () => { for (const c of a.fx.combat.characters) if (c !== a.player.ch) c.get(HealthComponent).damage(1e6, { source: a.player.ch, dir: { x: 0, z: 1 }, tags: [] }); };
