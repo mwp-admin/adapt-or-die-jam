@@ -1,0 +1,9 @@
+{ "id": "bloater",
+  "tags": ["germ", "bacterium", "bloated"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 1.8, "attackCooldown": 1 },
+  "model": { "shape": "capsule", "color": "#ff5fa8", "radius": 0.7, "body": { "kind": "sphere" } },
+  "stats": { "maxHp": 40, "moveSpeed": 1.8, "accel": 10, "gravity": 30, "size": 1.3 },
+  "slots": {},
+  "reactions": { "damaged": "stagger", "death": "germ_pop" },
+  "dna": 3, "dnaTags": ["explode"] }
