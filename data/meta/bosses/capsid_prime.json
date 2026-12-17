@@ -1,0 +1,5 @@
+{
+  "id": "capsid_prime",
+  "blueprintTier": 2,
+  "requires": "tree:1"
+}

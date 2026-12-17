@@ -302,15 +302,15 @@ describe('adaptation lab, medicine lab and armor', () => {
 
   it('boss roll: first visit is firstBoss, then a roll over the unlocked pool, stable until the run is settled', () => {
     const t = real();
-    expect(t.unlockedBosses('lungs')).toEqual(['colony_colossus']); // spore_queen needs tree:1, gut_worm tree:2
+    expect(t.unlockedBosses('lungs')).toEqual(['colony_colossus']); // capsid_prime and spore_queen need tree:1, gut_worm tree:2
     expect(t.bossFor('lungs', () => 0.99)).toBe('colony_colossus');
     t.state.buildings.tree = 2;
-    expect(t.unlockedBosses('lungs')).toEqual(['colony_colossus', 'spore_queen', 'gut_worm']);
+    expect(t.unlockedBosses('lungs')).toEqual(['colony_colossus', 'capsid_prime', 'spore_queen', 'gut_worm']);
     expect(t.bossFor('lungs', () => 0.99)).toBe('colony_colossus'); // kept: reopening the card never rerolls
     t.finishRun({ incursion: 'lungs', won: false, loot: {} });
     expect(t.state.nextBoss.lungs).toBeUndefined();
     expect(t.state.visits.lungs).toBe(1);
-    expect([0, 0.4, 0.99].map((r) => { const b = t.bossFor('lungs', () => r); delete t.state.nextBoss.lungs; return b; })).toEqual(['colony_colossus', 'spore_queen', 'gut_worm']);
+    expect([0, 0.4, 0.99].map((r) => { const b = t.bossFor('lungs', () => r); delete t.state.nextBoss.lungs; return b; })).toEqual(['colony_colossus', 'capsid_prime', 'gut_worm']);
     expect(t.bossFor('nowhere')).toBeNull();
   });
 
