@@ -1,0 +1,19 @@
+{
+  "models": [
+    { "id": "player_parts", "name": "White cell (parts)", "thumb": "samples/thumbs/player_parts.jpg", "glb": "samples/models/player_parts.glb", "radius": 0.95, "note": "Tripo mesh split into body, arms, legs, eyes: procedural motion, no rig." },
+    { "id": "coccus", "name": "Coccus", "thumb": "samples/thumbs/coccus.jpg", "glb": "samples/models/coccus.glb", "radius": 0.5, "note": "Bacteria: the basic germ." },
+    { "id": "capsid", "name": "Capsid", "thumb": "samples/thumbs/capsid.jpg", "glb": "samples/models/capsid.glb", "radius": 0.55, "note": "Virus: icosahedron shell." },
+    { "id": "chaser", "name": "Chaser (test mesh)", "thumb": "samples/thumbs/chaser.jpg", "glb": "models/chaser.glb", "radius": 0.5, "note": "Early image-to-3D test, old style." },
+    { "id": "brute", "name": "Brute (test mesh)", "thumb": "samples/thumbs/brute.jpg", "glb": "models/brute.glb", "radius": 0.8, "note": "Early image-to-3D test, old style." },
+    { "id": "bloater", "name": "Bloater (test mesh)", "thumb": "samples/thumbs/bloater.jpg", "glb": "models/bloater.glb", "radius": 0.7, "note": "Early image-to-3D test, old style." },
+    { "id": "spitter", "name": "Spitter (test mesh)", "thumb": "samples/thumbs/spitter.jpg", "glb": "models/spitter.glb", "radius": 0.5, "note": "Early image-to-3D test, old style." },
+    { "id": "knight", "name": "Knight (rigged test)", "glb": "models/knight_ai.glb", "radius": 0.5, "note": "Rigged pipeline test: tap a clip." },
+    { "id": "lobber", "name": "Lobber", "thumb": "samples/thumbs/lobber.jpg", "radius": 0.6 },
+    { "id": "gut_worm", "name": "Boss: Gut Worm", "thumb": "samples/thumbs/boss_gut_worm.jpg", "radius": 2 },
+    { "id": "spore_queen", "name": "Boss: Spore Queen", "thumb": "samples/thumbs/boss_spore_queen.jpg", "radius": 2 },
+    { "id": "marrow_colossus", "name": "Boss: Marrow Colossus", "thumb": "samples/thumbs/boss_marrow_colossus.jpg", "radius": 2.5 }
+  ],
+  "vfx": [],
+  "sfx": [],
+  "music": []
+}
