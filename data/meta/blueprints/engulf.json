@@ -1,12 +1,12 @@
 {
   "id": "engulf",
   "name": "Engulf",
-  "tier": 2,
+  "tier": 3,
   "special": "engulf",
   "cost": {
     "glucose": 12,
     "calcium": 5
   },
-  "requires": "adaptation_lab:2",
+  "requires": "adaptation_lab:3",
   "text": "Special: swallow a weakened germ. Kill it, heal, double DNA."
 }
