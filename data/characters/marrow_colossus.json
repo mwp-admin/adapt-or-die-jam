@@ -1,0 +1,9 @@
+{ "id": "marrow_colossus",
+  "tags": ["germ", "boss", "bone"],
+  "team": "germ",
+  "input": { "ai": "boss", "boss": "marrow_colossus" },
+  "model": { "shape": "capsule", "color": "#e8e0c8", "radius": 1.6, "body": { "kind": "sphere" } },
+  "stats": { "maxHp": 450, "moveSpeed": 2.0, "accel": 10, "gravity": 30, "size": 1, "poise": 999 },
+  "slots": { "primary": { "tap": ["bone_shards"] }, "secondary": { "tap": ["marrow_stomp"] }, "special": { "tap": ["marrow_charge"] }, "dash": { "tap": ["marrow_roar"] } },
+  "reactions": { "death": "die" },
+  "dna": 40, "dnaTags": ["bone", "blast"] }

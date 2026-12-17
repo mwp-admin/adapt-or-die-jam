@@ -1,0 +1,12 @@
+{ "id": "marrow_charge", "tags": ["germ_attack", "melee", "charge"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 12, "arc": 24, "color": "#e8e0c8" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.6 } ] },
+    { "name": "rush", "duration": 0.7, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 14, "hold": true } },
+      "effects": [ { "type": "swing", "targets": "enemies", "tags": ["charge"], "damage": 22, "radius": 2.6, "arc": 120, "knockback": 12, "vfx": "arc_big", "color": "#e8e0c8" },
+                   { "type": "sfx", "sfx": "swing_heavy", "pitch": 0.7 } ] },
+    { "name": "recover", "duration": 1.0, "steer": 0, "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

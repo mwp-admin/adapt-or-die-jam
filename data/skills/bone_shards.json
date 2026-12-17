@@ -1,0 +1,13 @@
+{ "id": "bone_shards", "tags": ["germ_attack", "ranged", "bone"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 14, "arc": 360, "color": "#e8e0c8" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
+    { "name": "shoot", "duration": 0.5, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "tags": ["bone"], "damage": 8, "count": 10, "spread": 36, "speed": 6.5, "size": 0.45, "range": 14, "color": "#e8e0c8", "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.5 } ] },
+    { "name": "recover", "duration": 0.6, "steer": 0, "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

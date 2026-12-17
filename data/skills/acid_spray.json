@@ -1,0 +1,13 @@
+{ "id": "acid_spray", "tags": ["germ_attack", "ranged", "acid"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 10, "arc": 70, "color": "#d9a441" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
+    { "name": "shoot", "duration": 0.6, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "tags": ["acid"], "damage": 7, "count": 7, "spread": 10, "speed": 8, "size": 0.4, "range": 10, "color": "#d9a441", "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.6 } ] },
+    { "name": "recover", "duration": 0.6, "steer": 0, "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

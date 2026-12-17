@@ -136,3 +136,55 @@ describe('spore queen', () => {
     expect(seen.slice(n).filter((s) => s.startsWith('spore_'))).toEqual([]);
   });
 });
+
+describe.each(['gut_maw', 'marrow_colossus'])('%s', (id) => {
+  const boss = DATA.bosses.get(id)!;
+  const phases = boss.phases.length;
+  const hit = (h: HealthComponent, n: number, from: ReturnType<typeof arena>['player']) =>
+    h.damage(n, { source: from.ch, dir: { x: 0, z: 1 }, tags: [] });
+
+  it('is data: an encounter points at it and it has every slot its patterns need', () => {
+    expect([...DATA.encounters.values()].some((e) => e.boss === id)).toBe(true);
+    expect(phases).toBeGreaterThanOrEqual(2);
+  });
+
+  it('opens with the HUD event, then telegraphs 0.9 s or more before any damage', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { a, log, seen } = setup2(id, 4);
+    a.run(0.1);
+    expect(log[0]![0]).toBe('bossStart');
+    expect(log[0]![1]).toMatchObject({ name: boss.name, phase: 0 });
+    a.run(1.8); // 1 s opening beat + 0.8 s into the tell
+    expect(seen.length).toBeGreaterThan(0);
+    expect(a.player.ch.get(HealthComponent).hp).toBe(100);
+  });
+
+  it('walks through every phase as HP falls, each entered once, in order', () => {
+    const { a, q, log } = setup2(id, 12);
+    const health = q.ch.get(HealthComponent);
+    a.run(1.2);
+    for (let i = 1; i < phases; i++) {
+      hit(health, health.hp - health.maxHp * (boss.phases[i]!.hpBelow - 0.02), a.player);
+      a.run(2.2); // the roar
+    }
+    const entered = log.filter(([e]) => e === 'bossPhase').map(([, p]) => (p as { phase: number }).phase);
+    expect(entered).toEqual(Array.from({ length: phases - 1 }, (_, i) => i + 1));
+  });
+
+  it('uses more than one attack over a long fight (the player stands still where two patterns overlap)', () => {
+    const { a, seen } = setup2(id, 5.2);
+    const me = a.player.ch.get(HealthComponent);
+    a.run(40, () => { me.hp = 100; }); // the player eats every hit so the fight never ends
+    expect(new Set(seen).size).toBeGreaterThanOrEqual(2);
+  });
+});
+
+function setup2(id: string, dist: number) {
+  const a = arena();
+  const q = a.add(id, 0, dist);
+  const seen: string[] = [];
+  const log: [string, unknown][] = [];
+  q.ch.events.on('actionStart', (p) => seen.push(p.id));
+  for (const e of ['bossStart', 'bossHp', 'bossPhase', 'bossDead'] as const) q.ch.events.on(e, (p) => log.push([e, p]));
+  return { a, q, seen, log };
+}

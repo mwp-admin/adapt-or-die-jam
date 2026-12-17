@@ -1,0 +1,12 @@
+{ "id": "gut_heave", "tags": ["germ_attack", "roar"], "priority": 9, "cooldown": 0,
+  "states": [
+    { "name": "heave", "duration": 1.4, "steer": 0, "face": "lock",
+      "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.4 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.4, "radius": 6.5, "arc": 360, "color": "#ffffff" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.5 } ] },
+    { "name": "burst", "duration": 0.4, "steer": 0, "face": "lock",
+      "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "shockwave", "targets": "enemies", "tags": ["blast", "acid"], "radius": 6.5, "damage": 6, "knockback": 13, "vfx": "shockwave", "color": "#d9a441" },
+                   { "type": "zone", "radius": 2.5, "duration": 6, "dps": 5, "slow": 0.5, "targets": "enemies", "vfx": "splash", "color": "#b07a1e" },
+                   { "type": "shake", "amount": 0.7 }, { "type": "sfx", "sfx": "slam", "pitch": 0.7 } ] } ] }

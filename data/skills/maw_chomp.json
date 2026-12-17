@@ -1,0 +1,12 @@
+{ "id": "maw_chomp", "tags": ["germ_attack", "melee", "bite"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 0.9, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 0.9 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 0.9, "radius": 4.5, "arc": 100, "color": "#d9a441" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.6 } ] },
+    { "name": "chomp", "duration": 0.2, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "swing", "targets": "enemies", "tags": ["bite"], "damage": 18, "radius": 4.5, "arc": 100, "knockback": 9, "vfx": "arc_big", "color": "#d9a441" },
+                   { "type": "shake", "amount": 0.4 }, { "type": "sfx", "sfx": "slam", "pitch": 1.1 } ] },
+    { "name": "recover", "duration": 0.7, "steer": 0, "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

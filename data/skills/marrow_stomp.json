@@ -1,0 +1,12 @@
+{ "id": "marrow_stomp", "tags": ["germ_attack", "melee", "blast"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 5.5, "arc": 360, "color": "#e8e0c8" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.5 } ] },
+    { "name": "stomp", "duration": 0.3, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "shockwave", "targets": "enemies", "tags": ["blast", "bone"], "radius": 5.5, "damage": 20, "knockback": 12, "vfx": "shockwave", "color": "#e8e0c8" },
+                   { "type": "shake", "amount": 0.6 }, { "type": "sfx", "sfx": "slam", "pitch": 0.8 } ] },
+    { "name": "recover", "duration": 0.8, "steer": 0, "tags": { "velocity": { "forward": 0, "hold": true } } } ] }
