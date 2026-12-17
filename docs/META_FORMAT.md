@@ -51,3 +51,7 @@ Saves live in `localStorage['adapt-or-die/save']`, versioned (`SAVE_VERSION` = 2
 
 ## Numbers are placeholders for Gale
 Costs, loot ranges and boss drops are a first pass. `src/meta/meta.test.ts` pins Gale's pacing targets (greedy player, every 2nd run a death, mid rolls): run 1 buys the Armory win or die; all five L1s within 5 runs; first L2 on run 6-8; no Stem Crystal on any L1. Re-run `npm test` after changing numbers.
+
+## DNA offer
+
+`rollDnaOffer(town, { owned, maxRank, special?, count?, rng? })` (src/meta/dna.ts) returns up to 3 `DnaChoice { kind, id, rank, upgrade }`. Adaptations come from `town.adaptationPool()` (owned ones as rank-ups, maxed ones left out); about one offer in three swaps a slot for a special from `town.specialPool()` (never the one already in Q). The scene applies a pick with `adaptations.grant(id)` or, for a special, `withLoadout(def, weapon, id)`. `maxRank` is `id => content.adaptations.get(id)!.maxRank`.
