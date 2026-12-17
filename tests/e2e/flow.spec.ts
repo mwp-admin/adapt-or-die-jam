@@ -11,7 +11,7 @@ test('scene flow: town -> Tree -> map -> run -> exit pad -> town', async ({ page
   await page.waitForFunction(() => window.__game?.scene() === 'town');
   await page.locator('canvas').first().click();
 
-  // Start (0, 9) -> Tree at (0, 0), radius 3.2: walk up the screen until the prompt shows.
+  // Start (0, 10) -> Tree at (0, 0), interact radius 5: walk up the screen until the prompt shows.
   await page.keyboard.down('KeyW');
   await expect(page.locator('#prompt')).toContainText('open the Tree', { timeout: 10_000 });
   await page.keyboard.up('KeyW');
