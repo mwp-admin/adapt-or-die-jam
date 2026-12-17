@@ -1,0 +1,111 @@
+// Loads data/world/**. Errors read `file › path: why`; bad data never half-loads.
+import type { z } from 'zod';
+import type { Box } from '../../scenes/collide';
+import { doorPos } from './geometry';
+import { Biome, type BiomeDef, Room, type RoomDef } from './schema';
+
+export interface WorldError {
+  file: string;
+  path: string;
+  message: string;
+}
+
+export interface WorldContent {
+  rooms: Map<string, RoomDef>;
+  biomes: Map<string, BiomeDef>;
+}
+
+export const formatWorldError = (e: WorldError): string => `${e.file}${e.path ? ` › ${e.path}` : ''}: ${e.message}`;
+
+const MARGIN = 0.8; // roughly the player's radius plus a little
+
+const inside = (b: Box, x: number, z: number, pad: number) => Math.abs(x - b.x) < b.hx + pad && Math.abs(z - b.z) < b.hz + pad;
+
+/** `files` maps a path containing `data/world/...` to parsed JSON. */
+export function loadWorld(files: Record<string, unknown>): { world: WorldContent | null; errors: WorldError[] } {
+  const errors: WorldError[] = [];
+  const rooms = new Map<string, RoomDef>();
+  const biomes = new Map<string, BiomeDef>();
+  const fileOf = new Map<string, string>();
+
+  const parse = <T>(schema: z.ZodType<T>, file: string, raw: unknown): T | null => {
+    const r = schema.safeParse(raw);
+    if (r.success) return r.data;
+    for (const i of r.error.issues) errors.push({ file, path: i.path.join('.'), message: i.message });
+    return null;
+  };
+
+  for (const [path, raw] of Object.entries(files)) {
+    const file = path.slice(path.indexOf('data/world/') >= 0 ? path.indexOf('data/world/') : 0);
+    if (file.includes('/rooms/')) {
+      const room = parse(Room, file, raw);
+      if (!room) continue;
+      if (rooms.has(room.id)) errors.push({ file, path: 'id', message: `duplicate room id "${room.id}"` });
+      rooms.set(room.id, room);
+      fileOf.set(`room:${room.id}`, file);
+    } else if (file.includes('/biomes/')) {
+      const biome = parse(Biome, file, raw);
+      if (!biome) continue;
+      if (biomes.has(biome.id)) errors.push({ file, path: 'id', message: `duplicate biome id "${biome.id}"` });
+      biomes.set(biome.id, biome);
+      fileOf.set(`biome:${biome.id}`, file);
+    }
+  }
+
+  for (const room of rooms.values()) checkRoom(room, fileOf.get(`room:${room.id}`) ?? room.id, errors);
+
+  for (const b of biomes.values()) {
+    const file = fileOf.get(`biome:${b.id}`) ?? b.id;
+    b.rooms.forEach((rid, i) => {
+      const r = rooms.get(rid);
+      if (!r) errors.push({ file, path: `rooms.${i}`, message: `unknown room "${rid}"` });
+      else if (r.kind !== 'combat') errors.push({ file, path: `rooms.${i}`, message: `"${rid}" is a boss room` });
+    });
+    const boss = rooms.get(b.bossRoom);
+    if (!boss) errors.push({ file, path: 'bossRoom', message: `unknown room "${b.bossRoom}"` });
+    else if (boss.kind !== 'boss') errors.push({ file, path: 'bossRoom', message: `"${b.bossRoom}" is not a boss room` });
+  }
+
+  return errors.length ? { world: null, errors } : { world: { rooms, biomes }, errors };
+}
+
+/** The rules that make a room playable: nothing spawns in a wall, doors fit, you start next to the way in. */
+function checkRoom(room: RoomDef, file: string, errors: WorldError[]): void {
+  const err = (path: string, message: string) => errors.push({ file, path, message });
+  const { halfX, halfZ } = room.bounds;
+  const blocks: Box[] = room.obstacles.map((o) => ({ x: o.x, z: o.z, hx: o.w / 2, hz: o.d / 2 }));
+  const free = (path: string, p: { x: number; z: number }) => {
+    if (Math.abs(p.x) > halfX - MARGIN || Math.abs(p.z) > halfZ - MARGIN) err(path, `(${p.x}, ${p.z}) is outside the bounds`);
+    else if (blocks.some((b) => inside(b, p.x, p.z, MARGIN))) err(path, `(${p.x}, ${p.z}) is inside an obstacle`);
+  };
+
+  room.obstacles.forEach((o, i) => {
+    if (Math.abs(o.x) + o.w / 2 > halfX || Math.abs(o.z) + o.d / 2 > halfZ) err(`obstacles.${i}`, 'sticks out of the bounds');
+  });
+  free('spawns.player', room.spawns.player);
+  room.spawns.enemies.forEach((p, i) => free(`spawns.enemies.${i}`, p));
+  if (room.spawns.boss) free('spawns.boss', room.spawns.boss);
+  room.nodes.forEach((p, i) => free(`nodes.${i}`, p));
+
+  const entries = room.doors.filter((d) => d.role === 'entry');
+  if (entries.length !== 1) err('doors', `needs exactly one entry door (has ${entries.length})`);
+  if (!room.doors.some((d) => d.role === 'exit')) err('doors', 'needs at least one exit door');
+  const ids = new Set<string>();
+  room.doors.forEach((d, i) => {
+    if (ids.has(d.id)) err(`doors.${i}.id`, `duplicate door id "${d.id}"`);
+    ids.add(d.id);
+    const wallHalf = d.side === 'north' || d.side === 'south' ? halfX : halfZ;
+    if (Math.abs(d.offset) + d.width / 2 > wallHalf) err(`doors.${i}`, 'does not fit in its wall');
+  });
+  const entry = entries[0];
+  if (entry) {
+    const p = doorPos(room, entry);
+    const sp = room.spawns.player;
+    if (Math.hypot(sp.x - p.x, sp.z - p.z) > 5) err('spawns.player', 'should start within 5 m of the entry door');
+  }
+
+  if (room.kind === 'boss' && !room.spawns.boss) err('spawns.boss', 'a boss room needs a boss spawn');
+  if (room.kind === 'combat' && room.spawns.boss) err('spawns.boss', 'only boss rooms have a boss spawn');
+  if (room.enemyCount && room.enemyCount[0] > room.enemyCount[1]) err('enemyCount', 'min is above max');
+  if (room.enemyCount && room.enemyCount[1] > room.spawns.enemies.length) err('enemyCount', 'max is more than the spawn points available');
+}

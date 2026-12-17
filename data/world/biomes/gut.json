@@ -1,0 +1,15 @@
+{
+  "id": "gut",
+  "name": "Gut",
+  "floor": "#e2b95a",
+  "wall": "#b8802f",
+  "obstacle": "#f6e2a6",
+  "door": { "locked": "#d9534f", "open": "#7de07a" },
+  "node": "#fff27a",
+  "background": "#e9c982",
+  "fog": { "color": "#e9c982", "near": 55, "far": 120 },
+  "ambient": { "color": "#ffe9c2", "intensity": 1.25 },
+  "sun": { "color": "#ffd9a0", "intensity": 1.5, "position": [-12, 24, 10] },
+  "rooms": ["split_hall", "open_pillars", "cross_walls"],
+  "bossRoom": "boss_arena"
+}

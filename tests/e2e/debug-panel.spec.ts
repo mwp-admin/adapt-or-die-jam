@@ -14,6 +14,6 @@ test('debug panel opens with ` and jumps to an incursion run', async ({ page }) 
 
   await page.getByRole('button', { name: 'Gut Infection' }).click();
   await page.waitForFunction(() => window.__game?.scene() === 'run');
-  await expect(page.locator('#scene-label')).toContainText('Gut Infection');
+  await expect(page.locator('#scene-label')).toContainText('Run: Gut');
   expect(errors, errors.join('\n')).toEqual([]);
 });

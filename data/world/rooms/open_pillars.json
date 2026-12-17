@@ -1,0 +1,24 @@
+{
+  "id": "open_pillars",
+  "kind": "combat",
+  "bounds": { "halfX": 14, "halfZ": 10 },
+  "obstacles": [
+    { "x": -6, "z": -3.5, "w": 2, "d": 2, "h": 3 },
+    { "x": 6, "z": -3.5, "w": 2, "d": 2, "h": 3 },
+    { "x": -6, "z": 3, "w": 2, "d": 2, "h": 3 },
+    { "x": 6, "z": 3, "w": 2, "d": 2, "h": 3 }
+  ],
+  "doors": [
+    { "id": "in", "side": "south", "offset": 0, "width": 4, "role": "entry" },
+    { "id": "out", "side": "north", "offset": 0, "width": 4, "role": "exit" }
+  ],
+  "spawns": {
+    "player": { "x": 0, "z": 8 },
+    "enemies": [
+      { "x": -10, "z": -6 }, { "x": 0, "z": -7 }, { "x": 10, "z": -6 },
+      { "x": -11, "z": 0 }, { "x": 11, "z": 0 }, { "x": 0, "z": -1 }
+    ]
+  },
+  "enemyCount": [4, 6],
+  "nodes": [{ "x": -11, "z": 6.5 }, { "x": 11, "z": 6.5 }]
+}

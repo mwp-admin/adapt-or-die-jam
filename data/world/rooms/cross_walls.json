@@ -1,0 +1,23 @@
+{
+  "id": "cross_walls",
+  "kind": "combat",
+  "bounds": { "halfX": 14, "halfZ": 10 },
+  "obstacles": [
+    { "x": -6, "z": 0, "w": 1.4, "d": 8, "h": 2.2 },
+    { "x": 6, "z": 0, "w": 1.4, "d": 8, "h": 2.2 },
+    { "x": 0, "z": -5, "w": 7, "d": 1.4, "h": 2.2 }
+  ],
+  "doors": [
+    { "id": "in", "side": "west", "offset": 0, "width": 4, "role": "entry" },
+    { "id": "out", "side": "east", "offset": 0, "width": 4, "role": "exit" }
+  ],
+  "spawns": {
+    "player": { "x": -11.5, "z": 0 },
+    "enemies": [
+      { "x": 0, "z": 0 }, { "x": 0, "z": 6 }, { "x": 10, "z": -6 },
+      { "x": 10, "z": 6 }, { "x": -2, "z": -8 }, { "x": 3, "z": 7 }
+    ]
+  },
+  "enemyCount": [4, 6],
+  "nodes": [{ "x": 0, "z": 8 }, { "x": -10, "z": -7 }]
+}

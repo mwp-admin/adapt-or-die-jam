@@ -35,6 +35,9 @@ export abstract class BlockoutScene implements Scene {
   protected three = new ThreeScene();
   protected camera = new PerspectiveCamera(38, 16 / 9, 0.1, 200);
   protected player!: Mesh;
+  /** Kept so a scene can retint the lighting (run rooms: per-biome ambient + sun). */
+  protected ambient = new AmbientLight('#ffffff', 0.9);
+  protected sun = new DirectionalLight('#ffffff', 1.6);
   readonly mover = new PlayerMover({ speed: 7, accel: 60, radius: PLAYER_RADIUS });
 
   protected abstract build(params: SceneParams): void;
@@ -46,15 +49,19 @@ export abstract class BlockoutScene implements Scene {
     const t = this.three;
     t.background = new Color(this.background());
     t.fog = new Fog(this.background(), 60, 120);
-    t.add(new AmbientLight('#ffffff', 0.9));
-    const sun = new DirectionalLight('#ffffff', 1.6);
-    sun.position.set(-12, 24, 10);
-    t.add(sun);
+    t.add(this.ambient);
+    this.sun.position.set(-12, 24, 10);
+    t.add(this.sun);
 
     this.player = capsule('#f2f4f8');
     t.add(this.player);
     this.build(params);
 
+    this.applyRig();
+  }
+
+  /** (Re)place the fixed camera from `rig()`. Run rooms call it when the room changes size. */
+  protected applyRig(): void {
     const r = this.rig();
     this.camera.fov = r.fov;
     this.camera.position.set(r.x, r.y, r.z);

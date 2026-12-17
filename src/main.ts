@@ -27,6 +27,8 @@ declare global {
       go: (id: SceneId, params?: SceneParams) => void;
       /** Debug/tests: set a building's level (0 ruined .. 3) until the real Town drives it. */
       setBuildingLevel: (id: string, level: number) => void;
+      /** Debug/tests: the run in progress (room index, doors locked) and a way to clear the current room. */
+      run: { state: () => ReturnType<RunScene['state']>; clearRoom: () => void; scene: RunScene };
       /** The save-backed Town and the UI root (tests, debug panel). */
       town: Town;
       ui: UiRoot;
@@ -122,6 +124,7 @@ window.__game = {
     save.state.buildings[id] = level;
     save.changed.emit('change', undefined);
   },
+  run: { state: () => run.state(), clearRoom: () => run.debugClear(), scene: run },
   town: save,
   ui,
   frames: () => frames,

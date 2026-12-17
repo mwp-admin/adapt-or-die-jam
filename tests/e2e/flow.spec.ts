@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('scene flow: town -> Tree -> map -> run -> exit pad -> town', async ({ page }) => {
+test('scene flow: town -> Tree -> map -> run (room 1 -> room 2) -> summary -> town', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
@@ -32,11 +32,13 @@ test('scene flow: town -> Tree -> map -> run -> exit pad -> town', async ({ page
   await page.waitForFunction(() => window.__game?.scene() === 'run');
   await expect(page.locator('#scene-label')).toContainText('Lung Infection');
 
-  // Run start (0, 7) -> exit pad at (0, -7).
+  // Room 1 has no germs yet, so it opens at once: walk straight up through its north door into room 2.
   await page.keyboard.down('KeyW');
-  await expect(page.locator('#prompt')).toContainText('return to town', { timeout: 10_000 });
+  await page.waitForFunction(() => window.__game?.run.state()?.index === 1, undefined, { timeout: 10_000 });
   await page.keyboard.up('KeyW');
-  await page.keyboard.press('KeyE');
+
+  // Boss exit / death end the run: the summary shows, Continue goes home.
+  await page.evaluate(() => window.__game!.run.scene.finish(true));
   await page.locator('[data-action="continue"]').click();
   await page.waitForFunction(() => window.__game?.scene() === 'town');
 
