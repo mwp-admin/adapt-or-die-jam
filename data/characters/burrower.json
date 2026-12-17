@@ -1,0 +1,11 @@
+{ "id": "burrower",
+  "tags": ["germ", "parasite", "burrower"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 9, "attackCooldown": 4 },
+  "model": { "shape": "capsule", "color": "#b5472b", "radius": 0.55,
+    "body": { "kind": "capsule", "axes": [0.85, 1, 1.7], "material": { "kind": "matte", "roughness": 0.7 } },
+    "parts": [ { "part": "pore", "size": 0.55, "color": "#2a0d08" }, { "part": "segments", "count": 2, "size": 0.7 } ] },
+  "stats": { "maxHp": 35, "moveSpeed": 2.6, "accel": 14, "gravity": 30, "size": 1 },
+  "slots": { "primary": { "tap": ["burrow_ambush"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 2, "dnaTags": ["burrow"] }

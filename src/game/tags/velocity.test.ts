@@ -1,6 +1,7 @@
-import { Vector3 } from 'three';
+import { Vector2, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { SkillAction, TagContext } from '../../core';
+import type { AIInput } from '../input/AIInput';
 import { makeBody, type TestBody } from '../testkit';
 import { type VelocityData, velocityDir, velocityTag } from './velocity';
 
@@ -28,6 +29,22 @@ describe('velocity tag', () => {
     t.rb.velocity.set(1, -1, 1);
     velocityTag.update!(c, 1 / 60);
     expect(t.rb.velocity.toArray()).toEqual([0, 0, 0]);
+  });
+
+  it('follow re-picks the direction every tick (homing); without it the first one is kept', () => {
+    const t = makeBody(undefined, new Vector3(0, 0, 0));
+    const aim = (x: number, z: number) => (t.input as AIInput).setAim(new Vector2(x, z));
+    const keep = ctx(t, { forward: 5, dir: 'aim', hold: true });
+    const home = ctx(t, { forward: 5, dir: 'aim', hold: true, follow: true });
+    aim(1, 0);
+    velocityTag.start!(keep);
+    velocityTag.start!(home);
+    aim(0, 1);
+    velocityTag.update!(keep, 1 / 60);
+    expect(t.rb.velocity.toArray()).toEqual([5, 0, 0]);
+    velocityTag.update!(home, 1 / 60);
+    expect(t.rb.velocity.x).toBeCloseTo(0);
+    expect(t.rb.velocity.z).toBeCloseTo(5);
   });
 
   it('exitSpeed caps horizontal speed at end, keeps y, and never speeds up', () => {

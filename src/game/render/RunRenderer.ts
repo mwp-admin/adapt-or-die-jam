@@ -137,6 +137,8 @@ export class RunRenderer {
         grounded: rb.grounded,
         state: turn?.state ? { name: turn.state.name, anim: turn.state.anim, progress: turn.stateProgress } : null,
       });
+      // a burrower below the floor shows as a low bump tracking you
+      if (ch.tags.has('underground')) (v.group.userData.squash as THREE.Object3D).scale.set(1.15, 0.22, 1.15);
       v.clips?.update(dt, {
         speed: Math.hypot(rb.velocity.x, rb.velocity.z) / v.moveSpeed,
         grounded: rb.grounded,

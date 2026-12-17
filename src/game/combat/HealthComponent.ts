@@ -64,10 +64,10 @@ export class HealthComponent extends Component {
   /** Returns the damage actually dealt (0 when already dead). */
   damage(amount: number, info: DamageInfo): number {
     if (!this.alive || amount <= 0) return 0;
-    // `god` (debug god mode) blocks everything. `invulnerable` (i-frames, slam armor) blocks hits, but `self` damage is a
+    // `god` (debug god mode) blocks everything. `invulnerable` (i-frames, slam armor) and `underground` (a burrower beneath the floor) block hits, but `self` damage is a
     // cost you pay (curse drawbacks), not a hit, so it gets through.
     if (this.ch.tags.has('god')) return 0;
-    if (this.ch.tags.has('invulnerable') && !info.tags.includes('self')) return 0;
+    if ((this.ch.tags.has('invulnerable') || this.ch.tags.has('underground')) && !info.tags.includes('self')) return 0;
     const mul = info.tags.includes('self') ? 1 : resistMul(this.resist, info.tags);
     if (mul <= 0) return 0;
     const dealt = Math.min(amount * mul, this.hp);

@@ -13,6 +13,8 @@ export const VelocityData = z.strictObject({
   dir: z.enum(['move', 'aim', 'facing', 'target']).optional(),
   /** Re-apply every tick instead of one impulse at start. */
   hold: z.boolean().optional(),
+  /** With `hold`: pick `dir` again every tick instead of keeping the first (a burrower homing on its target). */
+  follow: z.boolean().optional(),
   /** Cap horizontal speed when the state ends, so a burst does not coast. A number, or `moveSpeed`. */
   exitSpeed: z.union([z.number(), z.literal('moveSpeed')]).optional(),
 });
@@ -36,7 +38,10 @@ export const velocityTag: TagBehaviour<VelocityData> = {
   },
   update(ctx) {
     const dir = dirs.get(ctx);
-    if (ctx.data.hold && dir) apply(ctx.ch, ctx.data, dir);
+    if (ctx.data.hold && dir) {
+      if (ctx.data.follow) pickDirection(ctx.ch, ctx.data.dir ?? 'move', dir);
+      apply(ctx.ch, ctx.data, dir);
+    }
   },
   end(ctx) {
     dirs.delete(ctx);
