@@ -158,7 +158,7 @@ export const CHARACTER_STATS = [
 ] as const;
 
 /** Parts a model can carry (builders in game/render/Model.ts). Animatable ones are named nodes: tail, cilia_N, tentacle_N, nucleus, pore, bubble_N. */
-export const MODEL_PARTS = ['nucleus', 'tail', 'cilia', 'tentacles', 'pore', 'bubbles', 'bumps', 'shell', 'pseudopod'] as const;
+export const MODEL_PARTS = ['nucleus', 'tail', 'cilia', 'tentacles', 'pore', 'bubbles', 'bumps', 'shell', 'pseudopod', 'eyes', 'mitts', 'cap', 'plate', 'segments', 'spikes'] as const;
 const ModelPart = z.strictObject({
   part: z.enum(MODEL_PARTS),
   color: z.string().optional(),

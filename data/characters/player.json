@@ -6,46 +6,28 @@
   "team": "player",
   "input": "player",
   "model": {
-    "shape": "blob",
-    "color": "#3fd2ff",
+    "shape": "capsule",
+    "color": "#e8f6ff",
     "radius": 0.5,
     "body": {
-      "kind": "sphere",
-      "noise": {
-        "amount": 0.035,
-        "freq": 2.4
-      },
+      "kind": "capsule",
+      "axes": [
+        0.8,
+        1,
+        1.9
+      ],
       "material": {
-        "kind": "membrane",
-        "opacity": 0.8,
-        "roughness": 0.35,
-        "sheen": 0.6,
-        "clearcoat": 0.5,
-        "rim": {
-          "color": "#00f0ff",
-          "power": 1.6,
-          "strength": 3
-        }
+        "kind": "matte",
+        "roughness": 0.5
       }
     },
     "parts": [
       {
-        "part": "nucleus",
-        "color": "#8a10ff",
-        "count": 3,
-        "size": 0.5,
-        "at": "top"
+        "part": "eyes"
       },
       {
-        "part": "bumps",
-        "count": 10,
-        "size": 0.15,
-        "at": "around"
-      },
-      {
-        "part": "pseudopod",
-        "color": "#fff1e2",
-        "size": 0.32
+        "part": "mitts",
+        "color": "#8a3ff0"
       }
     ]
   },

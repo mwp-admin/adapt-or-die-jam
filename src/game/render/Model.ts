@@ -322,6 +322,85 @@ export const PARTS: Record<NonNullable<Part['part']>, Builder> = {
     m.scale.set(1, 0.85, 1.2);
     node(ctx, 'pseudopod', point.addScaledVector(dir, size * 0.15), m);
   },
+  // --- block-out features: primitives only, one exaggerated feature per germ (plain meshes, no animatable node) ---
+  eyes(p, ctx) {
+    // two white balls with dark pupils on the face: how facing reads on a capsule
+    const { r } = ctx;
+    const size = r * (p.size ?? 0.2);
+    const white = solid('#ffffff', 0.35);
+    const dark = solid(p.color ?? '#14141c', 0.6);
+    for (const side of [-1, 1]) {
+      const dir = new THREE.Vector3(side * 0.42, 0.42, 1).normalize();
+      const { point } = ctx.surface(dir);
+      const eye = new THREE.Group();
+      eye.add(new THREE.Mesh(new THREE.SphereGeometry(size, 12, 10), white));
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(size * 0.5, 10, 8), dark);
+      pupil.position.set(0, 0, size * 0.62);
+      eye.add(pupil);
+      eye.position.copy(point).addScaledVector(dir, size * 0.2);
+      eye.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+      ctx.into.add(eye);
+    }
+  },
+  mitts(p, ctx) {
+    // a fist on each side: the hands the weapon is held in
+    const { r } = ctx;
+    const size = r * (p.size ?? 0.3);
+    const mat = solid(p.color ?? '#8a3ff0', 0.5);
+    for (const side of [-1, 1]) {
+      const { point } = ctx.surface(new THREE.Vector3(side, 0.05, 0.5).normalize());
+      const m = new THREE.Mesh(new THREE.SphereGeometry(size, 14, 10), mat);
+      m.position.copy(point).add(new THREE.Vector3(side * size * 0.6, 0, size * 0.5));
+      ctx.into.add(m);
+    }
+  },
+  cap(p, ctx) {
+    // a mushroom cap sat on top: a flat dome wider than the body (the fungus' mortar cap)
+    const { r } = ctx;
+    const size = r * (p.size ?? 1.1);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(size, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), solid(p.color ?? lighten(ctx.def.color, 0.15), 0.6));
+    dome.scale.set(1, 0.6, 1);
+    dome.material.side = THREE.DoubleSide;
+    dome.position.set(0, r * 1.75, 0);
+    ctx.into.add(dome);
+  },
+  plate(p, ctx) {
+    // a giant armour plate over the face, tilted so the top-down camera sees its full face
+    const { r } = ctx;
+    const size = r * (p.size ?? 1.3);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(size, size, size * 0.18, 6), solid(p.color ?? lighten(ctx.def.color, -0.35), 0.7));
+    m.position.set(0, r * 1.55, r * 0.45);
+    m.rotation.x = 0.35;
+    ctx.into.add(m);
+  },
+  segments(p, ctx) {
+    // a chain of balls trailing behind, shrinking: a worm's body or a leech's tail
+    const { r } = ctx;
+    const count = p.count ?? 3;
+    const size = r * (p.size ?? 0.8);
+    for (let i = 0; i < count; i++) {
+      const s = size * (1 - (i / count) * 0.45);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), solid(i % 2 ? (p.color ?? lighten(ctx.def.color, -0.2)) : ctx.def.color, 0.6));
+      m.position.set(0, s, -r * 0.6 - size * 1.6 * (i + 1) * 0.75);
+      ctx.into.add(m);
+    }
+  },
+  spikes(p, ctx) {
+    // cones standing out of the body: roots, thorns, a turret's spines
+    const { r } = ctx;
+    const count = p.count ?? 6;
+    const w = r * (p.size ?? 0.2);
+    const len = r * (p.length ?? 0.8);
+    const geo = new THREE.ConeGeometry(w, len, 8);
+    geo.translate(0, len / 2, 0);
+    const mat = solid(p.color ?? lighten(ctx.def.color, -0.2), 0.6);
+    for (const dir of directions(count, p.at ?? 'top', ctx.rng)) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.copy(ctx.surface(dir).point).addScaledVector(dir, -w * 0.4);
+      m.quaternion.setFromUnitVectors(Y, dir);
+      ctx.into.add(m);
+    }
+  },
 };
 
 // --- the model ------------------------------------------------------------------------------------------------
