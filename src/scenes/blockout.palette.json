@@ -1,0 +1,37 @@
+{
+  "_note": "Block-out kit colours (pix). Hex strings; use the same value everywhere (3D mesh, HUD swatch, particles). Flat, readable, one strong hue per thing.",
+  "player": { "body": "#f4fbff", "accent": "#35e0ff" },
+  "germs": {
+    "chaser": "#e5484d",
+    "spitter": "#9be22b",
+    "lobber": "#e8b923",
+    "brute": "#8a3ffc",
+    "shelled": "#ff8a2a",
+    "bloater": "#ff5fa8"
+  },
+  "bosses": {
+    "spore_queen": "#5ad1c4",
+    "gut_worm": "#d9822b",
+    "marrow_colossus": "#d8d2bd"
+  },
+  "resources": {
+    "oxygen": "#6fc3ff",
+    "glucose": "#ffd23f",
+    "iron": "#c0583a",
+    "calcium": "#f1ece0",
+    "stem_crystal": "#c45cff"
+  },
+  "biomes": {
+    "lungs": { "floor": "#b9d4e6", "wall": "#7f9db3", "light": "#d6ecff", "fog": "#cfe6f5" },
+    "gut": { "floor": "#d9b45a", "wall": "#9c6f2e", "light": "#ffd98a", "fog": "#e8c97a" },
+    "marrow": { "floor": "#d6d0c0", "wall": "#8f887a", "light": "#fff6e0", "fog": "#e4dfd2" }
+  },
+  "town": {
+    "ruined": { "ground": "#4a4d55", "building": "#6b6e76", "light": "#9aa3b5" },
+    "rebuilt": { "ground": "#8a6e55", "building": "#e8b36a", "light": "#ffd9a0" },
+    "tree": "#4fbf7a",
+    "npc": "#ff9ec4",
+    "door_locked": "#e5484d",
+    "door_open": "#4fe08a"
+  }
+}
