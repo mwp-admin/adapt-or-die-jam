@@ -1,0 +1,13 @@
+{
+  "_note": "Block-out placeholder. pix's layout spec replaces this file; positions/sizes in metres, x right, z down the screen.",
+  "bounds": { "halfX": 24, "halfZ": 18 },
+  "playerStart": { "x": 0, "z": 9 },
+  "tree": { "x": 0, "z": 0, "radius": 3.2, "height": 7 },
+  "npc": { "x": -4.5, "z": 5 },
+  "buildings": [
+    { "id": "bone_forge", "name": "Bone Forge", "x": -13, "z": -5, "w": 7, "d": 6, "h": 4, "color": "#9c8f7a" },
+    { "id": "gene_lab", "name": "Gene Lab", "x": 13, "z": -5, "w": 7, "d": 6, "h": 5, "color": "#7a9c92" },
+    { "id": "marrow_gym", "name": "Marrow Gym", "x": -13, "z": 8, "w": 7, "d": 6, "h": 3.5, "color": "#9c7a7a" },
+    { "id": "mitochondrion", "name": "Mitochondrion", "x": 13, "z": 8, "w": 7, "d": 6, "h": 3, "color": "#9c9a7a" }
+  ]
+}
