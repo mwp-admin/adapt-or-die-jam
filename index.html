@@ -21,6 +21,12 @@
       #map .marker .tip { display: none; position: absolute; left: 44px; top: 50%; transform: translateY(-50%); flex-direction: column; gap: 4px; width: 190px; padding: 10px 12px; background: #11151cee; border-radius: 6px; text-align: left; color: #e6e9ee; font: 13px system-ui; }
       #map .marker:hover .tip, #map .marker:focus-visible .tip { display: flex; }
       #map .back { padding: 8px 16px; background: #1b1f26; color: inherit; border: 1px solid #444; border-radius: 6px; cursor: pointer; font: inherit; }
+      #debug { position: fixed; top: 34px; left: 10px; width: 260px; max-height: 80vh; overflow: auto; padding: 8px; background: #0b0d11e6; color: #d5dae2; font: 12px system-ui; border: 1px solid #333; border-radius: 6px; }
+      #debug .dbg-title { margin: 6px 0 4px; font-weight: 700; color: #8fd1ff; }
+      #debug .dbg-sub { margin: 6px 0 2px; color: #8a93a0; }
+      #debug .dbg-info { margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+      #debug .dbg-btn { margin: 0 4px 4px 0; padding: 3px 8px; background: #1b1f26; color: inherit; border: 1px solid #444; border-radius: 4px; cursor: pointer; font: inherit; }
+      #debug .dbg-btn:hover { background: #262c36; }
     </style>
   </head>
   <body>

@@ -2,6 +2,8 @@ import { WebGLRenderer } from 'three';
 import { FixedLoop } from './app/FixedLoop';
 import { type SceneId, type SceneParams, SceneManager } from './app/SceneManager';
 import { BUILD, buildLabel } from './build';
+import { DebugPanel } from './debug/DebugPanel';
+import { sceneSection } from './debug/sections';
 import { Input } from './input/Input';
 import { Prompt } from './ui/Hud';
 import { MapScene } from './scenes/MapScene';
@@ -12,6 +14,8 @@ declare global {
   interface Window {
     /** Test + debug hook. */
     __game?: {
+      /** Register more debug sections: window.__game.debug.addSection({...}). */
+      debug: DebugPanel;
       scene: () => string;
       player: { x: number; z: number };
       frames: () => number;
@@ -61,11 +65,32 @@ function frame(now: number): void {
   scenes.render(alpha, host.clientWidth / Math.max(1, host.clientHeight));
   label.textContent = scenes.active?.label ?? '';
   frames++;
+  fpsFrames++;
+  if (now - fpsSince >= 1000) {
+    fps = Math.round((fpsFrames * 1000) / (now - fpsSince));
+    fpsFrames = 0;
+    fpsSince = now;
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
+let fps = 0;
+let fpsFrames = 0;
+let fpsSince = performance.now();
+const debug = new DebugPanel();
+debug.addSection(
+  sceneSection({
+    active: () => scenes.active?.id ?? '',
+    go: (id, params) => scenes.go(id, params),
+    player: () => window.__game!.player,
+    fps: () => fps,
+    build: buildLabel(BUILD),
+  }),
+);
+
 window.__game = {
+  debug,
   scene: () => scenes.active?.id ?? '',
   get player() {
     const m = scenes.active?.id === 'run' ? run.mover : town.mover;
