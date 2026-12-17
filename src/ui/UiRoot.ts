@@ -1,0 +1,76 @@
+// The one handle scenes get for everything outside combat: panels, dialog, HUD, run summary.
+// Scenes ask it to open things and check `blocking` to stop moving the player while a panel is up.
+import { NpcDialog } from './NpcDialog';
+import { Modal } from './Modal';
+import { buildingPanel, type PanelHooks } from './BuildingPanel';
+import { currentQuest } from './quest';
+import { ResourceHud } from './ResourceHud';
+import { runSummaryPanel } from './RunSummary';
+import { el } from './Hud';
+import type { Cost, RunReport, TownView } from './townApi';
+
+export type UiSound = 'build' | 'upgrade' | 'equip' | 'denied' | 'open' | 'confirm' | 'back';
+
+export class UiRoot {
+  readonly hud: ResourceHud;
+  readonly modal: Modal;
+  readonly dialog: NpcDialog;
+  private questEl = el('div', { id: 'quest', className: 'ui' });
+  private dialogClosedAt = -Infinity;
+  /** Play a UI sfx by event id. main.ts wires this to echo's manifest. */
+  onSound: (s: UiSound) => void = () => {};
+
+  constructor(readonly town: TownView, parent: HTMLElement = document.body) {
+    this.hud = new ResourceHud(town, parent);
+    this.modal = new Modal(parent);
+    this.dialog = new NpcDialog(parent);
+    parent.appendChild(this.questEl);
+    town.onChange(() => {
+      this.refreshQuest();
+      this.modal.refresh();
+    });
+    this.refreshQuest();
+  }
+
+  /** True while any panel or dialog is up (and a moment after): scenes skip movement and interaction. */
+  get blocking(): boolean {
+    return this.modal.blocking || this.dialog.isOpen || performance.now() - this.dialogClosedAt < 150;
+  }
+
+  /** Where the quest arrow should point (an interactable id) or null. */
+  get questTarget(): string | null {
+    return currentQuest(this.town)?.target ?? null;
+  }
+
+  private refreshQuest(): void {
+    const q = currentQuest(this.town);
+    this.questEl.classList.toggle('on', !!q);
+    this.questEl.replaceChildren(...(q ? [el('b', { text: 'Quest  ' }), q.text] : []));
+  }
+
+  private hooks: PanelHooks = {
+    onAction: (k) => this.onSound(k),
+  };
+
+  openBuilding(id: string): void {
+    this.onSound('open');
+    this.modal.open(() => buildingPanel(this.town, id, () => this.modal.close(), this.hooks), () => this.onSound('back'));
+  }
+
+  /** The dying cell talks. Sets the introSeen flag when it's done. */
+  talk(onDone?: () => void): void {
+    this.dialog.start(() => {
+      this.dialogClosedAt = performance.now();
+      this.town.setFlag('introSeen');
+      onDone?.();
+    });
+  }
+
+  /** Settle a finished run in the Town, then show the summary. `onContinue` sends the player home. */
+  endRun(report: RunReport & { incursionName?: string }, onContinue: () => void): void {
+    const reward = this.town.finishRun(report);
+    const name = report.incursionName ?? this.town.meta.incursions.get(report.incursion)?.name ?? report.incursion;
+    this.hud.setRun(false);
+    this.modal.open(() => runSummaryPanel(this.town, { won: report.won, incursionName: name, collected: report.loot as Cost, reward }, () => this.modal.close()), onContinue);
+  }
+}

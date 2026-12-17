@@ -1,0 +1,5 @@
+[
+  { "id": "intro", "target": "npc", "text": "Talk to the dying cell", "done": [{ "flag": "introSeen" }] },
+  { "id": "tree", "target": "tree", "text": "Open the Tree and pick an incursion", "done": [{ "flag": "mapOpened" }] },
+  { "id": "forge", "target": "bone_forge", "text": "Rebuild the Bone Forge", "done": [{ "building": "bone_forge", "level": 1 }] }
+]

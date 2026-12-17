@@ -1,0 +1,99 @@
+// What the UI needs from rex's Town (src/meta/town.ts). Structural on purpose: the real `Town` satisfies it,
+// and tests pass a small fake. When rex's API changes, this file is the one place the UI has to follow.
+export type Cost = Record<string, number>;
+
+export interface ResourceDef {
+  id: string;
+  name: string;
+  rarity: 'common' | 'uncommon' | 'scarce';
+  color: string;
+}
+export interface BuildingLevelDef {
+  cost: Cost;
+  unlocks: string[];
+  produces?: Cost;
+  text?: string;
+}
+export interface BuildingDef {
+  id: string;
+  name: string;
+  text?: string;
+  levels: BuildingLevelDef[];
+}
+export interface IncursionDef {
+  id: string;
+  name: string;
+  biome: string;
+  rooms: number;
+  enemies: string[];
+  boss: string;
+  loot: Record<string, [number, number]>;
+  bossLoot: Cost;
+  difficulty: number;
+  requires?: string;
+  text?: string;
+}
+export interface WeaponDef {
+  id: string;
+  name: string;
+  combo: string[];
+  hold?: string;
+  starter: boolean;
+  craft?: { building: string; level: number };
+}
+export interface UpgradeDef {
+  id: string;
+  name: string;
+  requires: string;
+  stat: string;
+  perLevel: number;
+  levels: { cost: Cost }[];
+}
+
+export type BuyResult =
+  | { ok: true }
+  | { ok: false; reason: 'unknown' | 'maxed' | 'locked' | 'cantAfford'; missing?: Cost };
+
+export type SlotKind = 'weapon' | 'secondary' | 'special';
+export type UnlockKind = SlotKind | 'adaptation' | 'incursion';
+
+export interface RunReward {
+  kept: Cost;
+  boss: Cost;
+  produced: Cost;
+  total: Cost;
+}
+
+export interface TownView {
+  meta: {
+    resources: ReadonlyMap<string, ResourceDef>;
+    buildings: ReadonlyMap<string, BuildingDef>;
+    incursions: ReadonlyMap<string, IncursionDef>;
+    weapons: ReadonlyMap<string, WeaponDef>;
+    upgrades: ReadonlyMap<string, UpgradeDef>;
+  };
+  resource(id: string): number;
+  missing(cost: Cost): Cost;
+  buildingLevel(id: string): number;
+  nextBuildingLevel(id: string): BuildingLevelDef | null;
+  upgradeBuilding(id: string): BuyResult;
+  meets(requirement: string | undefined): boolean;
+  isUnlocked(kind: UnlockKind, id: string): boolean;
+  unlockedIds(kind: UnlockKind): string[];
+  upgradeLevel(id: string): number;
+  buyUpgrade(id: string): BuyResult;
+  incursionOpen(id: string): boolean;
+  readonly loadout: Readonly<{ weapon: string; secondary?: string; special?: string }>;
+  equip(slot: SlotKind, id: string | null): boolean;
+  production(): Cost;
+  finishRun(report: RunReport): RunReward;
+  flag(name: string): boolean;
+  setFlag(name: string, value?: boolean): void;
+  onChange(fn: () => void): () => void;
+}
+
+export interface RunReport {
+  incursion: string;
+  won: boolean;
+  loot: Cost;
+}
