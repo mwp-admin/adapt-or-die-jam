@@ -28,6 +28,21 @@ interface View {
   off: () => void;
 }
 
+/** A CPU rasteriser (SwiftShader, llvmpipe, ...): particles, lights and post would make it crawl. */
+export function isSoftwareRenderer(name: string): boolean {
+  return /swiftshader|llvmpipe|software|softpipe|microsoft basic render/i.test(name);
+}
+
+/** `?lowfx` forces the cheap look, `?fx` forces the full one, otherwise software rendering (headless CI) gets the cheap one. */
+export function wantsLowFx(search: string, renderer: THREE.WebGLRenderer): boolean {
+  const q = new URLSearchParams(search);
+  if (q.has('lowfx')) return true;
+  if (q.has('fx')) return false;
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return isSoftwareRenderer(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '');
+}
+
 export interface RunRendererOptions {
   /** `?lowfx`: no heavy particles or kill light (software renderers) */
   lowfx?: boolean;

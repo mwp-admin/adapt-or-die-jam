@@ -1,5 +1,5 @@
 import { Group, Vector3 } from 'three';
-import { RunRenderer } from '../game/render/RunRenderer';
+import { RunRenderer, wantsLowFx } from '../game/render/RunRenderer';
 import { Emitter } from '../core/events';
 import type { Character, ContentStore, Registry } from '../core';
 import type { CombatWorld, FeelSink } from '../game/combat/CombatWorld';
@@ -116,7 +116,7 @@ export class RunScene extends BlockoutScene {
       { x: 0, z: 0 },
       this.feel,
       this.ctx.town.weapon(),
-      new RunRenderer(this.three, { lowfx: /[?&]lowfx\b/.test(location.search), ...(this.feel ? { sfx: this.feel.sfx } : {}) }),
+      new RunRenderer(this.three, { lowfx: wantsLowFx(location.search, this.ctx.renderer), ...(this.feel ? { sfx: this.feel.sfx } : {}) }),
     );
     this.ctx.ui.slots.set('special', null);
     this.addDevKeys();

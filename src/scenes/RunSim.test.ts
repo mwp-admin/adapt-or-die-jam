@@ -72,7 +72,7 @@ describe('RunRenderer in a RunSim', () => {
 
   it('starts with the weapon in hand and equip swaps the live slots', () => {
     const { sim } = setup('sword');
-    const def = (sim as unknown as { playerDef: { slots: Record<string, { tap: string[] } | undefined> } }).playerDef;
+    const def = (sim as unknown as { def: { slots: Record<string, { tap: string[] } | undefined> } }).def;
     expect(def.slots.primary!.tap[0]).toMatch(/^sword/);
     sim.equip(meta.weapons.get('spear')!);
     expect(def.slots.primary!.tap[0]).toMatch(/^spear/);
