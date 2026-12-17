@@ -1307,6 +1307,20 @@ export const KillPop = z.strictObject({
   flash: z.strictObject({ radiusPerSize: z.number().positive(), time: z.number().positive(), opacity: z.number().min(0).max(1) }),
   /** one shared point light (none on ?lowfx), moved to the latest kill */
   light: z.strictObject({ color, intensity: z.number().min(0), distance: z.number().positive(), height: z.number().min(0), time: z.number().positive() }),
+  /** the body chunks a death throws (without it: six small faceted bits) */
+  chunks: z
+    .strictObject({
+      /** `count` + `perSize` x the body's radius, rounded */
+      count: z.number().min(1),
+      perSize: z.number().min(0),
+      /** chunk radius as a share of the body's radius, min to max */
+      size: z.tuple([z.number().positive(), z.number().positive()]),
+      /** metres per second thrown out, min to max */
+      speed: z.tuple([z.number().positive(), z.number().positive()]),
+      /** glossy round jelly lumps (they flatten where they land) instead of faceted bits */
+      jelly: z.boolean(),
+    })
+    .optional(),
 });
 export type KillPopTuning = z.infer<typeof KillPop>;
 

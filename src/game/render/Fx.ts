@@ -63,6 +63,7 @@ const DISC = new THREE.CircleGeometry(0.4, 16);
 const STREAK = new THREE.PlaneGeometry(1, 1);
 const GHOST = new THREE.SphereGeometry(1, 20, 14);
 const CHUNK = new THREE.IcosahedronGeometry(1, 0);
+const CHUNK_JELLY = new THREE.SphereGeometry(1, 14, 10);
 const STAIN = new THREE.CircleGeometry(1, 20);
 /** How long goo stains stay on the floor before fading (s). */
 const STAIN_LIFE = 4;
@@ -753,24 +754,26 @@ export class Fx {
 
     // Chunks of the body: low-poly bits, the body colour plus any other part colours (the nucleus). A GLB body names its colour in `view.userData.color` (its materials are textured, so white).
     const colors = b.view.userData.color ? [b.color] : [b.color, ...b.mats.slice(1).map((m) => m.color)];
-    const nChunks = 6 + Math.floor(r * 3);
+    const look = this.killPop?.().chunks;
+    const nChunks = look ? Math.round(look.count + look.perSize * r) : 6 + Math.floor(r * 3);
     for (let i = 0; i < nChunks; i++) {
-      const mat = new THREE.MeshStandardMaterial({ color: i === 0 && colors.length > 1 ? colors[1]! : colors[0]!, roughness: 0.35, flatShading: true });
-      const m = new THREE.Mesh(CHUNK, mat);
-      const size = r * (0.18 + Math.random() * 0.22);
+      const mat = new THREE.MeshStandardMaterial({ color: i === 0 && colors.length > 1 ? colors[1]! : colors[0]!, roughness: look?.jelly ? 0.2 : 0.35, flatShading: !look?.jelly });
+      const m = new THREE.Mesh(look?.jelly ? CHUNK_JELLY : CHUNK, mat);
+      const size = look ? r * (look.size[0] + Math.random() * (look.size[1] - look.size[0])) * (i === 0 && colors.length > 1 ? 0.55 : 1) : r * (0.18 + Math.random() * 0.22);
       m.scale.set(size * (0.8 + Math.random() * 0.5), size * (0.6 + Math.random() * 0.4), size * (0.8 + Math.random() * 0.5));
       const s0 = m.scale.clone();
       m.position.set(p.x, floor + r, p.z);
       m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
       this.scene.add(m);
       const a = throwAngle();
-      const speed = 4 + Math.random() * 6;
+      const speed = look ? look.speed[0] + Math.random() * (look.speed[1] - look.speed[0]) : 4 + Math.random() * 6;
       let vx = Math.sin(a) * speed;
       let vz = Math.cos(a) * speed;
       let vy = 4 + Math.random() * 5;
       const spin = new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
       const life = 1.6 + Math.random() * 0.8;
       let trail = 0;
+      let landed = false;
       this.add(
         life,
         (t, dt) => {
@@ -784,6 +787,7 @@ export class Fx {
             if (vy < -2) {
               // bounce, and leave a smear where it hit
               vy = -vy * 0.35;
+              landed = true;
               if (trail++ < 2) this.stain(m.position.x, m.position.z, floor, size * 1.2, dark, 0);
             } else vy = 0;
             vx *= 0.6;
@@ -794,7 +798,10 @@ export class Fx {
           m.rotation.y += spin.y * dt;
           m.rotation.z += spin.z * dt;
           const k = t < 0.75 ? 1 : Math.max(0.001, 1 - (t - 0.75) / 0.25);
-          m.scale.copy(s0).multiplyScalar(k);
+          m.scale.copy(s0);
+          // a jelly lump slumps where it lands
+          if (look?.jelly && landed) m.scale.set(s0.x * 1.15, s0.y * 0.6, s0.z * 1.15);
+          m.scale.multiplyScalar(k);
         },
         () => {
           this.scene.remove(m);
