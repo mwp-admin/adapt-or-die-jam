@@ -1,0 +1,557 @@
+{
+ "version": 1,
+ "basePath": "sfx/",
+ "formats": [
+  "ogg",
+  "mp3"
+ ],
+ "note": "Files in public/sfx/<id>.{ogg,mp3} (mono, RMS -20 dBFS, true peak <= -1 dB). Prefer ogg (opus), fall back to mp3. volume 0..1; pitchJitter = +-fraction of playbackRate; cooldownMs = min gap per event. Music in public/music/<id>.{ogg,mp3}.",
+ "events": {
+  "swing": {
+   "files": [
+    "swing_1",
+    "swing_2",
+    "swing_3"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.08,
+   "cooldownMs": 60,
+   "note": "player attack cast"
+  },
+  "hit": {
+   "files": [
+    "hit_1",
+    "hit_2",
+    "hit_3"
+   ],
+   "volume": 0.9,
+   "pitchJitter": 0.1,
+   "cooldownMs": 40,
+   "note": "player hits germ (squelch)"
+  },
+  "kill": {
+   "files": [
+    "kill_1",
+    "kill_2",
+    "kill_3",
+    "kill_4"
+   ],
+   "volume": 1.0,
+   "pitchJitter": 0.08,
+   "cooldownMs": 50,
+   "note": "germ dies (splat)"
+  },
+  "dash": {
+   "files": [
+    "dash"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.05,
+   "note": "dash start"
+  },
+  "player_hurt": {
+   "files": [
+    "hurt"
+   ],
+   "volume": 0.9,
+   "pitchJitter": 0.05,
+   "cooldownMs": 120,
+   "note": "player damaged"
+  },
+  "player_death": {
+   "files": [
+    "death"
+   ],
+   "volume": 1.0,
+   "pitchJitter": 0,
+   "note": "player dies"
+  },
+  "dna_pickup": {
+   "files": [
+    "dna"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0.12,
+   "cooldownMs": 30,
+   "note": "eat DNA orb; raise pitch with combo in code"
+  },
+  "meter_full": {
+   "files": [
+    "meter"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0,
+   "note": "DNA meter full"
+  },
+  "card_appear": {
+   "files": [
+    "card_appear"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.03,
+   "note": "adaptation card shown"
+  },
+  "card_pick": {
+   "files": [
+    "card_pick"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.03,
+   "note": "card picked"
+  },
+  "adapt_safe": {
+   "files": [
+    "adapt_safe"
+   ],
+   "volume": 0.9,
+   "pitchJitter": 0,
+   "note": "safe adaptation applied (shimmer)"
+  },
+  "adapt_risky": {
+   "files": [
+    "adapt_risky"
+   ],
+   "volume": 0.9,
+   "pitchJitter": 0,
+   "note": "risky adaptation applied (dissonant)"
+  },
+  "germ_windup": {
+   "files": [
+    "windup"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0.08,
+   "cooldownMs": 100,
+   "note": "germ attack tell"
+  },
+  "germ_spit": {
+   "files": [
+    "spit"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.08,
+   "cooldownMs": 60,
+   "note": "spitter shot"
+  },
+  "projectile_hit": {
+   "files": [
+    "proj_impact"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.08,
+   "cooldownMs": 60,
+   "note": "projectile impact"
+  },
+  "bloater_pop": {
+   "files": [
+    "bloater"
+   ],
+   "volume": 1.0,
+   "pitchJitter": 0.05,
+   "note": "bloater bursts"
+  },
+  "shell_clink": {
+   "files": [
+    "clink"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.1,
+   "cooldownMs": 60,
+   "note": "resisted hit"
+  },
+  "wave_start": {
+   "files": [
+    "wave_start"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0,
+   "note": "wave banner"
+  },
+  "wave_clear": {
+   "files": [
+    "wave_clear"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0,
+   "note": "wave cleared"
+  },
+  "low_hp_loop": {
+   "files": [
+    "heartbeat"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0,
+   "loop": true,
+   "note": "loop while HP low; start/stop by code"
+  },
+  "ui_click": {
+   "files": [
+    "ui_click"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0.03,
+   "cooldownMs": 30,
+   "note": "button"
+  },
+  "ui_hover": {
+   "files": [
+    "ui_hover"
+   ],
+   "volume": 0.35,
+   "pitchJitter": 0.03,
+   "cooldownMs": 40,
+   "note": "menu/button hover"
+  },
+  "ui_confirm": {
+   "files": [
+    "ui_confirm"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0.03,
+   "note": "confirm / accept"
+  },
+  "ui_back": {
+   "files": [
+    "ui_back"
+   ],
+   "volume": 0.5,
+   "pitchJitter": 0.03,
+   "note": "close/back"
+  },
+  "ui_denied": {
+   "files": [
+    "ui_denied"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.02,
+   "cooldownMs": 150,
+   "note": "cannot afford / locked"
+  },
+  "build_start": {
+   "files": [
+    "build_start"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.04,
+   "note": "building construction started (spend resources)"
+  },
+  "build_complete": {
+   "files": [
+    "build_complete"
+   ],
+   "volume": 0.9,
+   "pitchJitter": 0,
+   "note": "building built / level up"
+  },
+  "craft_hammer": {
+   "files": [
+    "craft_hammer"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.05,
+   "note": "Forge craft in progress / weapon upgrade"
+  },
+  "craft_done": {
+   "files": [
+    "craft_done"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.03,
+   "note": "weapon crafted"
+  },
+  "upgrade": {
+   "files": [
+    "upgrade"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.02,
+   "note": "Gym / character upgrade bought"
+  },
+  "res_common": {
+   "files": [
+    "res_common"
+   ],
+   "volume": 0.5,
+   "pitchJitter": 0.15,
+   "cooldownMs": 40,
+   "note": "oxygen/glucose pickup; raise pitch with combo"
+  },
+  "res_rare": {
+   "files": [
+    "res_rare"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.05,
+   "cooldownMs": 60,
+   "note": "iron/calcium/stem crystal pickup"
+  },
+  "map_open": {
+   "files": [
+    "map_open"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.02,
+   "note": "Tree body map opens"
+  },
+  "travel": {
+   "files": [
+    "travel"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0,
+   "note": "incursion start / return transition"
+  },
+  "npc_talk": {
+   "files": [
+    "npc_talk"
+   ],
+   "volume": 0.5,
+   "pitchJitter": 0.1,
+   "cooldownMs": 120,
+   "note": "NPC line blip, one per typed word/line"
+  },
+  "quest_ping": {
+   "files": [
+    "quest_ping"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0,
+   "note": "quest arrow / objective update"
+  },
+  "footstep": {
+   "files": [
+    "step_1",
+    "step_2"
+   ],
+   "volume": 0.25,
+   "pitchJitter": 0.1,
+   "cooldownMs": 260,
+   "note": "player footstep in town (every ~0.28 s of walking)"
+  },
+  "spear_thrust": {
+   "files": [
+    "spear_1",
+    "spear_2"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.08,
+   "cooldownMs": 60,
+   "note": "spear primary thrust"
+  },
+  "spear_charge": {
+   "files": [
+    "spear_charge"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0,
+   "note": "spear hold charge start (1 s; stop when released)"
+  },
+  "spear_release": {
+   "files": [
+    "spear_release"
+   ],
+   "volume": 0.9,
+   "pitchJitter": 0.04,
+   "note": "spear charge lunge"
+  },
+  "bow_draw": {
+   "files": [
+    "bow_draw"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0,
+   "note": "bow hold: draw start (1 s)"
+  },
+  "bow_shoot": {
+   "files": [
+    "bow_release"
+   ],
+   "volume": 0.7,
+   "pitchJitter": 0.08,
+   "cooldownMs": 60,
+   "note": "bow tap shot"
+  },
+  "bow_shoot_full": {
+   "files": [
+    "bow_release_full"
+   ],
+   "volume": 0.95,
+   "pitchJitter": 0.04,
+   "note": "fully charged shot"
+  },
+  "arrow_hit": {
+   "files": [
+    "arrow_hit"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.1,
+   "cooldownMs": 40,
+   "note": "arrow hits germ"
+  },
+  "secondary_cast": {
+   "files": [
+    "secondary_cast"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.05,
+   "note": "RMB secondary"
+  },
+  "special_cast": {
+   "files": [
+    "special_cast"
+   ],
+   "volume": 1.0,
+   "pitchJitter": 0.02,
+   "note": "Q special"
+  },
+  "skill_ready": {
+   "files": [
+    "skill_ready"
+   ],
+   "volume": 0.6,
+   "pitchJitter": 0,
+   "note": "cooldown ready / meter full"
+  },
+  "boss_roar": {
+   "files": [
+    "boss_roar"
+   ],
+   "volume": 1.0,
+   "pitchJitter": 0.03,
+   "note": "boss intro / phase change"
+  },
+  "boss_death": {
+   "files": [
+    "boss_death"
+   ],
+   "volume": 1.0,
+   "pitchJitter": 0,
+   "note": "boss dies"
+  },
+  "door_open": {
+   "files": [
+    "door_open"
+   ],
+   "volume": 0.8,
+   "pitchJitter": 0.03,
+   "note": "room exit opens"
+  },
+  "run_win": {
+   "files": [
+    "run_win"
+   ],
+   "volume": 0.9,
+   "pitchJitter": 0,
+   "note": "incursion cleared"
+  }
+ },
+ "music": {
+  "basePath": "music/",
+  "combat": {
+   "file": "music_combat",
+   "loop": true,
+   "volume": 0.5,
+   "bpm": 120,
+   "loopStart": 0.0,
+   "loopEnd": 16.85,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "title": {
+   "file": "music_title",
+   "loop": true,
+   "volume": 0.45,
+   "loopStart": 0.0,
+   "loopEnd": 16.85,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "note": "16.85 s loops; last 150 ms equal-power crossfaded into the head. Set src.loopStart/loopEnd (seconds) so mp3 padding is cut.",
+  "town": {
+   "file": "music_town",
+   "loop": true,
+   "volume": 0.4,
+   "loopStart": 0.0,
+   "loopEnd": 19.85,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "lungs": {
+   "file": "music_lungs",
+   "loop": true,
+   "volume": 0.45,
+   "bpm": 120,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "gut": {
+   "file": "music_gut",
+   "loop": true,
+   "volume": 0.45,
+   "bpm": 110,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "marrow": {
+   "file": "music_marrow",
+   "loop": true,
+   "volume": 0.45,
+   "bpm": 125,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "boss": {
+   "file": "music_boss",
+   "loop": true,
+   "volume": 0.5,
+   "bpm": 140,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  }
+ },
+ "ambience": {
+  "basePath": "sfx/",
+  "note": "loop with HTMLAudio/WebAudio loop=true; files are already seamless (0.3 s equal-power crossfade baked in). Crossfade ambience when entering the Tree square.",
+  "town": {
+   "file": "amb_town",
+   "loop": true,
+   "volume": 0.35,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "tree": {
+   "file": "amb_tree",
+   "loop": true,
+   "volume": 0.3,
+   "formats": [
+    "ogg",
+    "mp3"
+   ],
+   "note": "fade in within ~6 m of the Tree, fade out beyond"
+  }
+ }
+}
