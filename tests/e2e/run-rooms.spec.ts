@@ -14,6 +14,7 @@ test('lungs run: rooms in order, doors lock until cleared, boss exit returns to 
     const g = window.__game!;
     (g as any).alive = 1;
     g.run.scene.encounters = false;
+    g.run.scene.dnaOffers = false;
     g.run.scene.hooks = { enemiesAlive: () => (g as any).alive };
     g.go('run', { incursion: 'lungs' });
   });

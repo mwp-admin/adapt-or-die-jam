@@ -27,11 +27,6 @@ test('clearing a room offers 3 DNA picks: the fight freezes, Esc does not skip, 
   await page.evaluate(() => {
     const run = window.__game!.run.scene as any;
     run.events.on('dnaPicked', (p: unknown) => (window as any).picks.push(p));
-    // data/ has no adaptation files on main yet: give the content one so the offer has an adaptation to roll.
-    run.game.store.content.adaptations.set('synapse', {
-      id: 'synapse', name: 'Synapse', desc: 'Your projectiles chain to more germs.', kind: 'mod', tags: [], risk: 'safe', maxRank: 2, offered: true,
-      rules: [{ mod: { match: ['projectile'], add: { chain: [2, 4] } } }],
-    });
   });
   expect(await page.locator('.dna').count()).toBe(0);
 
@@ -50,12 +45,12 @@ test('clearing a room offers 3 DNA picks: the fight freezes, Esc does not skip, 
   await expect(page.locator('.dna')).toBeVisible();
 
   const adaptationCards = page.locator('.dna-card[data-kind="adaptation"]');
-  const idx = await page.evaluate(() => [...document.querySelectorAll('.dna-card')].findIndex((c) => (c as HTMLElement).dataset.key === 'dna:synapse'));
+  const idx = await page.evaluate(() => [...document.querySelectorAll('.dna-card')].findIndex((c) => (c as HTMLElement).dataset.kind === 'adaptation'));
   if (idx >= 0) {
-    await expect(adaptationCards.first()).toContainText('Synapse');
+    const id = await adaptationCards.first().getAttribute('data-key').then((k) => k!.replace('dna:', ''));
     await page.keyboard.press(`Digit${idx + 1}`);
     await expect(page.locator('.dna')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as any).picks)).toEqual([{ kind: 'adaptation', id: 'synapse', rank: 1 }]);
+    expect(await page.evaluate(() => (window as any).picks)).toEqual([{ kind: 'adaptation', id, rank: 1 }]);
   } else {
     // the roll can be a lone special; the pick still has to apply
     await page.keyboard.press('Digit1');

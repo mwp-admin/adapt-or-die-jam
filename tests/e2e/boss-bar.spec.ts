@@ -10,7 +10,8 @@ test('boss room shows the boss HP bar, and it follows the boss HP', async ({ pag
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
   await page.evaluate(() => {
     const g = window.__game!;
-    g.run.scene.encounters = false; // walk through the first rooms by hand
+    g.run.scene.encounters = false;
+    g.run.scene.dnaOffers = false; // walk through the first rooms by hand
     g.run.scene.hooks = { enemiesAlive: () => 0 };
     g.go('run', { incursion: 'lungs' });
   });
