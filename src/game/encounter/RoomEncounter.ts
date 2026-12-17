@@ -55,13 +55,16 @@ export class RoomEncounter {
   start(room: RoomInfo): void {
     this.end();
     this.rolledFamilies = [];
+    this.planned = 0;
     const { def } = this.opts;
     const points = room.isBoss ? (room.bossSpawn ? [room.bossSpawn] : room.enemySpawns) : room.enemySpawns;
     if (points.length === 0) {
       this.runner = null; // nowhere to spawn: the room opens at once rather than soft-locking
       return;
     }
-    this.runner = new EncounterRunner(def, room.isBoss ? 'boss' : this.plan(room.index), { points, minDist: room.isBoss ? 0 : this.opts.minDist, tell: this.opts.tell, difficulty: this.opts.difficulty, ...(this.opts.boss ? { boss: this.opts.boss } : {}), ...(this.opts.rng ? { rng: this.opts.rng } : {}) });
+    const waves = room.isBoss ? 'boss' : this.plan(room.index);
+    if (waves !== 'boss') this.planned = waves.reduce((n, w) => n + Object.values(w.spawn).reduce((a, b) => a + b, 0), 0);
+    this.runner = new EncounterRunner(def, waves, { points, minDist: room.isBoss ? 0 : this.opts.minDist, tell: this.opts.tell, difficulty: this.opts.difficulty, ...(this.opts.boss ? { boss: this.opts.boss } : {}), ...(this.opts.rng ? { rng: this.opts.rng } : {}) });
   }
 
   /** The waves of combat room `index`. */
@@ -78,6 +81,8 @@ export class RoomEncounter {
 
   /** The families the current room was rolled with (empty for authored rooms and boss rooms). */
   rolledFamilies: readonly string[] = [];
+  /** How many germs the current combat room will spawn in all (0 for a boss room): the run's loot is split over them. */
+  planned = 0;
 
   update(dt: number): void {
     const r = this.runner;

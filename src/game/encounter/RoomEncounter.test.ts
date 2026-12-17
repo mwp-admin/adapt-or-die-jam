@@ -36,6 +36,14 @@ function setup(incursion: 'lungs' | 'gut' | 'marrow' | EncounterDef = AUTHORED, 
 }
 
 describe('RoomEncounter', () => {
+  it('reports how many germs the room will spawn in all (the run splits its loot over them); a boss room plans none', () => {
+    const s = setup();
+    s.enc.start({ enemySpawns: points, isBoss: false, index: 0 });
+    expect(s.enc.planned).toBe(6 + 8);
+    s.enc.start({ enemySpawns: points, bossSpawn: { x: 0, z: 5 }, isBoss: true, index: 2 });
+    expect(s.enc.planned).toBe(0);
+  });
+
   it('holds the room shut through the telegraph and between waves, opens when the last germ dies', () => {
     const s = setup();
     s.enc.start({ enemySpawns: points, isBoss: false, index: 0 });

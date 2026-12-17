@@ -12,7 +12,7 @@ test('?sandbox: spawn a germ and a boss by id, kill all', async ({ page }) => {
   const count = () => page.evaluate(() => (window.__game!.run.scene.game!.combat.characters.size));
   const before = await count();
 
-  await page.locator('#debug .dbg-sandbox-list').getByRole('button', { name: 'chaser', exact: true }).click();
+  await page.locator('#debug .dbg-sandbox-list').getByRole('button', { name: 'coccus', exact: true }).click();
   expect(await count()).toBe(before + 1);
   await page.locator('#debug .dbg-sandbox-list').getByRole('button', { name: 'spore_queen', exact: true }).click();
   expect(await count()).toBe(before + 2);

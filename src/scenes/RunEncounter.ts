@@ -73,6 +73,11 @@ export class RunEncounter {
     });
   }
 
+  /** Germs the current combat room spawns in all (0 outside an encounter or in the boss room). */
+  get planned(): number {
+    return this.enc?.planned ?? 0;
+  }
+
   alive(): number {
     return this.enc?.alive() ?? 0;
   }

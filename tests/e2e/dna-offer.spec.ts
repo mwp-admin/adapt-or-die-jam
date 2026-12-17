@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const frames = (page: import('@playwright/test').Page, n = 4) =>
   page.evaluate((k) => window.__game!.frames() + k, n).then((t) => page.waitForFunction((x) => window.__game!.frames() > x, t));
 
-test('clearing a room offers 3 DNA picks: the fight freezes, Esc does not skip, key 1 picks, the second offer is a rank-up', async ({ page }) => {
+test('a full DNA meter offers 3 DNA picks: the fight freezes, Esc does not skip, key 1 picks, the second offer is a rank-up', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
@@ -30,7 +30,7 @@ test('clearing a room offers 3 DNA picks: the fight freezes, Esc does not skip, 
   });
   expect(await page.locator('.dna').count()).toBe(0);
 
-  await page.evaluate(() => ((window as any).alive = 0));
+  await page.evaluate(() => window.__game!.run.scene.debugAddDna(3));
   await expect(page.locator('.dna')).toBeVisible();
   await expect(page.locator('.dna-card').first()).toBeVisible();
   await page.screenshot({ path: 'test-results/ui/dna-offer.png' });

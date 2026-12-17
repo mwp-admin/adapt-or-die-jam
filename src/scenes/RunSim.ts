@@ -96,6 +96,11 @@ export class RunSim {
     return { x: p.x, z: p.z };
   }
 
+  position3(): { x: number; y: number; z: number } {
+    const p = this.player.rb.position;
+    return { x: p.x, y: 0, z: p.z };
+  }
+
   teleport(x: number, z: number): void {
     this.player.rb.teleport(new Vector3(x, 0, z));
   }
@@ -132,6 +137,17 @@ export class RunSim {
     const { slots } = withLoadout(this.base, weapon, this.special ?? undefined);
     for (const k of Object.keys(this.def.slots) as (keyof typeof slots)[]) delete this.def.slots[k];
     Object.assign(this.def.slots, slots);
+  }
+
+  /** Draw the floor drops (DNA, resources); a no-op without a renderer. */
+  drops(dna: Iterable<{ x: number; y: number; z: number; color?: string }>, loot: Iterable<{ x: number; y: number; z: number; color?: string }>, dt: number): void {
+    this.look?.drops(dna, loot, dt);
+  }
+
+  /** DNA reached the cell (the pop). */
+  dnaLanded(): void {
+    const p = this.player.rb.position;
+    this.look?.dnaLanded({ x: p.x, y: p.y + 0.9, z: p.z });
   }
 
   /** Where the camera is pushed by screen shake (zero without a renderer). */

@@ -11,6 +11,7 @@ import { Animator } from './Animator';
 import { ClipPlayer } from './ClipPlayer';
 import { Fx } from './Fx';
 import { Hazards } from './Hazards';
+import { DnaOrbs } from './DnaOrbs';
 import { FALLBACK_MODEL, buildBody, disposeBody, primaryMaterial } from './Model';
 import { Particles } from './Particles';
 import { Smear } from './Smear';
@@ -68,6 +69,8 @@ export class RunRenderer {
   private fx!: Fx;
   private smear!: Smear;
   private trails!: Trails;
+  private dnaOrbs!: DnaOrbs;
+  private lootOrbs!: DnaOrbs;
   private hazards!: Hazards;
   private readonly shake = new CameraShake();
   private readonly views = new Map<Character, View>();
@@ -108,6 +111,9 @@ export class RunRenderer {
     });
     this.smear = new Smear(this.scene, () => tuning().smear);
     this.trails = new Trails(this.scene, () => tuning().trails);
+    this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
+    // resource drops reuse the orb at a smaller size; the colour is the resource's
+    this.lootOrbs = new DnaOrbs(this.scene, () => ({ ...tuning().trails, orb: { ...tuning().trails.orb, radius: tuning().trails.orb.radius * 0.7, glow: tuning().trails.orb.glow * 0.7, bead: { ...tuning().trails.orb.bead, orbit: 0 } } }));
     this.hazards = new Hazards(this.scene, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player');
   }
 
@@ -164,10 +170,25 @@ export class RunRenderer {
     this.shake.update(dt, this.shakeOffset);
   }
 
+  /** The drops on the floor this frame: DNA orbs (with magnet tails) and resource orbs. Call after `render`. */
+  drops(dna: Iterable<{ x: number; y: number; z: number; color?: string }>, loot: Iterable<{ x: number; y: number; z: number; color?: string }>, dt: number): void {
+    this.dnaOrbs.sync(dna, this.clock);
+    this.lootOrbs.sync(loot, this.clock);
+    this.trails.track('dna', dna, dt, this.camera);
+  }
+
+  /** DNA reached the cell: the pop ring and the pickup particles. */
+  dnaLanded(at: { x: number; y: number; z: number }): void {
+    this.trails.land(at);
+    this.fx.pickup(at);
+  }
+
   /** The camera the trails face; set by the scene each frame. */
   camera: THREE.Camera = new THREE.PerspectiveCamera();
 
   dispose(): void {
+    this.dnaOrbs.sync([], 0);
+    this.lootOrbs.sync([], 0);
     for (const [ch, v] of this.views) this.dropView(ch, v);
     for (const m of this.transientViews.values()) {
       this.scene.remove(m);

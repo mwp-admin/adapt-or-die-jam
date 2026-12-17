@@ -8,6 +8,10 @@ import { spawnGerm } from '../game/ai';
 import type { PhysicsWorld } from '../game/physics/World';
 import type { SceneParams } from '../app/SceneManager';
 import { getMeta, rollDnaOffer, rollRunLoot } from '../meta';
+import { DnaSystem, dropOnDeath } from '../game/dna/DnaSystem';
+import { HealthComponent } from '../game/combat/HealthComponent';
+import { RunLoot } from '../game/run/RunLoot';
+import { RigidbodyComponent } from '../game/RigidbodyComponent';
 import {
   RoomRuntime, RoomView, RunFlow, applyBiome, formatWorldError, loadWorld, pickSpawns, planRun, resolveRoom, roomCamera, worldFiles,
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
@@ -48,6 +52,8 @@ export type RunEvents = {
   /** a floor hazard hurt `target` ("player" for the player); whoever owns its HP applies `damage` */
   hazardHit: HazardHit;
   chestBroken: { index: number; loot: Record<string, number> };
+  /** the cell picked up resource drops (id -> amount, this step only) */
+  lootPicked: Record<string, number>;
   /** the player took a DNA pick (an adaptation at `rank`, or a special in Q) */
   dnaPicked: { kind: 'adaptation' | 'special'; id: string; rank: number };
 };
@@ -64,7 +70,7 @@ export class RunScene extends BlockoutScene {
   hooks: RunHooks = {};
   /** Spawn the incursion's encounter (data/encounters) in each room. Tests that drive the room by hand switch it off. */
   encounters = true;
-  /** Offer a DNA pick (1 of 3) when a non-boss room is cleared. Placeholder trigger until the DNA meter exists. */
+  /** Offer a DNA pick (1 of 3) whenever the DNA meter fills. Tests that don't want the panel switch it off. */
   dnaOffers = true;
   /** Germ sandbox (`go('run', { sandbox: true })`): no encounter, no DNA offer, doors open. Spawn by id with `spawnNearPlayer`. */
   sandbox = false;
@@ -88,8 +94,14 @@ export class RunScene extends BlockoutScene {
   private devKeys: (() => void) | null = null;
   private deathTimer = -1;
   private encounter: RunEncounter | null = null;
-  /** loot from broken chests this run, added to the roll at the end */
+  /** loot from broken chests this run, added to the haul at the end */
   private chestLoot: Record<string, number> = {};
+  /** DNA on the floor + the meter toward the next pick */
+  private dna!: DnaSystem;
+  /** the incursion's resource budget, dropping out of the germs and collected by walking into it */
+  private loot!: RunLoot;
+  /** a germ died this tick: the DNA offer waits a beat (tuning/dna.json offer.afterDeath) so the kill reads first */
+  private killedNow = false;
 
   protected background = () => '#1c1f24';
   protected rig = () => this.currentRig;
@@ -113,6 +125,12 @@ export class RunScene extends BlockoutScene {
     this.ending = false;
     this.deathTimer = -1;
     this.chestLoot = {};
+    const meta = this.ctx.town.meta;
+    const colors: Record<string, string> = {};
+    for (const r of meta.resources.values()) colors[r.id] = r.color;
+    this.dna = new DnaSystem(() => this.sim!.game.store.content.tuning.dna);
+    const budget = meta.incursions.has(this.incursionId) ? rollRunLoot(meta, this.incursionId) : {};
+    this.loot = new RunLoot(budget, Math.max(1, this.flow.plan.length - 1), Math.random, colors);
     this.player.visible = false; // the sim draws the player
     this.sim?.dispose();
     const simGroup = new Group();
@@ -167,6 +185,14 @@ export class RunScene extends BlockoutScene {
     const def = g.store.content.characters.get(id);
     if (!def) throw new Error(`spawnGerm: no character "${id}"`);
     const ch = spawnGerm(def, g.store, g.registry, this.sim!.world, new Vector3(x, 0, z), g.combat).ch;
+    const rb = ch.get(RigidbodyComponent);
+    const boss = def.tags.includes('boss');
+    // Every germ leaves DNA; a planned germ of a combat room also leaves its slice of the run's resource budget.
+    dropOnDeath(this.dna, ch, def, () => rb.position);
+    ch.events.on('death', () => {
+      this.killedNow = true;
+      if (!boss && !this.sandbox) this.loot.kill(rb.position);
+    });
     // The incursion's boss drives the HP bar (bossStart/bossHp/bossPhase/bossDead on its events).
     if ((this.bossId ?? g.store.content.encounters.get(this.incursionId)?.boss) === id || (this.sandbox && g.store.content.bosses.has(id))) this.ctx.ui.bossBar.track({ on: (type, cb) => ch.events.on(type, cb) });
     return ch;
@@ -278,6 +304,55 @@ export class RunScene extends BlockoutScene {
     });
   }
 
+  /** Magnet and collect the floor drops; a full DNA meter opens the pick (the fight freezes while it is up). */
+  private stepDrops(dt: number, x: number, z: number): void {
+    const sim = this.sim!;
+    const tune = sim.game.store.content.tuning.dna;
+    const at = { x, y: 0.5, z };
+    if (this.dna.step(dt, at) > 0) sim.dnaLanded();
+    const got = this.loot.step(dt, at, tune);
+    if (Object.keys(got).length) this.events.emit('lootPicked', got);
+    const dying = this.killedNow;
+    this.killedNow = false;
+    if (this.dna.pending > 0 && this.dna.offerReady(dt, dying) && this.dnaOffers && !this.sandbox) {
+      this.dna.consume(); // an empty pool (no adaptation built yet) skips the pick rather than asking again every tick
+      this.offerDna();
+    }
+  }
+
+  /** The DNA meter for the HUD: 0..1 fill toward the next pick, picks taken, DNA eaten. */
+  dnaMeter(): { fill: number; taken: number; collected: number } {
+    return { fill: this.dna.fill, taken: this.dna.taken, collected: this.dna.collected };
+  }
+
+  /** What the cell has picked up this run (resource id -> amount). */
+  haul(): Readonly<Record<string, number>> {
+    return this.loot.haul;
+  }
+
+  /** What lies on the floor now: DNA orbs and resource drops (tests, debug). */
+  floorDrops(): { dna: number; loot: number } {
+    return { dna: this.dna.drops.length, loot: this.loot.drops.length };
+  }
+
+  /** Test/debug: kill every germ in play (they drop as if the player had killed them). Returns how many. */
+  debugKillGerms(): number {
+    const g = this.sim?.game;
+    if (!g) return 0;
+    let n = 0;
+    for (const c of [...g.combat.characters]) {
+      if (c === this.sim!.player.ch) continue;
+      c.find(HealthComponent)?.damage(1e6, { source: null, dir: { x: 0, z: 0 }, tags: ['debug'], stagger: false });
+      n++;
+    }
+    return n;
+  }
+
+  /** Test/debug: eat `n` DNA at once (a full meter opens the pick on the next tick). */
+  debugAddDna(n: number): void {
+    this.dna.add(n);
+  }
+
   /** Test/debug: the player dies now (the summary follows after the death animation). */
   debugKillPlayer(): void {
     const hp = this.sim?.hp;
@@ -297,10 +372,9 @@ export class RunScene extends BlockoutScene {
     this.ctx.ui.bossBar.detach();
     this.hooks.onRoomEnd?.();
     this.events.emit('end', { incursion: this.incursionId, won });
-    // Placeholder loot until pickups exist: roll the incursion's budget, then show the summary (nova's UI) and go home.
-    const { town, ui } = this.ctx;
-    const rolled = town.meta.incursions.has(this.incursionId) ? rollRunLoot(town.meta, this.incursionId) : {};
-    const loot = { ...rolled };
+    // What the cell picked up is the haul (a death keeps part of it, Town.finishRun); then the summary (nova's UI) and home.
+    const { ui } = this.ctx;
+    const loot = { ...this.loot.haul };
     for (const [id, n] of Object.entries(this.chestLoot)) loot[id] = (loot[id] ?? 0) + n;
     ui.endRun({ incursion: this.incursionId, won, loot, ...(this.bossId ? { boss: this.bossId } : {}) }, () => this.ctx.go('town'));
   }
@@ -328,7 +402,10 @@ export class RunScene extends BlockoutScene {
     });
     runtime.events.on('cleared', () => {
       this.events.emit('roomCleared', { index: flow.index });
-      if (this.dnaOffers && !this.sandbox && !flow.isBoss) this.offerDna();
+      if (!this.sandbox) {
+        this.loot.clear(this.sim!.position3());
+        this.dna.vacuum = true;
+      }
     });
     runtime.events.on('chest', (b) => {
       view.breakChest(b.index);
@@ -354,6 +431,8 @@ export class RunScene extends BlockoutScene {
       total: flow.plan.length,
     };
     if (this.encounters && !this.sandbox) this.encounter?.start(start);
+    this.dna.vacuum = false;
+    if (!flow.isBoss) this.loot.startRoom(this.encounter?.planned ?? 0);
     this.hooks.onRoomStart?.(start);
     this.events.emit('roomStart', start);
     if (this.sandbox) runtime.clear();
@@ -380,6 +459,7 @@ export class RunScene extends BlockoutScene {
     const dt = this.lastRender ? Math.min(0.1, (now - this.lastRender) / 1000) : 0;
     this.lastRender = now;
     this.sim?.render(alpha, dt);
+    if (this.sim) this.sim.drops(this.dna.drops, this.loot.drops, dt);
     const shake = this.sim?.shakeOffset;
     if (shake) {
       const r = this.rig();
@@ -404,6 +484,7 @@ export class RunScene extends BlockoutScene {
       if (this.deathTimer < 0) this.finish(false);
       return;
     }
+    this.stepDrops(dt, x, z);
     rt.stepHazards(dt, [{ id: 'player', x, z, radius: 0.4 }]);
     const floor = rt.floorAt(x, z, 0.4);
     if (floor.pushX !== 0 || floor.pushZ !== 0) {
