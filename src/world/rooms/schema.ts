@@ -21,22 +21,39 @@ export const Door = z.strictObject({
 export type DoorDef = z.infer<typeof Door>;
 
 /** Axis-aligned block (centre + size). Pillars are just small blocks. */
-export const Obstacle = z.strictObject({ x: n, z: n, w: n.positive(), d: n.positive(), h: n.positive().default(2.5) });
-export type ObstacleDef = z.infer<typeof Obstacle>;
-
-/**
- * A floor hazard: hurts whatever stands on it, `damage` every `interval` seconds.
- * `acid` = pool (damage zone), `spikes` = spike membrane (contact damage). Same behaviour, different look; tune per entry.
- */
-export const Hazard = z.strictObject({
-  id,
-  kind: z.enum(['acid', 'spikes']),
+export const Obstacle = z.strictObject({
   x: n,
   z: n,
   w: n.positive(),
   d: n.positive(),
-  damage: n.positive(),
+  h: n.positive().default(2.5),
+  /** only present when the incursion lists this feature (GDD 0.5); no feature = part of the room's base layout */
+  feature: z.enum(['alveoli_pillar', 'pillar_lanes']).optional(),
+});
+export type ObstacleDef = z.infer<typeof Obstacle>;
+
+/** Incursion `features` ids that place something in a room. A hazard's kind decides which one it belongs to. */
+export const FEATURES = ['air_gust', 'alveoli_pillar', 'acid_pool', 'mucus_floor', 'bone_spike', 'pillar_lanes'] as const;
+export type FeatureId = (typeof FEATURES)[number];
+
+/** Which incursion feature switches a hazard kind on. */
+export const HAZARD_FEATURE = { acid: 'acid_pool', spikes: 'bone_spike', gust: 'air_gust', mucus: 'mucus_floor' } as const;
+
+/**
+ * A floor zone. `acid` = pool, `spikes` = bone spikes (contact): hurt `damage` every `interval` s.
+ * `gust` pushes whoever stands in it by `push` (m/s). `mucus` cuts traction to `grip` (0..1, 1 = normal).
+ */
+export const Hazard = z.strictObject({
+  id,
+  kind: z.enum(['acid', 'spikes', 'gust', 'mucus']),
+  x: n,
+  z: n,
+  w: n.positive(),
+  d: n.positive(),
+  damage: n.min(0).default(0),
   interval: n.positive().default(0.5),
+  push: point.optional(),
+  grip: n.min(0.05).max(1).optional(),
 });
 export type HazardDef = z.infer<typeof Hazard>;
 
@@ -71,8 +88,8 @@ export const Room = z.strictObject({
   enemyCount: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
   /** resource crystal spots; `rare` nodes hold the scarce crystal */
   nodes: z.array(z.strictObject({ x: n, z: n, rare: z.boolean().default(false) })).default([]),
-  /** 1-2 floor hazards per room */
-  hazards: z.array(Hazard).max(2).default([]),
+  /** floor zones; which ones appear depends on the incursion's `features` */
+  hazards: z.array(Hazard).max(4).default([]),
   /** breakable crates with loot */
   chests: z.array(Chest).max(2).default([]),
 });
@@ -88,7 +105,7 @@ export const Biome = z.strictObject({
   node: color,
   /** scarce-crystal node colour */
   rareNode: color,
-  hazard: z.strictObject({ acid: color, spikes: color }),
+  hazard: z.strictObject({ acid: color, spikes: color, gust: color, mucus: color }),
   chest: color,
   background: color,
   fog: z.strictObject({ color, near: n.positive(), far: n.positive() }),

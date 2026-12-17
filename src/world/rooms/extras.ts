@@ -27,6 +27,7 @@ export class HazardField {
     const hits: HazardHit[] = [];
     const touching = new Set<string>();
     for (const h of this.hazards) {
+      if (h.damage <= 0) continue; // gusts and mucus act through fieldAt
       for (const t of targets) {
         if (Math.abs(t.x - h.x) > h.w / 2 + t.radius || Math.abs(t.z - h.z) > h.d / 2 + t.radius) continue;
         const key = `${h.id}|${t.id}`;
@@ -41,6 +42,26 @@ export class HazardField {
     for (const key of [...this.cooldown.keys()]) if (!touching.has(key)) this.cooldown.delete(key);
     return hits;
   }
+
+  /** What the floor does to something standing at (x, z): a gust's push (m/s, summed) and the worst traction (1 = normal). */
+  fieldAt(x: number, z: number, radius = 0): FloorField {
+    const f: FloorField = { pushX: 0, pushZ: 0, grip: 1 };
+    for (const h of this.hazards) {
+      if (Math.abs(x - h.x) > h.w / 2 + radius || Math.abs(z - h.z) > h.d / 2 + radius) continue;
+      if (h.kind === 'gust' && h.push) {
+        f.pushX += h.push.x;
+        f.pushZ += h.push.z;
+      } else if (h.kind === 'mucus') f.grip = Math.min(f.grip, h.grip ?? 0.3);
+    }
+    return f;
+  }
+}
+
+/** The non-damaging part of the floor under a target. */
+export interface FloorField {
+  pushX: number;
+  pushZ: number;
+  grip: number;
 }
 
 export interface ChestBroken {

@@ -94,6 +94,9 @@ function checkRoom(room: RoomDef, file: string, errors: WorldError[]): void {
   };
   room.hazards.forEach((h, i) => {
     unique(`hazards.${i}.id`, h.id);
+    if (h.kind === 'gust' && !h.push) err(`hazards.${i}`, 'a gust needs a push {x, z}');
+    if (h.kind === 'mucus' && h.grip === undefined) err(`hazards.${i}`, 'mucus needs a grip (0..1)');
+    if ((h.kind === 'acid' || h.kind === 'spikes') && h.damage <= 0) err(`hazards.${i}`, `${h.kind} needs damage above 0`);
     if (Math.abs(h.x) + h.w / 2 > halfX || Math.abs(h.z) + h.d / 2 > halfZ) err(`hazards.${i}`, 'sticks out of the bounds');
     if (inside({ x: h.x, z: h.z, hx: h.w / 2, hz: h.d / 2 }, room.spawns.player.x, room.spawns.player.z, MARGIN + 1))
       err(`hazards.${i}`, 'covers the player spawn');

@@ -3,7 +3,7 @@ import type { Box } from '../../scenes/collide';
 import type { PhysicsWorld } from '../../game/physics/World';
 import { box as aabb, type AABB } from '../../game/physics/World';
 import { doorPlug, exitZone, inBox, wallSegments } from './geometry';
-import { ChestSet, HazardField, type ChestBroken, type HazardHit, type Target } from './extras';
+import { ChestSet, HazardField, type ChestBroken, type FloorField, type HazardHit, type Target } from './extras';
 import type { DoorDef, RoomDef } from './schema';
 
 export type RoomEvents = { cleared: null; doors: boolean; hazard: HazardHit; chest: ChestBroken };
@@ -27,6 +27,11 @@ export class RoomRuntime {
   /** Tick the floor hazards; each hurt emits `hazard`. Whoever owns the target's HP listens. */
   stepHazards(dt: number, targets: readonly Target[]): void {
     for (const hit of this.hazards.step(dt, targets)) this.events.emit('hazard', hit);
+  }
+
+  /** Gust push and traction under (x, z), for whoever moves the target. */
+  floorAt(x: number, z: number, radius = 0): FloorField {
+    return this.hazards.fieldAt(x, z, radius);
   }
 
   /** A strike landed around (x, z). Breaks chests in reach (emits `chest`, frees their space). Returns what broke. */

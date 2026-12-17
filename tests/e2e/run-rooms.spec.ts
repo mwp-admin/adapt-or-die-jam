@@ -68,7 +68,7 @@ test('every biome tints the same rooms differently', async ({ page }) => {
   }
 });
 
-test('room extras: acid hurts the player, a chest breaks and drops loot', async ({ page }) => {
+test('room extras (gut): acid hurts the player, a chest breaks and drops loot', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
@@ -79,20 +79,46 @@ test('room extras: acid hurts the player, a chest breaks and drops loot', async 
     (g as any).loot = [];
     g.run.scene.events.on('hazardHit', (h) => (g as any).hurt.push(h.damage));
     g.run.scene.events.on('chestBroken', (b) => (g as any).loot.push(b.loot));
-    g.go('run', { incursion: 'lungs' });
+    g.go('run', { incursion: 'gut' });
   });
   await page.waitForFunction(() => window.__game!.scene() === 'run');
   await frames(page);
   expect(await page.evaluate(() => (window as any).__game.hurt)).toEqual([]);
 
-  await page.evaluate(() => window.__game!.run.scene.teleport(0, 2.5)); // middle of the acid pool
+  await page.evaluate(() => window.__game!.run.scene.teleport(-6, 3.5)); // middle of the acid pool (gut starts in split_hall)
   await frames(page);
   expect((await page.evaluate(() => (window as any).__game.hurt)).length).toBeGreaterThan(0);
-  await page.screenshot({ path: 'test-results/rooms/lungs_room1_extras.png' });
+  await page.screenshot({ path: 'test-results/rooms/gut_room1_extras.png' });
 
   await page.evaluate(() => window.__game!.run.scene.debugBreakChests());
-  expect(await page.evaluate(() => (window as any).__game.loot)).toEqual([{ oxygen: 3 }]);
+  expect(await page.evaluate(() => (window as any).__game.loot)).toEqual([{ iron: 2 }]);
   await frames(page);
+  expect(errors).toEqual([]);
+});
+
+test('lungs air gust shoves the player along its push and spares them outside it', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./');
+  await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => {
+    const g = window.__game!;
+    g.run.scene.encounters = false;
+    g.run.scene.hooks = { enemiesAlive: () => 1 };
+    g.go('run', { incursion: 'lungs' });
+  });
+  await page.waitForFunction(() => window.__game!.scene() === 'run');
+  await frames(page);
+  const pos = () => page.evaluate(() => ({ ...window.__game!.run.scene.playerState()! }));
+
+  await page.evaluate(() => window.__game!.run.scene.teleport(3, -1)); // outside every gust
+  await frames(page, 30);
+  expect(Math.abs((await pos()).x - 3)).toBeLessThan(0.05);
+
+  await page.evaluate(() => window.__game!.run.scene.teleport(3, 5.2)); // inside the gust, which pushes towards -x
+  await frames(page, 30);
+  expect((await pos()).x).toBeLessThan(2);
+  await page.screenshot({ path: 'test-results/rooms/lungs_gust.png' });
   expect(errors).toEqual([]);
 });
 
@@ -104,7 +130,7 @@ test('player in the run: keys move them, a chaser bites, acid hurts real HP, dea
   await page.evaluate(() => {
     const g = window.__game!;
     g.run.scene.hooks = { enemiesAlive: () => 1 }; // keep the room locked
-    g.go('run', { incursion: 'lungs' });
+    g.go('run', { incursion: 'gut' });
   });
   await page.waitForFunction(() => window.__game!.scene() === 'run');
   await frames(page);
@@ -131,7 +157,7 @@ test('player in the run: keys move them, a chaser bites, acid hurts real HP, dea
   await page.evaluate(() => {
     const s = window.__game!.run.scene;
     s.despawn((window as any).chaser);
-    s.teleport(0, 2.5);
+    s.teleport(-6, 3.5);
   });
   const full = (await pos()).hp;
   await frames(page, 40);

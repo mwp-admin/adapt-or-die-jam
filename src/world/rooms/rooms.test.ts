@@ -4,6 +4,8 @@ import { doorPlug, exitZone, inBox, roomCamera, wallSegments } from './geometry'
 import { formatWorldError, loadWorld } from './loader';
 import { pickSpawns, planRun } from './plan';
 import { RoomRuntime } from './RoomRuntime';
+import { resolveRoom } from './features';
+import { FEATURES } from './schema';
 import { worldFiles } from './dataFiles';
 import { metaFiles } from '../../meta/dataFiles';
 import { loadMeta } from '../../meta';
@@ -190,5 +192,61 @@ describe('room extras', () => {
     expect(bad((r) => (r.chests[0].x = -6) && (r.chests[0].z = -3.5))).toMatch(/chests\.0.*obstacle/);
     expect(bad((r) => r.hazards.push({ ...r.hazards[0], id: 'a', x: 0, z: 8 }))).toMatch(/hazards/);
     expect(bad((r) => (r.hazards[0] = { ...r.hazards[0], x: 0, z: 8 }))).toMatch(/hazards\.0.*player spawn/);
+  });
+});
+
+describe('incursion features', () => {
+  const room = W.rooms.get('open_pillars')!;
+  const kinds = (r: typeof room) => r.hazards.map((h) => h.kind).sort();
+
+  it('keeps only the hazards and tagged obstacles of the listed features', () => {
+    const lungs = resolveRoom(room, ['air_gust', 'alveoli_pillar']);
+    expect(kinds(lungs)).toEqual(['gust']);
+    expect(lungs.obstacles.some((o) => o.feature === 'alveoli_pillar')).toBe(true);
+    expect(lungs.obstacles.some((o) => o.feature === 'pillar_lanes')).toBe(false);
+    expect(lungs.obstacles.filter((o) => !o.feature)).toHaveLength(room.obstacles.filter((o) => !o.feature).length);
+    expect(kinds(resolveRoom(room, ['acid_pool', 'mucus_floor']))).toEqual(['acid', 'mucus']);
+    expect(kinds(resolveRoom(room, ['bone_spike', 'pillar_lanes']))).toEqual(['spikes']);
+    expect(kinds(resolveRoom(room, []))).toEqual([]);
+    expect(resolveRoom(room, undefined)).toBe(room);
+  });
+
+  it('every incursion lists real features, and each resolves to something in every room of its biome', () => {
+    const { meta } = loadMeta(metaFiles);
+    for (const inc of meta!.incursions.values()) {
+      for (const f of inc.features) expect(FEATURES as readonly string[], `${inc.id} ${f}`).toContain(f);
+      const biome = W.biomes.get(inc.biome)!;
+      for (const id of [...biome.rooms, biome.bossRoom]) {
+        const base = W.rooms.get(id)!;
+        const r = resolveRoom(base, inc.features);
+        expect(r.hazards.length + r.obstacles.length, `${inc.id}/${id}`).toBeGreaterThan(base.obstacles.filter((o) => !o.feature).length);
+      }
+    }
+  });
+
+  it('a gust pushes and mucus cuts traction only inside their zone, and neither deals damage', () => {
+    const rt = new RoomRuntime(room);
+    const gust = room.hazards.find((h) => h.kind === 'gust')!;
+    const slime = room.hazards.find((h) => h.kind === 'mucus')!;
+    expect(rt.floorAt(gust.x, gust.z)).toMatchObject({ pushX: gust.push!.x, pushZ: gust.push!.z, grip: 1 });
+    expect(rt.floorAt(slime.x, slime.z)).toMatchObject({ pushX: 0, pushZ: 0, grip: slime.grip });
+    expect(rt.floorAt(0, 0, 0)).toMatchObject({ pushX: 0, pushZ: 0, grip: 1 });
+    let hurt = 0;
+    rt.events.on('hazard', () => hurt++);
+    rt.stepHazards(1, [{ id: 'player', x: gust.x, z: gust.z, radius: 0.4 }, { id: 'p2', x: slime.x, z: slime.z, radius: 0.4 }]);
+    expect(hurt).toBe(0);
+  });
+
+  it('rejects a gust without a push, mucus without grip, and acid without damage', () => {
+    const bad = (patch: (r: any) => void) => {
+      const key = Object.keys(worldFiles).find((k) => k.endsWith('open_pillars.json'))!;
+      const copy = structuredClone(worldFiles[key]) as any;
+      patch(copy);
+      return loadWorld({ ...worldFiles, [key]: copy }).errors.map(formatWorldError).join('\n');
+    };
+    const idx = (k: string) => room.hazards.findIndex((h) => h.kind === k);
+    expect(bad((r) => delete r.hazards[idx('gust')].push)).toMatch(/gust needs a push/);
+    expect(bad((r) => delete r.hazards[idx('mucus')].grip)).toMatch(/mucus needs a grip/);
+    expect(bad((r) => delete r.hazards[idx('acid')].damage)).toMatch(/acid needs damage/);
   });
 });

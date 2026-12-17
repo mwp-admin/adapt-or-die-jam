@@ -6,7 +6,12 @@
     { "x": -9, "z": -5, "w": 2.5, "d": 2.5, "h": 3.5 },
     { "x": 9, "z": -5, "w": 2.5, "d": 2.5, "h": 3.5 },
     { "x": -9, "z": 5, "w": 2.5, "d": 2.5, "h": 3.5 },
-    { "x": 9, "z": 5, "w": 2.5, "d": 2.5, "h": 3.5 }
+    { "x": 9, "z": 5, "w": 2.5, "d": 2.5, "h": 3.5 },
+    {"x": 0, "z": -9, "w": 1.8, "d": 1.8, "h": 3.5, "feature": "alveoli_pillar"},
+    {"x": -12, "z": -3, "w": 1.8, "d": 1.8, "h": 3.5, "feature": "alveoli_pillar"},
+    {"x": 12, "z": -3, "w": 1.8, "d": 1.8, "h": 3.5, "feature": "alveoli_pillar"},
+    {"x": -4.5, "z": 2, "w": 1.2, "d": 7, "h": 2.4, "feature": "pillar_lanes"},
+    {"x": 4.5, "z": 2, "w": 1.2, "d": 7, "h": 2.4, "feature": "pillar_lanes"}
   ],
   "doors": [
     { "id": "in", "side": "south", "offset": 0, "width": 5, "role": "entry" },
@@ -22,7 +27,9 @@
   "nodes": [{ "x": -15, "z": 9, "rare": true }, { "x": 15, "z": 9, "rare": true }],
   "hazards": [
     {"id": "pool", "kind": "acid", "x": -13, "z": -4.5, "w": 3.5, "d": 3, "damage": 4, "interval": 0.5},
-    {"id": "pool_2", "kind": "acid", "x": 13, "z": -4.5, "w": 3.5, "d": 3, "damage": 4, "interval": 0.5}
+    {"id": "pool_2", "kind": "acid", "x": 13, "z": -4.5, "w": 3.5, "d": 3, "damage": 4, "interval": 0.5},
+    {"id": "gust", "kind": "gust", "x": 0, "z": 7.5, "w": 16, "d": 1.5, "push": {"x": -3.2, "z": 0}},
+    {"id": "slime", "kind": "mucus", "x": 0, "z": -0.5, "w": 6, "d": 3, "grip": 0.3}
   ],
   "chests": [
     {"id": "crate", "x": -16, "z": 4, "hp": 3, "loot": {"calcium": 3}}

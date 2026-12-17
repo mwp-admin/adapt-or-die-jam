@@ -8,7 +8,7 @@ import type { PhysicsWorld } from '../game/physics/World';
 import type { SceneParams } from '../app/SceneManager';
 import { getMeta, rollDnaOffer, rollRunLoot } from '../meta';
 import {
-  RoomRuntime, RoomView, RunFlow, applyBiome, formatWorldError, loadWorld, pickSpawns, planRun, roomCamera, worldFiles,
+  RoomRuntime, RoomView, RunFlow, applyBiome, formatWorldError, loadWorld, pickSpawns, planRun, resolveRoom, roomCamera, worldFiles,
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
 } from '../world/rooms';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
@@ -74,6 +74,8 @@ export class RunScene extends BlockoutScene {
   private incursionId = '';
   /** the boss rolled for this visit (Town.bossFor), shown on the card before Go */
   private bossId: string | undefined;
+  /** the incursion's room features (undefined = all on, for runs without an incursion def) */
+  private features: readonly string[] | undefined;
   private flow: RunFlow | null = null;
   private biome: BiomeDef | null = null;
   private view: RoomView | null = null;
@@ -103,6 +105,7 @@ export class RunScene extends BlockoutScene {
     const inc = getMeta().incursions.get(this.incursionId);
     const biome = this.world.biomes.get(inc?.biome ?? FALLBACK.biome) ?? this.world.biomes.get(FALLBACK.biome)!;
     this.biome = biome;
+    this.features = inc ? inc.features : undefined;
     this.label = `Run: ${inc?.name ?? this.incursionId}`;
     this.flow = new RunFlow(planRun(biome, inc?.rooms ?? FALLBACK.rooms));
     this.ctx.ui.closeAll();
@@ -283,7 +286,7 @@ export class RunScene extends BlockoutScene {
   private loadRoom(): void {
     const flow = this.flow!;
     const biome = this.biome!;
-    const room = this.world!.rooms.get(flow.roomId)!;
+    const room = resolveRoom(this.world!.rooms.get(flow.roomId)!, this.features);
     this.view?.dispose();
 
     const runtime = new RoomRuntime(room);
@@ -380,6 +383,11 @@ export class RunScene extends BlockoutScene {
       return;
     }
     rt.stepHazards(dt, [{ id: 'player', x, z, radius: 0.4 }]);
+    const floor = rt.floorAt(x, z, 0.4);
+    if (floor.pushX !== 0 || floor.pushZ !== 0) {
+      const { halfX, halfZ } = rt.room.bounds;
+      sim.nudge(floor.pushX * dt, floor.pushZ * dt, rt.colliders(), halfX, halfZ);
+    }
 
     this.encounter?.update(dt);
     if (rt.locked && (this.encounter?.alive() ?? 0) + (this.hooks.enemiesAlive?.() ?? 0) <= 0) rt.clear();

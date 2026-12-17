@@ -11,6 +11,7 @@ import { PhysicsWorld } from '../game/physics/World';
 import { RigidbodyComponent } from '../game/RigidbodyComponent';
 import { RunRenderer } from '../game/render/RunRenderer';
 import { type Body, spawnCharacter } from '../game/spawn';
+import { type Box, clampToBounds, pushOutOfBox } from './collide';
 
 const GROUND = new Plane(new Vector3(0, 1, 0), 0);
 
@@ -97,6 +98,20 @@ export class RunSim {
 
   teleport(x: number, z: number): void {
     this.player.rb.teleport(new Vector3(x, 0, z));
+  }
+
+  /** Shift the player by (dx, dz) on top of their own movement (wind, currents), stopped by `boxes` and the room bounds. */
+  nudge(dx: number, dz: number, boxes: readonly Box[], halfX: number, halfZ: number): void {
+    const rb = this.player.rb;
+    const r = rb.radius;
+    let p = { x: rb.position.x + dx, z: rb.position.z + dz };
+    for (const b of boxes) p = pushOutOfBox({ ...p, r }, b);
+    p = clampToBounds({ ...p, r }, halfX, halfZ);
+    // prevPosition moves too, so the render interpolation doesn't smear the shove
+    rb.prevPosition.x += p.x - rb.position.x;
+    rb.prevPosition.z += p.z - rb.position.z;
+    rb.position.x = p.x;
+    rb.position.z = p.z;
   }
 
   facing(): { x: number; z: number } {

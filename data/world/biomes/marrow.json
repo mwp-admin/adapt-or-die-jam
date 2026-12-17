@@ -12,7 +12,9 @@
   "rareNode": "#c45cff",
   "hazard": {
     "acid": "#8fbf9a",
-    "spikes": "#5a4a52"
+    "spikes": "#5a4a52",
+    "gust": "#ffffff",
+    "mucus": "#d9d2b8"
   },
   "chest": "#b99a6a",
   "background": "#e4dfd2",

@@ -55,7 +55,7 @@ export class RoomView {
       this.group.add(crystal);
     }
 
-    for (const h of room.hazards) this.group.add(h.kind === 'acid' ? acidPool(h, biome.hazard.acid) : spikePatch(h, biome.hazard.spikes));
+    for (const h of room.hazards) this.group.add(hazardMesh(h, biome));
     const chestMat = mat(biome.chest, biome.chest, 0.25);
     for (const c of room.chests) {
       const mesh = block(chestMat, c.size, c.size * 0.8, c.size, c.x, c.z);
@@ -90,6 +90,45 @@ export class RoomView {
     mats.forEach((m) => m.dispose());
     this.group.removeFromParent();
   }
+}
+
+function hazardMesh(h: HazardDef, biome: BiomeDef): Mesh | Group {
+  if (h.kind === 'acid') return acidPool(h, biome.hazard.acid);
+  if (h.kind === 'spikes') return spikePatch(h, biome.hazard.spikes);
+  if (h.kind === 'gust') return gustZone(h, biome.hazard.gust);
+  return mucusFloor(h, biome.hazard.mucus);
+}
+
+/** Pale slab with a row of chevrons pointing where it pushes: readable from the fixed camera. */
+function gustZone(h: HazardDef, color: string): Group {
+  const g = new Group();
+  const slab = new Mesh(new BoxGeometry(h.w, 0.04, h.d), new MeshStandardMaterial({ color, transparent: true, opacity: 0.45 }));
+  slab.position.set(h.x, 0.03, h.z);
+  g.add(slab);
+  const dir = h.push ?? { x: 0, z: -1 };
+  const yaw = Math.atan2(dir.x, dir.z);
+  const arrowMat = mat(color, color, 0.6);
+  const geo = new ConeGeometry(0.35, 0.9, 3);
+  const cols = Math.max(1, Math.round(h.w / 2.5));
+  const rows = Math.max(1, Math.round(h.d / 2.5));
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const a = new Mesh(geo, arrowMat);
+      a.rotation.set(Math.PI / 2, 0, 0); // cone tip along +Z
+      a.rotation.order = 'YXZ';
+      a.rotation.y = yaw;
+      a.position.set(h.x - h.w / 2 + ((i + 0.5) * h.w) / cols, 0.1, h.z - h.d / 2 + ((j + 0.5) * h.d) / rows);
+      g.add(a);
+    }
+  }
+  return g;
+}
+
+/** Glossy slab, slightly raised so the edge reads. */
+function mucusFloor(h: HazardDef, color: string): Mesh {
+  const m = new Mesh(new BoxGeometry(h.w, 0.1, h.d), new MeshStandardMaterial({ color, roughness: 0.1, metalness: 0.2 }));
+  m.position.set(h.x, 0.05, h.z);
+  return m;
 }
 
 /** Flat glowing slab just above the floor. */

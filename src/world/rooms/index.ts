@@ -6,4 +6,6 @@ export { RoomRuntime } from './RoomRuntime';
 export { doorPos, doorPlug, exitZone, wallSegments, roomCamera, inBox } from './geometry';
 export type { RoomDef, BiomeDef, DoorDef, ObstacleDef, HazardDef, ChestDef } from './schema';
 export { worldFiles } from './dataFiles';
-export { HazardField, ChestSet, type Target, type HazardHit, type ChestBroken } from './extras';
+export { HazardField, ChestSet, type Target, type HazardHit, type ChestBroken, type FloorField } from './extras';
+export { resolveRoom } from './features';
+export { FEATURES, HAZARD_FEATURE, type FeatureId } from './schema';
