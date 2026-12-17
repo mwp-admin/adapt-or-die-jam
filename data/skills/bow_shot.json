@@ -1,0 +1,7 @@
+{ "id": "bow_shot", "tags": ["primary", "ranged", "bow"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "draw", "duration": 0.10, "steer": 0.4, "face": "aim" },
+    { "name": "loose", "duration": 0.06, "steer": 0.4, "face": "lock",
+      "effects": [ { "type": "projectile", "damage": 9, "speed": 24, "size": 0.25, "range": 16, "knockback": 3, "color": "#ffe27a", "trailLife": 0.5, "trailWidth": 0.5, "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit" } ] },
+    { "name": "recover", "duration": 0.14, "steer": 0.8, "interruptible": true } ] }

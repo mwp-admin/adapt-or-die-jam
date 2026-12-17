@@ -1,0 +1,2 @@
+{ "id": "spear_thrust_2", "extends": "spear_thrust_1",
+  "states": [ {}, { "effects": [ { "damage": 14, "knockback": 5 }, {} ] }, {}, {} ] }

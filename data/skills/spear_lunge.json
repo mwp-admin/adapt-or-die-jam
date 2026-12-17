@@ -1,0 +1,14 @@
+{ "id": "spear_lunge", "tags": ["primary", "melee", "spear", "thrust", "movement"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "windup", "duration": 0.14, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "lunge", "duration": 0.2, "steer": 0, "face": "lock",
+      "tags": { "lunge": { "speed": 20, "seekRange": 6.5, "seekAngle": 50, "stopDistance": 1.6 }, "velocity": { "forward": 12, "hold": true } } },
+    { "name": "strike", "duration": 0.1, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "swing", "damage": 24, "radius": 3.6, "arc": 50, "knockback": 10, "vfx": "arc_big", "color": "#ffffff",
+                     "onHit": [ { "type": "hitstop", "time": 0.09 }, { "type": "shake", "amount": 0.22 }, { "type": "sfx", "sfx": "hit_heavy" } ] },
+                   { "type": "sfx", "sfx": "swing_heavy" } ] },
+    { "name": "recover", "duration": 0.32, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "follow", "duration": 0.15, "steer": 1, "interruptible": true } ] }

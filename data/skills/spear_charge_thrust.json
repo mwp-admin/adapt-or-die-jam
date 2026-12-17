@@ -1,0 +1,11 @@
+{ "id": "spear_charge_thrust", "tags": ["primary", "melee", "spear", "charged"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "charge", "duration": 1.2, "exitOn": ["release"], "steer": 0.3, "face": "aim",
+      "tags": { "charge": { "fill": 1.1, "min": 0.15 } },
+      "effects": [ { "type": "sfx", "sfx": "windup" } ] },
+    { "name": "thrust", "duration": 0.14, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 16, "hold": true } },
+      "effects": [ { "type": "swing", "damage": "18 + 32*charge", "radius": "3.6 + 1.6*charge", "arc": 40, "knockback": "8 + 8*charge", "vfx": "arc_big", "color": "#ffd34d",
+                     "onHit": [ { "type": "hitstop", "time": "0.06 + 0.05*charge" }, { "type": "shake", "amount": "0.15 + 0.25*charge" }, { "type": "sfx", "sfx": "hit_heavy" } ] },
+                   { "type": "sfx", "sfx": "swing_heavy" } ] },
+    { "name": "recover", "duration": 0.3, "steer": 0.3, "interruptible": true } ] }

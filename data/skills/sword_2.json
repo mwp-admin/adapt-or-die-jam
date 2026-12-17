@@ -1,0 +1,6 @@
+{ "id": "sword_2", "extends": "sword_1",
+  "states": [
+    {},
+    { "effects": [ { "damage": 16, "vfx": "arc_left", "knockback": 6 }, {} ] },
+    {},
+    {} ] }

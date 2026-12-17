@@ -1,0 +1,9 @@
+{ "id": "bow_charged_arrow", "tags": ["primary", "ranged", "bow", "charged"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "draw", "duration": 1.0, "exitOn": ["release"], "steer": 0.35, "face": "aim",
+      "tags": { "charge": { "fill": 1.0, "min": 0.2 } },
+      "effects": [ { "type": "sfx", "sfx": "windup" } ] },
+    { "name": "loose", "duration": 0.08, "steer": 0.2, "face": "lock",
+      "effects": [ { "type": "projectile", "damage": "10 + 30*charge", "speed": "24 + 12*charge", "size": "0.25 + 0.15*charge", "range": "16 + 10*charge", "knockback": "4 + 8*charge", "chain": 0, "color": "#fff4b0", "trailLife": 0.9, "trailWidth": 1.0, "impactSfx": "proj_impact" },
+                   { "type": "shake", "amount": "0.05 + 0.12*charge" }, { "type": "sfx", "sfx": "spit" } ] },
+    { "name": "recover", "duration": 0.25, "steer": 0.6, "interruptible": true } ] }
