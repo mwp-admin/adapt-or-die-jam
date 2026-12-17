@@ -266,3 +266,15 @@ adapt.grant(ch, id) / adapt.revoke(ch, id) / adapt.list()
 - Fit: the longest side of the GLB spans the body diameter (2 x `radius`), centred on the body. Then `scale` (multiplier), `yaw` (degrees about y; a GLB is expected to face +Z, and `yaw: -90` turns one that faces +X, which is what Tripo's germs do: put the model next to a +Z arrow to check), `offset` (in radii: right, up, forward). Optional `tint` (a colour multiplied into every material: one GLB reused for another germ), `opacity` (< 1 = translucent membrane) and `roughness`. Metalness is forced to 0.
 - A GLB body has no procedural parts. Squash, lean, hurt, hit-flash (emissive + bodyTint on the textured material), death inflate, kill splat/gibs (use `model.color`) and CellLook adaptation parts work on it unchanged. Each actor gets its own materials; geometry is shared.
 **Particles** live in `data/tuning/particles.json`: an `atlas` (image under `public/`, `grid`, the cell `cells` names row-major from the top-left) and `recipes`, each a list of `layers`. A layer is one burst of soft additive sprites: `frame` (cell name, or a list to pick from), `count`, `life`, `size`/`sizeEnd` (metres), `speed` + `spread` (degrees around the hit direction; omit for all round), `lift`, `gravity`, `drag`, `rot`/`spin` (degrees), `stretch` (elongate along motion), `flat` (lies on the floor, for rings and splats), `radius`/`height` (where it starts), `delay`, and `color`/`alpha` stops over life (`"$"` = the colour the caller passes: germ body colour, adaptation colour). Any number can be a `[min, max]` pair. `capacity` caps live sprites; `lowfxCount` is the share of every count kept on `?lowfx`. A new look = a new recipe; the game asks for it by name (`hit hit_big hurt kill shockwave pop dash dash_trail dust pickup adapt charge_full`).
+
+## Character look (`character.model.look`, `model.glb.material`)
+One shared shader look for the player, germs and bosses, GLB or procedural (`src/game/render/GlbMaterial.ts`). Every key is optional and falls back to a default (soft wrap light, a warm floor bounce, a subtle rim, a little gloss); colours default to the body's `model.color`. `glb.material` overrides `model.look` for a GLB body.
+```
+"look": { "wrap": 0.35, "wet": 0.25, "sheen": 0,
+  "bounce": { "color": "#ffb27a", "strength": 0.22 },
+  "rim": { "color": "#...", "power": 2.6, "strength": 0.45 },
+  "translucency": { "color": "#...", "strength": 0.3, "power": 1.6 },
+  "core": { "color": "#...", "strength": 0.5, "sharpness": 2.5, "hz": 0.55, "depth": 0.45 } }
+```
+- `wrap` 0..1 softens the light terminator (shadows keep colour). `wet` is a view-space glint that doesn't depend on the key light. `bounce` lights the undersides like the floor does. `rim` is the fresnel glow (strength 0 = none; keep it low in packs). `translucency` is fake subsurface at the thin edges. `core` is a pulsing glow seen through the body (not used on the player: the locked look has no core).
+- Fx flashes work on top (emissive, `userData.rimScale`). Death dissolve: `setDissolve(root, 0..1, edgeColor?)` from `GlbMaterial.ts` cuts the body with noise and a hot edge.

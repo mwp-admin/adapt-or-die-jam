@@ -210,6 +210,25 @@ const ModelBody = z.strictObject({
     .optional(),
 });
 
+/** The shared character look (game/render/GlbMaterial.ts): wrap light, floor bounce, rim, wet glint, fake translucency, a pulsing core. Colours default to the body's. */
+const CharLook = z.strictObject({
+  /** 0..1: how far the light wraps past the terminator (soft, coloured shadows) */
+  wrap: z.number().min(0).max(1).optional(),
+  /** 0..1: a view-space specular glint that doesn't depend on where the key light is */
+  wet: z.number().min(0).max(1).optional(),
+  /** 0..1: a soft grazing-angle haze */
+  sheen: z.number().min(0).max(1).optional(),
+  /** warm light thrown up from the floor onto the undersides */
+  bounce: z.strictObject({ color: z.string().optional(), strength: z.number().min(0).optional() }).optional(),
+  /** fresnel glow at the silhouette; overrides `glb.rim` (strength 0 turns it off) */
+  rim: z.strictObject({ color: z.string().optional(), power: z.number().positive().optional(), strength: z.number().min(0).optional() }).optional(),
+  /** fake subsurface: light bleeding through the thin edges */
+  translucency: z.strictObject({ color: z.string().optional(), strength: z.number().min(0).optional(), power: z.number().positive().optional() }).optional(),
+  /** an emissive core seen through the body that pulses (`hz` should match anim.json idle.breath.hz) */
+  core: z.strictObject({ color: z.string().optional(), strength: z.number().min(0).optional(), sharpness: z.number().positive().optional(), hz: z.number().min(0).optional(), depth: z.number().min(0).max(1).optional() }).optional(),
+});
+export type CharLookDef = z.infer<typeof CharLook>;
+
 /** A GLB body (game/render/Model.ts): fitted so its longest side spans the body's diameter, then `scale`d, turned by `yaw` and moved by `offset`. */
 const ModelGlb = z.strictObject({
   /** path under the site base, e.g. `models/spitter.glb` */
@@ -229,21 +248,8 @@ const ModelGlb = z.strictObject({
   rim: z.strictObject({ color: z.string(), power: z.number().positive(), strength: z.number().min(0) }).optional(),
   /** tuning/clips.json clip name -> the clip's name in this file, where the file names it differently (`{ "run": "Armature|Run_A" }`) */
   clipNames: z.record(z.string(), z.string()).optional(),
-  /** the wet-jelly look (game/render/GlbMaterial.ts): gloss, rim, fake translucency, a pulsing core. Every colour defaults to the character's `model.color`. */
-  material: z
-    .strictObject({
-      /** 0..1: clearcoat + a view-space specular glint that doesn't depend on where the key light is */
-      wet: z.number().min(0).max(1).default(0),
-      /** physical sheen (a soft grazing-angle haze) */
-      sheen: z.number().min(0).max(1).default(0),
-      /** fresnel glow at the silhouette; overrides `glb.rim` */
-      rim: z.strictObject({ color: z.string().optional(), power: z.number().positive().default(2.2), strength: z.number().min(0).default(1.2) }).optional(),
-      /** fake subsurface: light bleeding through the thin edges and the thick middle */
-      translucency: z.strictObject({ color: z.string().optional(), strength: z.number().min(0).default(0.4), power: z.number().positive().default(1.6) }).optional(),
-      /** an emissive core seen through the body that pulses (`hz` should match anim.json idle.breath.hz so it breathes with the vertex deform) */
-      core: z.strictObject({ color: z.string().optional(), strength: z.number().min(0).default(0.5), sharpness: z.number().positive().default(2.5), hz: z.number().min(0).default(0.55), depth: z.number().min(0).max(1).default(0.45) }).optional(),
-    })
-    .optional(),
+  /** the shared look for this body; overrides `model.look` */
+  material: CharLook.optional(),
 });
 export type GlbDef = z.infer<typeof ModelGlb>;
 
@@ -284,6 +290,8 @@ export const Character = z.strictObject({
     parts: z.array(ModelPart).default([]),
     /** An authored mesh in place of the procedural body + parts (which stay as the fallback if the file doesn't load). */
     glb: ModelGlb.optional(),
+    /** the shared character look (wrap light, bounce, rim, glint...) over the defaults; applies to the procedural body and to a GLB */
+    look: CharLook.optional(),
     /** the body breathes: scale swings by +-`amount` at `hz` */
     pulse: z.strictObject({ amount: z.number().positive(), hz: z.number().positive(), /** emissive intensity at the top of the pulse (0 at the bottom), in the body colour */ glow: z.number().min(0).optional() }).optional(),
     /** overrides on top of tuning/anim.json, merged key by key (`{ "amount": 0.6, "poses": { "strike": { "stretch": 0.9 } } }`); checked by resolveAnim */
