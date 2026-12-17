@@ -7,6 +7,7 @@ import { currentQuest } from './quest';
 import { BossBar } from './BossBar';
 import { ResourceHud } from './ResourceHud';
 import { SlotHud } from './SlotHud';
+import { DnaMeter } from './DnaMeter';
 import { runSummaryPanel } from './RunSummary';
 import { dnaCards, dnaOfferPanel, type DnaLookup } from './DnaOffer';
 import type { DnaChoice } from '../meta/dna';
@@ -19,6 +20,7 @@ export class UiRoot {
   readonly hud: ResourceHud;
   readonly bossBar: BossBar;
   readonly slots: SlotHud;
+  readonly dna: DnaMeter;
   readonly modal: Modal;
   readonly dialog: NpcDialog;
   private questEl = el('div', { id: 'quest', className: 'ui' });
@@ -30,7 +32,11 @@ export class UiRoot {
     this.hud = new ResourceHud(town, parent);
     this.bossBar = new BossBar(parent);
     this.slots = new SlotHud(parent);
-    this.hud.onRunChange = (on) => this.slots.show(on);
+    this.dna = new DnaMeter(parent);
+    this.hud.onRunChange = (on) => {
+      this.slots.show(on);
+      this.dna.show(on);
+    };
     this.modal = new Modal(parent);
     this.dialog = new NpcDialog(parent);
     parent.appendChild(this.questEl);

@@ -140,3 +140,10 @@ body:has(#boss-bar.on) #quest { display: none; }
 .dna-risk { margin-top: auto; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .dna-num { position: absolute; right: 10px; top: 8px; font-weight: 700; color: var(--ui-accent); }
 @media (max-width: 800px) { .dna-cards { flex-direction: column; } .dna-card { min-height: 0; } }
+
+/* DNA meter: thin bar bottom centre during a run. */
+#dna-meter { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(360px, 50vw); pointer-events: none; z-index: 20; }
+#dna-meter .dna-head { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000, 0 1px 3px #000; }
+#dna-meter .dna-track { height: 8px; background: var(--ui-bg); border: 1px solid var(--ui-line); border-radius: 4px; overflow: hidden; }
+#dna-meter .dna-fill { height: 100%; width: 0; background: var(--ui-accent); transition: width 0.12s linear; }
+#dna-meter.full .dna-fill { background: #fff; box-shadow: 0 0 8px var(--ui-accent); }

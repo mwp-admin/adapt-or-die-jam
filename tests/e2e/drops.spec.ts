@@ -39,6 +39,12 @@ test('germs drop DNA and resources; clearing the room vacuums them into the haul
   const haul = await page.evaluate(() => window.__game!.run.scene.haul());
   expect(Object.values(haul).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
   expect((await page.evaluate(() => window.__game!.run.scene.dnaMeter())).collected).toBeGreaterThan(0);
+  // the HUD shows both: the DNA bar and the haul chips
+  await frames(page, 4);
+  await expect(page.locator('#dna-meter')).toBeVisible();
+  expect(Number(await page.locator('#dna-meter .dna-count').textContent())).toBeGreaterThan(0);
+  const chips = await page.locator('#res-hud .chip .num').allTextContents();
+  expect(chips.reduce((a, b) => a + Number(b), 0)).toBe(Object.values(haul).reduce((a, b) => a + b, 0));
   await page.screenshot({ path: 'test-results/drops/lungs_room1_cleared.png' });
   expect(errors).toEqual([]);
 });

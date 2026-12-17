@@ -121,6 +121,7 @@ export class RunScene extends BlockoutScene {
     this.label = `Run: ${inc?.name ?? this.incursionId}`;
     this.flow = new RunFlow(planRun(biome, inc?.rooms ?? FALLBACK.rooms));
     this.ctx.ui.closeAll();
+    this.ctx.ui.hud.setRun(true); // HUD counts this run's haul and shows the DNA meter, whichever way we got here
     this.ending = false;
     this.deathTimer = -1;
     this.chestLoot = {};
@@ -484,6 +485,8 @@ export class RunScene extends BlockoutScene {
       return;
     }
     this.stepDrops(dt, x, z);
+    this.ctx.ui.dna.set(this.dnaMeter());
+    this.ctx.ui.hud.setHaul(this.haul());
     rt.stepHazards(dt, [{ id: 'player', x, z, radius: 0.4 }]);
     const floor = rt.floorAt(x, z, 0.4);
     if (floor.pushX !== 0 || floor.pushZ !== 0) {

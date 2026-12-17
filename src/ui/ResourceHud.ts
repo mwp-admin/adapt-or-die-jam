@@ -40,6 +40,20 @@ export class ResourceHud {
     this.sync();
   }
 
+  /** Set the run's whole haul at once (what the run says it has picked up). Only changed numbers touch the DOM. */
+  setHaul(totals: Readonly<Record<string, number>>): void {
+    if (!this.run) return;
+    let changed = false;
+    for (const id of this.chips.keys()) {
+      const v = totals[id] ?? 0;
+      if ((this.run[id] ?? 0) !== v) {
+        this.run[id] = v;
+        changed = true;
+      }
+    }
+    if (changed) this.sync();
+  }
+
   runTotals(): Record<string, number> {
     return { ...(this.run ?? {}) };
   }
