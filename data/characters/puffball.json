@@ -5,6 +5,6 @@
   "input": { "ai": "spitter", "minRange": 7, "maxRange": 12, "walkTime": 2.5, "leash": 15, "attackCooldown": 3.6 },
   "model": { "shape": "capsule", "color": "#ff9a3d", "radius": 0.6, "body": { "kind": "sphere" } },
   "stats": { "maxHp": 25, "moveSpeed": 2.0, "accel": 14, "gravity": 30, "size": 1 },
-  "slots": { "primary": { "tap": ["lob_acid"] } },
+  "slots": { "primary": { "tap": ["puffball_lob"] } },
   "reactions": { "damaged": "stagger", "death": "die" },
   "dna": 2, "dnaTags": ["lob", "aoe"] }
