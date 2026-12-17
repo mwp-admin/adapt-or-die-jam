@@ -137,7 +137,7 @@ describe('spore queen', () => {
   });
 });
 
-describe.each(['gut_worm', 'marrow_colossus'])('%s', (id) => {
+describe.each(['gut_maw', 'marrow_colossus'])('%s', (id) => {
   const boss = DATA.bosses.get(id)!;
   const phases = boss.phases.length;
   const hit = (h: HealthComponent, n: number, from: ReturnType<typeof arena>['player']) =>

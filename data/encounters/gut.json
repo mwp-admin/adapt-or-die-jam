@@ -1,4 +1,4 @@
-{ "id": "gut", "boss": "gut_worm", "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25,
+{ "id": "gut", "boss": "gut_maw", "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25,
   "rooms": [
     { "waves": [ { "delay": 1.0, "spawn": { "chaser": 6, "lobber": 1 } }, { "delay": 1.5, "spawn": { "chaser": 6, "bloater": 2 } } ] },
     { "waves": [ { "delay": 1.0, "spawn": { "chaser": 7, "lobber": 2 } }, { "delay": 1.5, "spawn": { "chaser": 8, "bloater": 2, "lobber": 1 } } ] },

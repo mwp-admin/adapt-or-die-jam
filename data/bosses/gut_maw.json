@@ -1,4 +1,4 @@
-{ "id": "gut_worm", "character": "gut_worm", "name": "Gut Worm",
+{ "id": "gut_maw", "character": "gut_maw", "name": "Gut Worm",
   "phases": [
     { "id": "feed", "hpBelow": 1, "speedMul": 1,
       "patterns": [ { "slot": "primary", "weight": 3, "minRange": 3, "maxRange": 10, "gap": 1.4 },
