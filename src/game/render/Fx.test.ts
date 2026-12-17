@@ -279,6 +279,48 @@ describe('Fx dim (the i-frame blink)', () => {
   });
 });
 
+describe('Fx dash', () => {
+  const look = { id: 'afterimage' as const, spacing: 1, max: 3, life: 0.3, opacity: 0.5, color: '#3fd2ff', scale: 1, shrink: 0.25, body: true, stretch: 1.5 };
+  function run() {
+    const scene = new THREE.Scene();
+    const sprites = recorder();
+    const ribbons: { name: string; length: number; yaw: number }[] = [];
+    const fx = new Fx(scene, { particles: sprites, afterimage: () => look, ribbon: (name, _at, length, yaw) => void ribbons.push({ name, length, yaw }) });
+    const { view, ch } = body();
+    scene.add(view);
+    fx.bind(ch, view);
+    fx.play('dash', ch, { duration: 0.18, radius: 3.4 });
+    return { scene, view, fx, sprites, ribbons };
+  }
+  it('kicks up dust where it starts, along the way the body went, with a speed ribbon the length of the dash', () => {
+    const { view, fx, sprites, ribbons } = run();
+    fx.update(0.01);
+    expect(sprites.calls).toEqual([]); // not moved yet: no direction
+    view.position.x = 0.5;
+    fx.update(0.01);
+    expect(sprites.calls.map((c) => c.recipe)).toEqual(['dash_start']);
+    expect(sprites.calls[0]!.opts!.dir!.x).toBeLessThan(0); // thrown back
+    expect(ribbons).toEqual([{ name: 'dash', length: 3.4, yaw: Math.PI / 2 }]);
+  });
+  it('leaves stretched copies of the body, never the body itself, and a puff where it ends; everything is cleaned up', () => {
+    const { scene, view, fx, sprites } = run();
+    const before = scene.children.length;
+    for (let i = 1; i <= 6; i++) {
+      view.position.x = i * 0.6;
+      fx.update(0.03);
+    }
+    const ghosts = scene.children.filter((c) => c !== view);
+    expect(ghosts.length).toBeGreaterThanOrEqual(2);
+    expect(ghosts.length).toBeLessThanOrEqual(look.max);
+    expect(ghosts[0]!.scale.z).toBeGreaterThan(1);
+    expect(view.scale.x).toBe(1);
+    expect(sprites.calls.map((c) => c.recipe)).toContain('dash_end');
+    fx.update(1);
+    expect(scene.children).toEqual([view]);
+    expect(before).toBe(1);
+  });
+});
+
 describe('Fx afterimage (dash ghosts)', () => {
   const look = { id: 'afterimage' as const, spacing: 1, max: 3, life: 0.3, opacity: 0.5, color: '#3fd2ff', scale: 1, shrink: 0.25 };
   it('drops a ghost every `spacing` metres (capped at `max`), never touches the body, and cleans up', () => {

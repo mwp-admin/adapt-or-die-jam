@@ -97,6 +97,7 @@ export class Fx {
 
   private killPop?: () => KillPopTuning;
   private impactLook?: () => ImpactTuning;
+  private ribbon?: (name: string, at: { x: number; y: number; z: number }, length: number, yaw: number, color?: string) => void;
   private telegraphLook?: () => TelegraphTuning;
   private afterimage?: () => AfterimageTuning;
   private hitFlash?: () => ReadabilityTuning['hitFlash'];
@@ -109,10 +110,11 @@ export class Fx {
    */
   constructor(
     private scene: THREE.Scene,
-    opts: { killPop?: () => KillPopTuning; impact?: () => ImpactTuning; telegraph?: () => TelegraphTuning; afterimage?: () => AfterimageTuning; hitFlash?: () => ReadabilityTuning['hitFlash']; light?: boolean; particles?: Pick<Particles, 'emit'> } = {},
+    opts: { killPop?: () => KillPopTuning; impact?: () => ImpactTuning; ribbon?: (name: string, at: { x: number; y: number; z: number }, length: number, yaw: number, color?: string) => void; telegraph?: () => TelegraphTuning; afterimage?: () => AfterimageTuning; hitFlash?: () => ReadabilityTuning['hitFlash']; light?: boolean; particles?: Pick<Particles, 'emit'> } = {},
   ) {
     this.killPop = opts.killPop;
     this.impactLook = opts.impact;
+    this.ribbon = opts.ribbon;
     this.telegraphLook = opts.telegraph;
     this.afterimage = opts.afterimage;
     this.hitFlash = opts.hitFlash;
@@ -183,6 +185,8 @@ export class Fx {
         return this.swell(b, info.duration ?? 0.4);
       case 'pop':
         return this.pop(b, info.duration ?? 0.25, info.color);
+      case 'dash':
+        return this.dash(b, info.duration ?? 0.18, info.color, info.radius);
       case 'streak':
         return this.streak(b, info.duration ?? 0.18, info.color);
       case 'afterimage':
@@ -492,7 +496,7 @@ export class Fx {
         while (dropped < t.max && d <= len) {
           const f = len > 0 ? d / len : 0;
           at.set(last.x + dx * f, b.view.position.y, last.z + dz * f);
-          this.dropGhost(b, at, tint, t);
+          this.dropGhost(b, at, tint, t, len > 0 ? Math.atan2(dx, dz) : b.view.rotation.y);
           dropped++;
           d += t.spacing;
         }
@@ -503,8 +507,9 @@ export class Fx {
     );
   }
 
-  private dropGhost(b: Bound, at: THREE.Vector3, tint: THREE.Color, t: AfterimageTuning): void {
+  private dropGhost(b: Bound, at: THREE.Vector3, tint: THREE.Color, t: AfterimageTuning, yaw: number): void {
     const m = new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity: t.opacity, depthWrite: false, blending: THREE.AdditiveBlending });
+    if (t.body && this.dropBodyGhost(b, at, m, t, yaw)) return;
     const ghost = new THREE.Mesh(GHOST, m);
     ghost.position.set(at.x, at.y + b.mid, at.z);
     const s0 = b.mid * t.scale;
@@ -527,6 +532,77 @@ export class Fx {
    * A thin additive smear on the floor along the path actually travelled: pinned where the move
    * started, it stretches to the body for `duration`, then fades. Follows the real motion, not the facing.
    */
+  /**
+   * A copy of the body frozen where the dash passed, flat in the ghost colour and stretched along the travel, fading as it lingers.
+   * Skinned bodies can't be copied this way (they would draw at the live pose): false means "draw the ball instead".
+   */
+  private dropBodyGhost(b: Bound, at: THREE.Vector3, m: THREE.MeshBasicMaterial, t: AfterimageTuning, yaw: number): boolean {
+    let skinned = false;
+    b.view.traverse((o) => {
+      if (o instanceof THREE.SkinnedMesh) skinned = true;
+    });
+    if (skinned) return false;
+    const copy = b.view.clone(true);
+    copy.position.set(0, 0, 0);
+    copy.rotation.y = b.view.rotation.y - yaw; // inside the stretched frame, so the nose still points where the body did
+    copy.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        o.material = m;
+        o.castShadow = false;
+        o.receiveShadow = false;
+      }
+    });
+    const frame = new THREE.Group();
+    frame.position.set(at.x, at.y, at.z);
+    frame.rotation.y = yaw;
+    const stretch = t.stretch ?? 1.6;
+    frame.scale.set(1, 1, stretch);
+    frame.add(copy);
+    this.scene.add(frame);
+    this.add(
+      t.life,
+      (k) => {
+        m.opacity = t.opacity * (1 - k) * (1 - k);
+        frame.scale.set(1 - t.shrink * k, 1 - t.shrink * k, stretch * (1 + 0.5 * k));
+      },
+      () => {
+        this.scene.remove(frame);
+        m.dispose();
+      },
+    );
+    return true;
+  }
+
+  /**
+   * The dash: dust kicked up where it starts, a speed ribbon along the line it travels (the `dash` look in smear.json), stretched
+   * ghosts of the body left behind, and a puff and ring where it ends. The direction is read from the body's first real step,
+   * so it needs no facing at the moment the skill starts.
+   */
+  private dash(b: Bound, duration: number, color?: string, length = 3.6): void {
+    const from = b.view.position.clone();
+    let yaw: number | null = null;
+    this.ghosts(b, duration, color);
+    this.add(
+      duration,
+      () => {
+        if (yaw !== null) return;
+        const dx = b.view.position.x - from.x;
+        const dz = b.view.position.z - from.z;
+        if (Math.hypot(dx, dz) < 0.15) return;
+        yaw = Math.atan2(dx, dz);
+        this.particles?.emit('dash_start', { x: from.x, y: from.y, z: from.z }, { dir: { x: -dx, z: -dz }, color });
+        this.ribbon?.('dash', from, length, yaw, color);
+      },
+      () => {
+        const end = b.view.position;
+        const dx = end.x - from.x;
+        const dz = end.z - from.z;
+        if (Math.hypot(dx, dz) < 0.15) return;
+        this.particles?.emit('dash_end', { x: end.x, y: end.y, z: end.z }, { dir: { x: dx, z: dz }, color });
+      },
+    );
+  }
+
   private streak(b: Bound, duration: number, color?: string): void {
     const mat = new THREE.MeshBasicMaterial({ color: color ?? '#bfefff', transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const m = new THREE.Mesh(STREAK, mat);

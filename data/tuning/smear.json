@@ -73,6 +73,18 @@
       "lift": 0.45,
       "edge": "thrust_edge",
       "tip": "thrust_tip_big"
+    },
+    "dash": {
+      "shape": "line",
+      "width": 0.75,
+      "tex": 1,
+      "sweep": 0.18,
+      "life": 0.4,
+      "tail": 0.9,
+      "peak": 0.9,
+      "innerDim": 1,
+      "hot": "#ffffff",
+      "lift": 0.14
     }
   }
 }

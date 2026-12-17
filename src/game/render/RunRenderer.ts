@@ -105,6 +105,7 @@ export class RunRenderer {
       particles: this.particles,
       killPop: () => tuning().killpop,
       impact: () => tuning().impact,
+      ribbon: (name, at, length, yaw, color) => this.smear?.spawn(name, at, length, 0, yaw, color),
       telegraph: () => tuning().telegraph,
       afterimage: () => tuning().afterimage,
       hitFlash: () => tuning().readability.hitFlash,

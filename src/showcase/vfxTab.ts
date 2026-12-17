@@ -93,6 +93,7 @@ export const vfxTab: Tab = {
       particles,
       killPop: () => killpop as never,
       impact: () => impactTuning as never,
+      ribbon: (name, at, length, yaw, color) => smear.spawn(name, at, length, 0, yaw, color),
       telegraph: () => telegraph as never,
       afterimage: () => afterimage as never,
       hitFlash: () => (readability as unknown as ReadabilityTuning).hitFlash,

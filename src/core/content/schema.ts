@@ -1324,6 +1324,9 @@ export const Afterimage = z.strictObject({
   /** a ghost is a glowing ball of the body's size times this; it shrinks by `shrink` (0..1) as it fades */
   scale: z.number().positive(),
   shrink: z.number().min(0).max(1),
+  /** ghosts are copies of the body (silhouette in `color`) instead of glowing balls, stretched `stretch` times along the dash */
+  body: z.boolean().optional(),
+  stretch: z.number().min(1).max(4).optional(),
 });
 export type AfterimageTuning = z.infer<typeof Afterimage>;
 

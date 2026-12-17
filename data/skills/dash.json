@@ -2,5 +2,5 @@
   "states": [
     { "name": "dash", "duration": 0.18, "exitOn": ["hitWall"], "steer": 0, "gravity": 0, "face": "move",
       "tags": { "velocity": { "forward": 19, "up": 0, "hold": true, "exitSpeed": "moveSpeed" }, "invulnerable": true, "passThrough": true },
-      "effects": [ { "type": "vfx", "vfx": "streak", "duration": 0.18 }, { "type": "vfx", "vfx": "afterimage", "duration": 0.18 }, { "type": "sfx", "sfx": "dash" } ] },
+      "effects": [ { "type": "vfx", "vfx": "dash", "duration": 0.18 }, { "type": "sfx", "sfx": "dash" } ] },
     { "name": "recover", "duration": 0.08, "interruptible": true } ] }

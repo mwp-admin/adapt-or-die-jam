@@ -120,6 +120,20 @@
         { "frame": "spark", "count": [6, 9], "height": 0.3, "radius": 0.2, "life": [0.15, 0.3], "speed": [3, 7], "lift": [0.5, 2], "gravity": -8, "drag": 2, "size": [0.16, 0.26], "sizeEnd": 0.03, "stretch": 0.07, "color": ["#ffffff", "#80d8ff"], "alpha": [1.6, 0] }
      ]
     },
+    "dash_start": {
+      "layers": [
+        { "frame": "puff", "count": [5, 7], "height": 0.15, "radius": 0.3, "life": [0.3, 0.5], "speed": [1.5, 4], "spread": 55, "drag": 3.5, "size": [0.6, 0.85], "sizeEnd": [1.4, 1.9], "spin": [-70, 70], "rot": [0, 360], "color": ["#e8f8ff", "#9fd0e8"], "alpha": [0.75, 0] },
+        { "frame": "ring_thin", "count": 1, "flat": true, "height": 0.06, "life": 0.22, "size": 0.5, "sizeEnd": 2.2, "color": ["#e8fbff", "#40b0f0"], "alpha": [1.2, 0] },
+        { "frame": "spark", "count": [5, 7], "height": 0.25, "radius": 0.2, "life": [0.15, 0.28], "speed": [4, 8], "spread": 40, "lift": [0.3, 1.5], "gravity": -8, "drag": 2, "size": [0.14, 0.24], "sizeEnd": 0.03, "stretch": 0.08, "color": ["#ffffff", "#80d8ff"], "alpha": [1.6, 0] }
+     ]
+    },
+    "dash_end": {
+      "layers": [
+        { "frame": "puff", "count": [4, 6], "height": 0.15, "radius": 0.3, "life": [0.3, 0.5], "speed": [1.5, 3.5], "spread": 70, "drag": 3.5, "size": [0.55, 0.8], "sizeEnd": [1.3, 1.8], "spin": [-70, 70], "rot": [0, 360], "color": ["#e8f8ff", "#9fd0e8"], "alpha": [0.7, 0] },
+        { "frame": "ring", "count": 1, "flat": true, "height": 0.06, "life": 0.28, "size": 0.4, "sizeEnd": 2.2, "color": ["#8fe0ff", "#2a90e0"], "alpha": [0.9, 0] },
+        { "frame": "spark", "count": [4, 6], "height": 0.25, "radius": 0.2, "life": [0.14, 0.26], "speed": [3, 6], "spread": 80, "lift": [0.3, 1.2], "gravity": -8, "drag": 2, "size": [0.12, 0.2], "sizeEnd": 0.03, "stretch": 0.07, "color": ["#ffffff", "#80d8ff"], "alpha": [1.5, 0] }
+     ]
+    },
     "dash_trail": {
       "layers": [
         { "frame": "wisp", "count": 1, "height": 0.35, "radius": 0.15, "life": [0.2, 0.34], "speed": [1.5, 3], "spread": 30, "size": [1.0, 1.3], "sizeEnd": [1.8, 2.3], "stretch": 0.05, "color": ["#e0f9ff", "#40b8f0"], "alpha": [1.2, 0] },
