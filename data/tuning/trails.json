@@ -1,0 +1,7 @@
+{
+  "id": "trails",
+  "projectile": { "life": 0.25, "width": 1.8, "opacity": 0.9, "fallbackColor": "#ffffff" },
+  "dna": { "life": 0.3, "width": 0.22, "opacity": 0.9, "color": "#6fffd8" },
+  "orb": { "radius": 0.25, "glow": 1.9, "glowOpacity": 0.9, "brighten": 0.35, "bead": { "orbit": 0.3, "size": 0.07, "rise": 0.14 }, "bobAmp": 0.12, "bobHz": 0.6, "spin": 2.2, "color": "#6fffd8" },
+  "land": { "color": "#9fffe8", "radius": 1.1, "time": 0.28, "opacity": 0.85, "meterTime": 0.32, "meterScale": 1.12 }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "hud",
+  "fonts": {
+    "body": "'Avenir Next', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",
+    "display": "Impact, 'Arial Black', 'Haettenschweiler', 'Franklin Gothic Heavy', sans-serif"
+  },
+  "palette": {
+    "panel": "#1d0e1af0",
+    "panelEdge": "#5b2a3d",
+    "text": "#f4e6ea",
+    "dim": "#b79aa6",
+    "accent": "#7ff0d4",
+    "danger": "#ff4d5e",
+    "dna": "#6fe3ff",
+    "dnaDeep": "#8a5cff",
+    "hp": "#ff5468",
+    "hpDeep": "#b3122e",
+    "hpTrail": "#ffe7ea",
+    "gold": "#ffd34d"
+  },
+  "tags": [
+    { "tag": "projectile", "icon": "✦", "color": "#9fe36f", "label": "SHOT" },
+    { "tag": "shockwave", "icon": "◎", "color": "#6fb8ff", "label": "WAVE" },
+    { "tag": "slam", "icon": "▼", "color": "#ff9a4d", "label": "SLAM" },
+    { "tag": "lunge", "icon": "➤", "color": "#ffb36b", "label": "LUNGE" },
+    { "tag": "melee", "icon": "⚔", "color": "#ffb36b", "label": "MELEE" },
+    { "tag": "infection", "icon": "☣", "color": "#c8e83a", "label": "INFECT" },
+    { "tag": "dash", "icon": "»", "color": "#6fe3ff", "label": "DASH" },
+    { "tag": "primary", "icon": "●", "color": "#ffd34d", "label": "PRIMARY" }
+  ],
+  "kinds": {
+    "proc": { "icon": "⚡", "color": "#ffd34d", "label": "PROC" },
+    "mod": { "icon": "✚", "color": "#7ff0d4", "label": "MOD" },
+    "rewrite": { "icon": "⟲", "color": "#c79bff", "label": "REWRITE" }
+  },
+  "risky": { "icon": "☠", "color": "#ff4d5e", "label": "RISKY" },
+  "cardStagger": 0.07,
+  "hpTrail": 0.5
+}

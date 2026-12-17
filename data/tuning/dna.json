@@ -1,0 +1,16 @@
+{
+  "id": "dna",
+  "magnetRadius": 5,
+  "magnetSpeed": 18,
+  "pickupRadius": 0.8,
+  "firstPick": 3,
+  "growth": 1.35,
+  "weightBoost": 4,
+  "offer": {
+    "fedLabel": "fed by",
+    "afterDeath": 0.3,
+    "choices": 3,
+    "maxRisky": 1,
+    "pause": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "readability",
+  "offscreen": { "inset": 28, "size": 22, "opacity": 0.85, "alertColor": "#ff2a2a", "alertPulseHz": 4 },
+  "lowHp": { "threshold": 0.3, "color": "#e01020", "maxAlpha": 0.6, "beatSlow": 1.0, "beatFast": 0.55 },
+  "iframes": { "tags": ["invulnerable"], "blinkHz": 12, "dimOpacity": 0.35, "steadyTags": ["adapting"] },
+  "hitFlash": { "color": "#ff4a10", "peak": 0.8, "duration": 0.15, "rimMul": 0.25, "bodyTint": 0.85 },
+  "germHitFlash": { "whiteMix": 0.35, "peak": 0.5, "duration": 0.12 }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "music",
+  "bpm": [78, 124],
+  "rampWaves": 8,
+  "smooth": 0.12,
+  "lull": 0.25,
+  "fadeIn": 0.12,
+  "lookahead": 0.2,
+  "root": 55,
+  "scale": [0, 3, 5, 7, 10],
+  "progression": [0, 0, -4, -2],
+  "tracks": [
+    { "name": "pad", "preset": "m_pad", "octave": 1, "from": 0,
+      "steps": [[0, 2, 4], null, null, null, null, null, null, null, null, null, null, null, null, null, null, null] },
+    { "name": "bass", "preset": "m_bass", "octave": 1, "from": 0.1,
+      "steps": [0, null, null, 0, null, null, 0, null, 0, null, null, 0, null, null, 2, null] },
+    { "name": "kick", "preset": "m_kick", "pitched": false, "from": 0.2, "volume": 0.9,
+      "steps": [1, null, null, null, null, null, null, null, 1, null, null, null, null, null, 1, null] },
+    { "name": "hat", "preset": "m_hat", "pitched": false, "from": 0.3,
+      "steps": [null, null, 1, null, null, null, 1, null, null, null, 1, null, null, null, 1, null] },
+    { "name": "arp", "preset": "m_pluck", "octave": 2, "follow": false, "from": 0.4,
+      "steps": [0, null, 2, null, 3, null, 2, null, 4, null, 3, null, 2, null, 1, null] },
+    { "name": "snare", "preset": "m_snare", "pitched": false, "from": 0.6,
+      "steps": [null, null, null, null, 1, null, null, null, null, null, null, null, 1, null, null, 1] },
+    { "name": "lead", "preset": "m_lead", "octave": 2, "follow": false, "from": 0.75,
+      "steps": [5, null, null, null, null, null, 4, null, null, null, null, null, 6, null, 5, null] },
+    { "name": "hat16", "preset": "m_hat", "pitched": false, "from": 0.85, "volume": 0.5,
+      "steps": [null, 1, null, 1, null, 1, null, 1, null, 1, null, 1, null, 1, null, 1] }
+  ],
+  "loops": { "base": "music/", "ease": 0.8, "idle": 0.7, "tracks": [
+      {"name": "calm", "file": "music_title.mp3", "loopStart": 0, "loopEnd": 16.85, "volume": 0.45, "curve": [[0, 1], [0.15, 1], [0.55, 0]]},
+      {"name": "combat", "file": "music_combat.mp3", "loopStart": 0, "loopEnd": 16.85, "volume": 0.5, "curve": [[0.15, 0], [0.55, 1], [1, 1]]}
+  ] },
+  "ambient": {
+    "heartbeat": { "preset": "bed_beat", "bpm": 56, "volume": 0.5 },
+    "flow": { "preset": "bed_flow", "every": 4, "volume": 0.7 }
+  }
+}

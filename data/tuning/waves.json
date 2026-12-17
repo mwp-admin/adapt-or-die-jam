@@ -1,0 +1,32 @@
+{
+  "id": "waves",
+  "firstDelay": 2,
+  "nextAfter": 20,
+  "nextWhenClearedAfter": 2,
+  "spawnMinDist": 7,
+  "spawnTell": 0.8,
+  "list": [
+    {
+      "chaser": 3
+    },
+    {
+      "chaser": 4,
+      "spitter": 1
+    },
+    {
+      "chaser": 2,
+      "spitter": 2,
+      "bloater": 1
+    },
+    {
+      "chaser": 5,
+      "spitter": 3,
+      "bloater": 2
+    }
+  ],
+  "afterLast": {
+    "repeatLast": true,
+    "hpMulPerWave": 1.15,
+    "addOneEvery": 2
+  }
+}

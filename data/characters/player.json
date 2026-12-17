@@ -1,0 +1,86 @@
+{
+  "id": "player",
+  "tags": [
+    "player"
+  ],
+  "team": "player",
+  "input": "player",
+  "model": {
+    "shape": "blob",
+    "color": "#3fd2ff",
+    "radius": 0.5,
+    "body": {
+      "kind": "sphere",
+      "noise": {
+        "amount": 0.035,
+        "freq": 2.4
+      },
+      "material": {
+        "kind": "membrane",
+        "opacity": 0.8,
+        "roughness": 0.35,
+        "sheen": 0.6,
+        "clearcoat": 0.5,
+        "rim": {
+          "color": "#00f0ff",
+          "power": 1.6,
+          "strength": 3
+        }
+      }
+    },
+    "parts": [
+      {
+        "part": "nucleus",
+        "color": "#8a10ff",
+        "count": 3,
+        "size": 0.5,
+        "at": "top"
+      },
+      {
+        "part": "bumps",
+        "count": 10,
+        "size": 0.15,
+        "at": "around"
+      },
+      {
+        "part": "pseudopod",
+        "color": "#fff1e2",
+        "size": 0.32
+      }
+    ]
+  },
+  "stats": {
+    "maxHp": 100,
+    "moveSpeed": 8,
+    "accel": 60,
+    "decel": 50,
+    "turnRate": 20,
+    "gravity": 30,
+    "fallGravityMul": 1.6,
+    "coyoteTime": 0.08,
+    "size": 1
+  },
+  "slots": {
+    "dash": {
+      "tap": [
+        "dash"
+      ]
+    },
+    "primary": {
+      "tap": [
+        "sword_1",
+        "sword_2",
+        "sword_3"
+      ],
+      "hold": "sword_spin",
+      "holdTime": 0.2,
+      "comboGrace": 0.15
+    }
+  },
+  "reactions": {
+    "damaged": "hurt",
+    "death": "die"
+  },
+  "dna": 0,
+  "adaptations": []
+}

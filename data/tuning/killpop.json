@@ -1,0 +1,6 @@
+{
+  "id": "killpop",
+  "ring": { "color": "#ffffff", "radiusPerSize": 3.2, "time": 0.26, "opacity": 0.95 },
+  "flash": { "radiusPerSize": 1.6, "time": 0.12, "opacity": 0.85 },
+  "light": { "color": "#fff0cc", "intensity": 45, "distance": 8, "height": 1.2, "time": 0.2 }
+}

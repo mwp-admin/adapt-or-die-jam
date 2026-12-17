@@ -1,0 +1,11 @@
+{
+  "id": "camera",
+  "pitchDeg": 55,
+  "yawDeg": 45,
+  "distance": 19,
+  "fov": 40,
+  "followSharpness": 10,
+  "aimLead": 1.5,
+  "boundsMargin": -2,
+  "wallFade": { "distance": 7, "opacity": 0.18, "sharpness": 12 }
+}

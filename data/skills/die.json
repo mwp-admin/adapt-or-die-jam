@@ -1,0 +1,7 @@
+{ "id": "die", "tags": ["death"], "priority": 10, "cooldown": 0,
+  "states": [
+    { "name": "inflate", "duration": 0.16, "steer": 0, "face": "lock",
+      "tags": { "invulnerable": true } },
+    { "name": "die", "duration": 0.3, "steer": 0, "face": "lock",
+      "tags": { "invulnerable": true },
+      "effects": [ { "type": "vfx", "vfx": "pop" }, { "type": "vfx", "vfx": "gibs" }, { "type": "vfx", "vfx": "kill_pop" } ] } ] }
