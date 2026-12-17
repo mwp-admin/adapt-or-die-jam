@@ -16,7 +16,7 @@ export function sceneSection(host: SceneDebugHost): DebugSection {
   return {
     title: 'Scene',
     build(body) {
-      const info = el('div', { className: 'dbg-info' });
+      const info = el('div', { className: 'dbg-info dbg-scene-info' });
       body.append(info);
       body.append(button('Town', () => host.go('town')), button('Body map', () => host.go('map')));
       body.append(el('div', { className: 'dbg-sub', text: 'Jump to incursion' }));
@@ -34,7 +34,7 @@ export function townSection(town: Town): DebugSection {
   return {
     title: 'Town',
     build(body) {
-      const info = el('div', { className: 'dbg-info' });
+      const info = el('div', { className: 'dbg-info dbg-town-info' });
       body.append(info);
       body.append(
         button('Give 100 of each resource', () => town.debugGive(100)),

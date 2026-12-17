@@ -10,7 +10,7 @@ test('debug panel opens with ` and jumps to an incursion run', async ({ page }) 
   await expect(page.locator('#debug')).toBeHidden();
   await page.keyboard.press('Backquote');
   await expect(page.locator('#debug')).toBeVisible();
-  await expect(page.locator('#debug .dbg-info')).toContainText('town');
+  await expect(page.locator('#debug .dbg-scene-info')).toContainText('town');
 
   await page.getByRole('button', { name: 'Gut Outbreak' }).click();
   await page.waitForFunction(() => window.__game?.scene() === 'run');
