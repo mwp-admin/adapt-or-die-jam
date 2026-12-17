@@ -1396,5 +1396,21 @@ export const Particles = z.strictObject({
 });
 export type ParticlesTuning = z.infer<typeof Particles>;
 
-export const TUNING = { encounter: EncounterTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles } as const;
+/** data/tuning/impact.json: what a hit looks like by weight (src/game/render/Fx.ts). Damage picks the weight unless the caller names one (a boss is always `boss`). */
+export const Impact = z.strictObject({
+  id: z.literal('impact'),
+  /** damage at or above which a hit is heavy / a finisher */
+  heavyAt: z.number().positive(),
+  finisherAt: z.number().positive(),
+  tiers: z.strictObject({
+    light: z.strictObject({ recipe: z.string(), squash: z.number().min(0) }),
+    heavy: z.strictObject({ recipe: z.string(), squash: z.number().min(0) }),
+    finisher: z.strictObject({ recipe: z.string(), squash: z.number().min(0) }),
+    boss: z.strictObject({ recipe: z.string(), squash: z.number().min(0) }),
+  }),
+});
+export type ImpactTuning = z.infer<typeof Impact>;
+export type ImpactWeight = keyof ImpactTuning['tiers'];
+
+export const TUNING = { encounter: EncounterTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact } as const;
 export type Tuning = { [K in keyof typeof TUNING]: z.infer<(typeof TUNING)[K]> };

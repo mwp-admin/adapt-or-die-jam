@@ -104,6 +104,7 @@ export class RunRenderer {
     this.fx = new Fx(this.scene, {
       particles: this.particles,
       killPop: () => tuning().killpop,
+      impact: () => tuning().impact,
       telegraph: () => tuning().telegraph,
       afterimage: () => tuning().afterimage,
       hitFlash: () => tuning().readability.hitFlash,
@@ -241,7 +242,7 @@ export class RunRenderer {
     const off = ch.events.on('damaged', (e) => {
       if (e.tags.includes('silent')) return;
       const quiet = e.tags.some((t) => t === 'dot' || t === 'self');
-      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul });
+      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : undefined });
       if (!quiet) anim.hit(e.dir, mover.facingAngle, Math.min(1.6, 0.6 + e.amount / 25));
     });
     return {

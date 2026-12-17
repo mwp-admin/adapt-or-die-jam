@@ -44,6 +44,28 @@
         { "frame": "ring_thin", "count": 1, "flat": true, "height": 0.05, "life": 0.2, "size": 0.5, "sizeEnd": 2.2, "color": ["#ffffff", "$"], "alpha": [1.0, 0] }
      ]
     },
+    "hit_finisher": {
+      "layers": [
+        { "frame": "flash", "count": 1, "life": 0.18, "size": [2.4, 2.9], "sizeEnd": 4.0, "color": ["#ffffff", "$"], "alpha": [1.1, 0] },
+        { "frame": "burst", "count": 2, "life": [0.22, 0.32], "size": 0.8, "sizeEnd": [3.0, 3.8], "rot": [0, 360], "spin": [-140, 140], "color": ["#ffffff", "$", "$"], "alpha": [1.6, 0] },
+        { "frame": "spark", "count": [3, 4], "life": [0.1, 0.18], "speed": [16, 26], "spread": 14, "drag": 3, "size": [0.5, 0.7], "sizeEnd": 0.06, "stretch": 0.22, "color": ["#ffffff", "$"], "alpha": [1.8, 0] },
+        { "frame": "spark", "count": [18, 24], "life": [0.22, 0.46], "speed": [9, 20], "spread": 70, "lift": [0, 3.5], "gravity": -14, "drag": 2, "size": [0.3, 0.46], "sizeEnd": 0.05, "stretch": 0.09, "color": ["#ffffff", "$", "$"], "alpha": [1.9, 1.2, 0] },
+        { "frame": "puff", "count": [4, 5], "life": [0.28, 0.45], "speed": [1.5, 5], "spread": 80, "drag": 4, "size": [0.8, 1.2], "sizeEnd": [1.7, 2.3], "spin": [-80, 80], "rot": [0, 360], "color": ["$", "$"], "alpha": [1.0, 0] },
+        { "frame": ["orb", "drop"], "solid": true, "count": [11, 15], "life": [0.4, 0.7], "speed": [3, 11], "spread": 90, "lift": [2, 6.5], "gravity": -22, "size": [0.26, 0.46], "sizeEnd": 0.08, "stretch": 0.04, "color": ["$", "$"], "shade": 1.1, "alpha": [1, 1, 0] },
+        { "frame": "splat", "solid": true, "count": 1, "flat": true, "height": 0.06, "life": 1.6, "size": [1.2, 1.6], "sizeEnd": [1.8, 2.3], "rot": [0, 360], "color": ["$", "$"], "shade": 0.62, "alpha": [1, 1, 0.85, 0] },
+        { "frame": "ring_thin", "count": 1, "flat": true, "height": 0.05, "life": 0.28, "size": 0.7, "sizeEnd": 4.2, "color": ["#ffffff", "$"], "alpha": [1.4, 0] },
+        { "frame": "ring", "count": 1, "flat": true, "height": 0.05, "life": 0.34, "size": 0.5, "sizeEnd": 3.0, "color": ["$", "$"], "alpha": [1.1, 0] }
+     ]
+    },
+    "hit_boss": {
+      "layers": [
+        { "frame": "flash", "count": 1, "life": 0.14, "size": [1.4, 1.8], "sizeEnd": 2.6, "color": ["#fff2c0", "#ffd070"], "alpha": [0.9, 0] },
+        { "frame": "spark", "count": [16, 22], "life": [0.2, 0.42], "speed": [8, 18], "spread": 75, "lift": [0, 3], "gravity": -16, "drag": 2, "size": [0.26, 0.4], "sizeEnd": 0.04, "stretch": 0.09, "color": ["#fff2c0", "#ffb040", "$"], "alpha": [1.8, 1.1, 0] },
+        { "frame": "puff", "count": [3, 4], "life": [0.3, 0.5], "speed": [1.5, 4], "spread": 80, "drag": 4, "size": [1.0, 1.5], "sizeEnd": [2.0, 2.8], "spin": [-60, 60], "rot": [0, 360], "color": ["$", "$"], "alpha": [0.8, 0] },
+        { "frame": ["orb", "drop"], "solid": true, "count": [8, 12], "life": [0.4, 0.7], "speed": [3, 9], "spread": 85, "lift": [2, 5.5], "gravity": -22, "size": [0.3, 0.5], "sizeEnd": 0.1, "stretch": 0.04, "color": ["$", "$"], "shade": 1.1, "alpha": [1, 1, 0] },
+        { "frame": "ring_thin", "count": 1, "flat": true, "height": 0.05, "life": 0.26, "size": 0.8, "sizeEnd": 4.2, "color": ["#fff2c0", "#ffd070"], "alpha": [1.2, 0] }
+     ]
+    },
     "hit_big": {
       "layers": [
         { "frame": "flash", "count": 1, "life": 0.16, "size": [1.8, 2.2], "sizeEnd": 3.0, "color": ["#ffffff", "$"], "alpha": [1.0, 0] },

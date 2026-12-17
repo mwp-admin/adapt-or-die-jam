@@ -3,6 +3,7 @@
 // An effect is a timed list of steps (data, see VfxEntry); this file only knows how to fire each kind of step.
 import * as THREE from 'three';
 import afterimage from '../../data/tuning/afterimage.json';
+import impactTuning from '../../data/tuning/impact.json';
 import killpop from '../../data/tuning/killpop.json';
 import particlesTuning from '../../data/tuning/particles.json';
 import readability from '../../data/tuning/readability.json';
@@ -37,6 +38,8 @@ export interface Step {
   scale?: number;
   height?: number;
   amount?: number;
+  /** hit: the impact weight (else the damage picks it) */
+  weight?: 'light' | 'heavy' | 'finisher' | 'boss';
   radius?: number;
   arc?: number;
   /** fx telegraph: shape (arc | circle | ring | rect) and its sizes */
@@ -89,6 +92,7 @@ export const vfxTab: Tab = {
     const fx = new Fx(scene, {
       particles,
       killPop: () => killpop as never,
+      impact: () => impactTuning as never,
       telegraph: () => telegraph as never,
       afterimage: () => afterimage as never,
       hitFlash: () => (readability as unknown as ReadabilityTuning).hitFlash,
@@ -173,7 +177,7 @@ export const vfxTab: Tab = {
           break;
         }
         case 'hit':
-          fx.hit(germCh, { amount: s.amount ?? 12, dir: { x: right.x, z: right.z }, onPlayer: false, quiet: false });
+          fx.hit(germCh, { amount: s.amount ?? 12, dir: { x: right.x, z: right.z }, onPlayer: false, quiet: false, weight: s.weight });
           break;
         case 'hurt':
           fx.hit(playerCh, { amount: s.amount ?? 8, dir: { x: -right.x, z: -right.z }, onPlayer: true, quiet: false });

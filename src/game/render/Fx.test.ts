@@ -4,10 +4,12 @@ import type { Character } from '../../core';
 import { TUNING } from '../../core/content/schema';
 import telegraphJson from '../../../data/tuning/telegraph.json';
 import killpopJson from '../../../data/tuning/killpop.json';
+import impactJson from '../../../data/tuning/impact.json';
 import { Fx } from './Fx';
 
 const killpop = TUNING.killpop.parse(killpopJson);
 const telegraph = TUNING.telegraph.parse(telegraphJson);
+const impact = TUNING.impact.parse(impactJson);
 
 function body() {
   const view = new THREE.Group();
@@ -372,6 +374,20 @@ describe('Fx sprites', () => {
     expect(recipes(sprites)).toEqual(['hit', 'hit_big']);
     fx.hit(b.ch, { amount: 5, dir: { x: 1, z: 0 }, onPlayer: true, quiet: false });
     expect(recipes(sprites)).toEqual(['hit', 'hit_big', 'hurt']);
+  });
+
+  it('impact weight: damage picks light / heavy / finisher from data, a named weight wins, and a boss gets its own recipe', () => {
+    const scene = new THREE.Scene();
+    const sprites = recorder();
+    const fx = new Fx(scene, { particles: sprites, impact: () => impact });
+    const b = body();
+    scene.add(b.view);
+    fx.bind(b.ch, b.view);
+    const dir = { x: 1, z: 0 };
+    for (const amount of [impact.heavyAt - 1, impact.heavyAt, impact.finisherAt]) fx.hit(b.ch, { amount, dir, onPlayer: false, quiet: false });
+    fx.hit(b.ch, { amount: 5, dir, onPlayer: false, quiet: false, weight: 'boss' });
+    expect(recipes(sprites)).toEqual([impact.tiers.light.recipe, impact.tiers.heavy.recipe, impact.tiers.finisher.recipe, impact.tiers.boss.recipe]);
+    expect(new Set(recipes(sprites)).size).toBe(4);
   });
 
   it('gibs, pop, dust, charge-full and pickup each ask for their recipe', () => {

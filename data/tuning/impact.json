@@ -1,0 +1,11 @@
+{
+  "id": "impact",
+  "heavyAt": 22,
+  "finisherAt": 40,
+  "tiers": {
+    "light": { "recipe": "hit", "squash": 0.22 },
+    "heavy": { "recipe": "hit_big", "squash": 0.32 },
+    "finisher": { "recipe": "hit_finisher", "squash": 0.42 },
+    "boss": { "recipe": "hit_boss", "squash": 0.14 }
+  }
+}

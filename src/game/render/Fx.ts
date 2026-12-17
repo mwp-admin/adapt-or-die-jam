@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ActionController, type Character } from '../../core';
 import type { Particles } from './Particles';
 import { TelegraphMark, telegraphShape, type ShapeSpec } from './Telegraph';
-import type { AdaptTuning, AfterimageTuning, KillPopTuning, ReadabilityTuning, TelegraphTuning } from '../../core/content/schema';
+import type { AdaptTuning, AfterimageTuning, ImpactTuning, ImpactWeight, KillPopTuning, ReadabilityTuning, TelegraphTuning } from '../../core/content/schema';
 
 /** `shape`, `radius`, `arc`, `width`, `length`, `inner`, `outer`: a telegraph's danger zone, the attack's real hit area (see ShapeSpec). */
 export interface FxInfo extends ShapeSpec {
@@ -55,6 +55,8 @@ export interface HitInfo {
   quiet: boolean;
   /** the resist multiplier the hit met: below 1 shows a grey "resist", above 1 reads as a big hit (default 1) */
   mul?: number;
+  /** the hit's weight; without it the damage picks one (data/tuning/impact.json) */
+  weight?: ImpactWeight;
 }
 
 const DISC = new THREE.CircleGeometry(0.4, 16);
@@ -68,6 +70,13 @@ const STAIN_LIFE = 4;
 const MAX_STAINS = 160;
 /** Hits at or above this read as big: gold number, bigger burst. */
 const BIG_HIT = 25;
+/** hit looks when no data is given (data/tuning/impact.json is the real one) */
+const IMPACT_TIERS: ImpactTuning['tiers'] = {
+  light: { recipe: 'hit', squash: 0.22 },
+  heavy: { recipe: 'hit_big', squash: 0.32 },
+  finisher: { recipe: 'hit_big', squash: 0.32 },
+  boss: { recipe: 'hit_big', squash: 0.32 },
+};
 /** the player's hit flash when no data is given (data/tuning/readability.json `hitFlash` is the real one) */
 const HIT_FLASH = { color: '#ff4a10', peak: 0.8, duration: 0.15, rimMul: 0.25, bodyTint: 0.85 };
 
@@ -87,6 +96,7 @@ export class Fx {
   private glow: { light: THREE.PointLight; age: number; time: number; peak: number } | null = null;
 
   private killPop?: () => KillPopTuning;
+  private impactLook?: () => ImpactTuning;
   private telegraphLook?: () => TelegraphTuning;
   private afterimage?: () => AfterimageTuning;
   private hitFlash?: () => ReadabilityTuning['hitFlash'];
@@ -99,9 +109,10 @@ export class Fx {
    */
   constructor(
     private scene: THREE.Scene,
-    opts: { killPop?: () => KillPopTuning; telegraph?: () => TelegraphTuning; afterimage?: () => AfterimageTuning; hitFlash?: () => ReadabilityTuning['hitFlash']; light?: boolean; particles?: Pick<Particles, 'emit'> } = {},
+    opts: { killPop?: () => KillPopTuning; impact?: () => ImpactTuning; telegraph?: () => TelegraphTuning; afterimage?: () => AfterimageTuning; hitFlash?: () => ReadabilityTuning['hitFlash']; light?: boolean; particles?: Pick<Particles, 'emit'> } = {},
   ) {
     this.killPop = opts.killPop;
+    this.impactLook = opts.impact;
     this.telegraphLook = opts.telegraph;
     this.afterimage = opts.afterimage;
     this.hitFlash = opts.hitFlash;
@@ -194,7 +205,7 @@ export class Fx {
   hit(ch: Character, info: HitInfo): void {
     const b = this.bound.get(ch);
     if (!b) return;
-    const big = info.amount >= BIG_HIT || (info.mul ?? 1) > 1;
+    const tier = this.impactTier(info);
     if (info.dir.x || info.dir.z) b.lastDir = { x: info.dir.x, z: info.dir.z };
     this.number(b, info);
     if (info.quiet) return;
@@ -202,9 +213,9 @@ export class Fx {
     const hf = this.hitFlash?.() ?? HIT_FLASH;
     if (info.onPlayer) this.flash(b, hf.color, hf.duration, false, hf.peak, hf.rimMul, hf.bodyTint);
     else this.flash(b, '#ffffff', 0.18, false);
-    this.squashBody(b, big ? 0.32 : 0.22, 0.16);
+    this.squashBody(b, tier.squash, 0.16);
     if (info.onPlayer) this.particles?.emit('hurt', { x: b.view.position.x, y: b.view.position.y + b.mid, z: b.view.position.z }, { dir: info.dir });
-    else this.impact(b, info.dir, big);
+    else this.impact(b, info.dir, tier.recipe);
   }
 
   /**
@@ -357,9 +368,18 @@ export class Fx {
   }
 
   /** Flash, burst, sparks and droplets thrown along the hit (recipe `hit` / `hit_big`). */
-  private impact(b: Bound, dir: { x: number; z: number }, big: boolean): void {
+  /** The impact tier a hit falls in: the caller's weight, else by damage (a resist multiplier above 1 counts as heavy). */
+  private impactTier(info: HitInfo): ImpactTuning['tiers'][ImpactWeight] {
+    const look = this.impactLook?.();
+    const tiers = look?.tiers ?? IMPACT_TIERS;
+    if (info.weight) return tiers[info.weight];
+    if (look && info.amount >= look.finisherAt) return tiers.finisher;
+    return info.amount >= (look?.heavyAt ?? BIG_HIT) || (info.mul ?? 1) > 1 ? tiers.heavy : tiers.light;
+  }
+
+  private impact(b: Bound, dir: { x: number; z: number }, recipe: string): void {
     const p = b.view.position;
-    this.particles?.emit(big ? 'hit_big' : 'hit', { x: p.x, y: p.y + b.mid, z: p.z }, { dir, color: '#' + b.color.getHexString(), scale: Math.max(0.7, b.mid / 0.55) });
+    this.particles?.emit(recipe, { x: p.x, y: p.y + b.mid, z: p.z }, { dir, color: '#' + b.color.getHexString(), scale: Math.max(0.7, b.mid / 0.55) });
   }
 
   /** A tip floated over a germ that follows it for `life` seconds (data/tuning/hints.json), popping in and fading out. */
