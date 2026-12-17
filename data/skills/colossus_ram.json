@@ -3,7 +3,7 @@
     { "name": "aim", "duration": 0.6, "steer": 0, "face": "aim",
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 0.95 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 0.95, "radius": 15, "width": 3.2, "color": "#ff3030" },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 0.95, "shape": "rect", "length": 15, "width": 3.2, "color": "#ff3030" },
                    { "type": "sfx", "sfx": "windup", "pitch": 0.9 } ] },
     { "name": "locked", "duration": 0.35, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } } },

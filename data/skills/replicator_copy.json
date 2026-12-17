@@ -4,7 +4,7 @@
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "swell", "duration": 1.2 },
                    { "type": "vfx", "vfx": "flash_red", "duration": 1.2 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 1.2, "radius": 3, "arc": 360, "color": "#d49bff" },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.2, "shape": "circle", "radius": 3, "color": "#d49bff" },
                    { "type": "sfx", "sfx": "windup", "pitch": 1.2 } ] },
     { "name": "split", "duration": 0.3, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },

@@ -39,6 +39,12 @@ export interface Step {
   amount?: number;
   radius?: number;
   arc?: number;
+  /** fx telegraph: shape (arc | circle | ring | rect) and its sizes */
+  shape?: string;
+  inner?: number;
+  outer?: number;
+  length?: number;
+  width?: number;
   dist?: number;
   time?: number;
   land?: string[];
@@ -174,7 +180,7 @@ export const vfxTab: Tab = {
           break;
         case 'fx':
           if (s.name === 'telegraph' && s.who !== 'player') germAc.tryStart(windup(), { force: true });
-          fx.play(s.name!, target, { duration: s.time, color: s.color, radius: s.radius, arc: s.arc });
+          fx.play(s.name!, target, { duration: s.time, color: s.color, radius: s.radius, arc: s.arc, shape: s.shape, inner: s.inner, outer: s.outer, length: s.length, width: s.width });
           break;
         case 'kill':
           fx.hit(germCh, { amount: s.amount ?? 30, dir: { x: right.x, z: right.z }, onPlayer: false, quiet: true });

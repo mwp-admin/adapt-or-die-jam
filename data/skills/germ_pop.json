@@ -4,7 +4,7 @@
       "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 0.5 },
                    { "type": "vfx", "vfx": "swell", "duration": 0.5 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 0.5, "radius": 2.8, "arc": 360, "color": "#ff5fa8" },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 0.5, "shape": "circle", "radius": 2.8, "color": "#ff5fa8" },
                    { "type": "sfx", "sfx": "windup", "pitch": 1.3 } ] },
     { "name": "pop", "anim": "burst", "duration": 0.3, "steer": 0, "face": "lock",
       "tags": { "invulnerable": true },

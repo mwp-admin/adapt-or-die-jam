@@ -2,7 +2,7 @@
   "states": [
     { "name": "gather", "duration": 0.4, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },
-      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.4, "radius": 6, "arc": 360, "color": "#ff8a3d" },
+      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.4, "shape": "circle", "radius": 6, "color": "#ff8a3d" },
                    { "type": "vfx", "vfx": "flash_white", "duration": 0.4 },
                    { "type": "sfx", "sfx": "windup", "pitch": 0.9 } ] },
     { "name": "burst", "duration": 0.15, "steer": 0, "face": "lock",

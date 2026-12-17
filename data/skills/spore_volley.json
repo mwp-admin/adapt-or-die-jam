@@ -4,7 +4,7 @@
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "swell", "duration": 1.0 },
                    { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 14, "arc": 50, "color": "#c9a0ff" },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "shape": "arc", "radius": 14, "arc": 50, "color": "#c9a0ff" },
                    { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
     { "name": "shoot", "duration": 0.5, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },

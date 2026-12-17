@@ -3,7 +3,7 @@
     { "name": "crouch", "duration": 0.45, "steer": 0, "face": "aim",
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 0.45 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 0.45, "radius": 1.7, "arc": 360, "color": "#ff9f6e" },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 0.45, "shape": "circle", "radius": 1.7, "color": "#ff9f6e" },
                    { "type": "sfx", "sfx": "windup", "pitch": 1.5, "volume": 0.5 } ] },
     { "name": "leap", "duration": 0.12, "steer": 0, "face": "lock",
       "tags": { "velocity": { "up": 6.5, "forward": 11 } } },

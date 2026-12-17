@@ -4,7 +4,7 @@
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.1 },
                    { "type": "vfx", "vfx": "swell", "duration": 1.1 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 1.1, "radius": 3.4, "arc": 140, "color": "#ff3030" } , { "type": "sfx", "sfx": "windup" } ] },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.1, "shape": "arc", "radius": 3.4, "arc": 140, "color": "#ff3030" } , { "type": "sfx", "sfx": "windup" } ] },
     { "name": "smash", "duration": 0.25, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "swing", "radius": 3.4, "arc": 140, "damage": 22, "knockback": 12, "color": "#ff3030" },

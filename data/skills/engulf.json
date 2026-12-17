@@ -2,7 +2,7 @@
   "states": [
     { "name": "open", "duration": 0.18, "steer": 0, "face": "aim",
       "tags": { "velocity": { "forward": 0, "hold": true } },
-      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.18, "radius": 2.8, "arc": 100, "color": "#ff5fa8" },
+      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.18, "shape": "arc", "radius": 2.8, "arc": 100, "color": "#ff5fa8" },
                    { "type": "sfx", "sfx": "windup", "pitch": 1.2 } ] },
     { "name": "swallow", "duration": 0.12, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 2, "hold": true } },

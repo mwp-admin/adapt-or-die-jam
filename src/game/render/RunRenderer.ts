@@ -114,7 +114,7 @@ export class RunRenderer {
     this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
     // resource drops reuse the orb at a smaller size; the colour is the resource's
     this.lootOrbs = new DnaOrbs(this.scene, () => ({ ...tuning().trails, orb: { ...tuning().trails.orb, brighten: 0.05, radius: tuning().trails.orb.radius * 0.7, glow: tuning().trails.orb.glow * 0.7, bead: { ...tuning().trails.orb.bead, orbit: 0 } } }));
-    this.hazards = new Hazards(this.scene, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player');
+    this.hazards = new Hazards(this.scene, () => tuning().telegraph, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player');
   }
 
   /** Draw everything at `alpha` between ticks; `dt` is real time (animation, particles and shake play through hitstop). */

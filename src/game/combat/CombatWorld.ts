@@ -11,7 +11,7 @@ export interface FeelSink {
   /** A strike's shape on the floor (arcs, spins, shockwaves). */
   vfx(name: string, at: { x: number; y: number; z: number }, info: { radius: number; arc: number; yaw: number; color?: string }): void;
   /** A named look on a character (flash_white, pop, streak...); skills pick the name and duration. */
-  fx(name: string, ch: Character, info: { duration?: number; color?: string; radius?: number; arc?: number; width?: number }): void;
+  fx(name: string, ch: Character, info: { duration?: number; color?: string; radius?: number; arc?: number; width?: number; length?: number; inner?: number; outer?: number; shape?: string }): void;
   /** A sound preset from tuning/sfx.json; `pitch` and `volume` scale it. */
   sfx(name: string, info: { pitch?: number; volume?: number }): void;
 }

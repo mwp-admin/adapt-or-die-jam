@@ -86,8 +86,14 @@ function effectSchema(n: NumSchema): z.ZodType<EffectDef> {
       who: id.optional(),
       /** summon: most of its adds alive at once */
       cap: n.optional(),
-      /** telegraph vfx: a straight lane this wide (m) instead of a wedge */
+      /** telegraph vfx: the danger zone's shape; one language for every attack (arc | circle | ring | rect). Left out it follows the fields below */
+      shape: z.enum(['arc', 'circle', 'ring', 'rect']).optional(),
+      /** telegraph vfx: a rect lane this wide (m) and `length` long (default `radius`) */
       width: n.optional(),
+      length: n.optional(),
+      /** telegraph vfx: a ring's danger band from `inner` to `outer` (m) */
+      inner: n.optional(),
+      outer: n.optional(),
       /** hitbox: how far in front of the owner its centre sits */
       offset: n.optional(),
       /** projectiles: metres a hit germ is dragged toward the owner (germs with poise are not pulled) */

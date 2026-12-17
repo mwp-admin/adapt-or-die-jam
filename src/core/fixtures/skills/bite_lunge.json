@@ -4,7 +4,7 @@
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 0.8 },
                    { "type": "vfx", "vfx": "swell", "duration": 0.8 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 0.8, "radius": 2.2, "arc": 100, "color": "#ff3030" } , { "type": "sfx", "sfx": "windup" } ] },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 0.8, "shape": "arc", "radius": 2.2, "arc": 100, "color": "#ff3030" } , { "type": "sfx", "sfx": "windup" } ] },
     { "name": "bite", "duration": 0.3, "exitOn": ["hitTarget"], "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 4, "hold": true } },
       "effects": [ { "type": "swing", "radius": 2.2, "arc": 100, "damage": 10, "knockback": 6, "color": "#ff3030" },

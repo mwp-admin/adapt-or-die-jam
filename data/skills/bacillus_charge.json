@@ -4,7 +4,7 @@
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.1 },
                    { "type": "vfx", "vfx": "swell", "duration": 1.1 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 1.1, "radius": 12, "width": 2.2, "color": "#ff3030" },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.1, "shape": "rect", "length": 12, "width": 2.2, "color": "#ff3030" },
                    { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
     { "name": "locked", "duration": 0.4, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } } },

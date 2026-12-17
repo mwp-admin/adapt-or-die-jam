@@ -2,7 +2,7 @@
   "states": [
     { "name": "windup", "duration": 0.25, "steer": 0, "face": "aim",
       "tags": { "velocity": { "forward": 0, "hold": true } },
-      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.25, "radius": 3.2, "arc": 360, "color": "#c69bff" },
+      "effects": [ { "type": "vfx", "vfx": "telegraph", "duration": 0.25, "shape": "circle", "radius": 3.2, "color": "#c69bff" },
                    { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
     { "name": "slam", "duration": 0.12, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },

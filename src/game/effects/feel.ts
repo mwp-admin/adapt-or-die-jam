@@ -30,6 +30,10 @@ export function registerVfx(reg: Registry, combat: CombatWorld): void {
         radius: def.radius === undefined ? undefined : num(def.radius as number, ctx.vars),
         arc: def.arc === undefined ? undefined : num(def.arc as number, ctx.vars),
         width: def.width === undefined ? undefined : num(def.width as number, ctx.vars),
+        length: def.length === undefined ? undefined : num(def.length as number, ctx.vars),
+        inner: def.inner === undefined ? undefined : num(def.inner as number, ctx.vars),
+        outer: def.outer === undefined ? undefined : num(def.outer as number, ctx.vars),
+        shape: def.shape as string | undefined,
       }),
   });
 }

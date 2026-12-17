@@ -1,5 +1,6 @@
-import { CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import type { Group } from 'three';
 import type { Character, ContentStore } from '../core';
+import { TelegraphMark } from '../game/render/Telegraph';
 import { RoomEncounter, type EncounterHost, type RoomInfo } from '../game/encounter/RoomEncounter';
 import type { SpawnCmd, TelegraphCmd } from '../game/encounter/EncounterRunner';
 
@@ -11,7 +12,7 @@ export interface EncounterScene {
 }
 
 interface Marker {
-  group: Group;
+  mark: TelegraphMark;
   age: number;
   tell: number;
 }
@@ -23,8 +24,6 @@ interface Marker {
 export class RunEncounter {
   private enc: RoomEncounter | null = null;
   private markers: Marker[] = [];
-  private readonly ring = new RingGeometry(0.85, 1, 32).rotateX(-Math.PI / 2);
-  private readonly disc = new CircleGeometry(1, 32).rotateX(-Math.PI / 2);
 
   constructor(
     private readonly scene: EncounterScene,
@@ -62,13 +61,11 @@ export class RunEncounter {
     this.enc?.update(dt);
     for (const m of this.markers) {
       m.age += dt;
-      const k = Math.min(1, m.age / m.tell);
-      m.group.children[1]!.scale.setScalar(Math.max(0.05, k)); // the disc fills up to the ring
+      m.mark.update(Math.min(1, m.age / m.tell), dt); // the same telegraph as every attack: it fills up to its edge
     }
     this.markers = this.markers.filter((m) => {
       if (m.age < m.tell) return true;
-      this.layer.remove(m.group);
-      (m.group.children as Mesh[]).forEach((c) => (c.material as MeshBasicMaterial).dispose());
+      m.mark.dispose();
       return false;
     });
   }
@@ -85,23 +82,19 @@ export class RunEncounter {
   end(): void {
     this.enc?.end();
     this.enc = null;
-    for (const m of this.markers) this.layer.remove(m.group);
+    for (const m of this.markers) m.mark.dispose();
     this.markers = [];
   }
 
   dispose(): void {
     this.end();
-    this.ring.dispose();
-    this.disc.dispose();
   }
 
   private mark(cmd: TelegraphCmd): void {
-    const group = new Group();
-    const mat = () => new MeshBasicMaterial({ color: '#ff5a4a', transparent: true, opacity: 0.55, side: DoubleSide, depthWrite: false });
-    group.add(new Mesh(this.ring, mat()), new Mesh(this.disc, mat()));
-    group.position.set(cmd.x, 0.05, cmd.z);
-    group.scale.setScalar(this.store.content.characters.get(cmd.who)?.tags.includes('boss') ? 2.2 : 0.9);
-    this.layer.add(group);
-    this.markers.push({ group, age: 0, tell: Math.max(cmd.tell, 0.01) });
+    const boss = this.store.content.characters.get(cmd.who)?.tags.includes('boss');
+    const mark = new TelegraphMark({ kind: 'circle', radius: boss ? 2.2 : 0.9 }, this.store.content.tuning.telegraph, '#ff5a4a');
+    mark.holder.position.set(cmd.x, 0.05, cmd.z);
+    this.layer.add(mark.holder);
+    this.markers.push({ mark, age: 0, tell: Math.max(cmd.tell, 0.01) });
   }
 }

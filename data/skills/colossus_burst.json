@@ -3,7 +3,7 @@
     { "name": "roar", "duration": 1.4, "steer": 0, "face": "lock",
       "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.4 },
-                   { "type": "vfx", "vfx": "telegraph", "duration": 1.4, "radius": 7.5, "arc": 360, "color": "#ffffff" },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.4, "shape": "circle", "radius": 7.5, "color": "#ffffff" },
                    { "type": "sfx", "sfx": "windup", "pitch": 0.4 } ] },
     { "name": "blast", "duration": 0.4, "steer": 0, "face": "lock",
       "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },

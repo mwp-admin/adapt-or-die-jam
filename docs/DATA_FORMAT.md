@@ -202,6 +202,8 @@ Events on the boss's `ch.events` for the HUD: `bossStart | bossHp | bossPhase | 
 
 **Line charge** (`data/skills/bacillus_charge.json`, `colossus_ram.json`): `aim` state (face aim, glow + a floor lane: `{ "type": "vfx", "vfx": "telegraph", "radius": <length>, "width": <w> }`), `locked` state (face lock: the lane stops following, this is the dodge window), `charge` (`velocity { forward, dir: "facing", hold }` plus a `hitbox`, `exitOn: ["hitTarget"]`), `recover` (the punish window).
 
+**Telegraph shapes** (FX_SYSTEM.md: one shape language, one effect). Every germ and boss attack warns with `{ "type": "vfx", "vfx": "telegraph", "duration": <windup>, "shape": ..., "color": ... }` and nothing else (no per-attack warning effects; the look is `data/tuning/telegraph.json`, the drawing is `src/game/render/Telegraph.ts`). `shape` is one of `arc` (`radius`, `arc` degrees), `circle` (`radius`), `ring` (`inner`, `outer`: a danger band that fills outward, e.g. a boss's ring wave) or `rect` (`length`, `width`: a lane). The size is the attack's real hit area. Lob landing spots and room spawn marks use the same `TelegraphMark`. Lobs take `size` (the blob's radius) and `wobble` / `wobbleHz` (its jelly squash).
+
 **`summon`** calls adds: `{ "type": "summon", "who": "coccus", "count": 7, "radius": 8, "cap": 14 }` puts `count` germs in a ring `radius` m round the owner (never within 2.5 m of an enemy), at most `cap` of the owner's adds alive; they die with the owner. The host sets `combat.summoner(who, x, z)` (RunSim does). Used by `colossus_burst`, the colony colossus's phase-2 `enter`.
 
 ## 10. Code API (TypeScript, for ivy + kai)

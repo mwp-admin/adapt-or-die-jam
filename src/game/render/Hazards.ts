@@ -1,9 +1,17 @@
 import * as THREE from 'three';
+import type { TelegraphTuning } from '../../core/content/schema';
 import type { Lob, Zone } from '../combat/Transients';
+import { TelegraphMark } from './Telegraph';
 
 /** Hostile throws warn in this colour whatever the shot looks like. */
 const DANGER = '#ff3030';
 const FLOOR_LIFT = 0.05;
+/** A lob's blob: how much it squashes and stretches (a share of its size) and how fast, unless the effect sets `wobble` / `wobbleHz`. */
+const BLOB_WOBBLE = 0.16;
+const BLOB_HZ = 4.5;
+/** The drips clinging to a blob: how many, how big (a share of the blob), and how far down they hang. */
+const DRIPS = 3;
+const DRIP_SIZE = 0.34;
 /** A zone grows in over this long and fades over the last FADE seconds. */
 const GROW = 0.25;
 const FADE = 0.8;
@@ -68,11 +76,27 @@ export function lobRadius(lob: Pick<Lob, 'def'>): number {
 }
 
 interface LobView {
-  shot: THREE.Mesh;
-  mark: THREE.Group;
-  fill: THREE.Mesh;
-  edge: THREE.Mesh;
-  radius: number;
+  shot: THREE.Group;
+  /** the squashing body and the drips hanging off it */
+  body: THREE.Mesh;
+  drips: THREE.Mesh[];
+  mark: TelegraphMark;
+  seed: number;
+}
+
+/** A lumpy sphere, not a perfect ball: a chunk of goo. One shared geometry, vertices pushed in and out by a few sine lumps. */
+function blobGeometry(): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(1, 2);
+  const p = geo.attributes.position!;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const y = p.getY(i);
+    const z = p.getZ(i);
+    const k = 1 + 0.09 * Math.sin(x * 4.1 + z * 2.3) + 0.07 * Math.sin(y * 5.3 - x * 3.1) + 0.05 * Math.sin(z * 6.7 + y * 2.9);
+    p.setXYZ(i, x * k, y * k, z * k);
+  }
+  geo.computeVertexNormals();
+  return geo;
 }
 interface ZoneView {
   decal: THREE.Mesh;
@@ -92,13 +116,13 @@ export class Hazards {
   private lobs = new Map<Lob, LobView>();
   private zones = new Map<Zone, ZoneView>();
   private readonly puddle = puddleTexture();
-  private readonly disc = new THREE.CircleGeometry(1, 40);
-  private readonly ring = new THREE.RingGeometry(0.93, 1, 48);
-  private readonly ball = new THREE.SphereGeometry(1, 14, 10);
+  private readonly blob = blobGeometry();
   private readonly quad = new THREE.PlaneGeometry(2, 2);
 
   constructor(
     private readonly scene: THREE.Scene,
+    /** the telegraph look (data/tuning/telegraph.json) for the landing mark; the same one every germ attack uses */
+    private readonly telegraph: () => TelegraphTuning,
     private readonly fx?: HazardFx,
     /** owner on the player's side? (hostile throws get the danger colour) */
     private readonly friendly: (lob: Lob) => boolean = () => false,
@@ -115,7 +139,7 @@ export class Hazards {
       liveL.add(l);
       let v = this.lobs.get(l);
       if (!v) this.lobs.set(l, (v = this.makeLob(l)));
-      this.updateLob(l, v, time);
+      this.updateLob(l, v, dt, time);
     }
     for (const [l, v] of this.lobs) if (!liveL.has(l)) (this.lobs.delete(l), this.dropLob(v));
 
@@ -135,37 +159,52 @@ export class Hazards {
   private makeLob(l: Lob): LobView {
     const hostile = !this.friendly(l);
     const color = hostile ? DANGER : (l.color ?? '#ffffff');
-    const shot = new THREE.Mesh(this.ball, new THREE.MeshBasicMaterial({ color: l.color ?? '#ffffff' }));
-    shot.scale.setScalar(l.size);
-    const radius = lobRadius(l);
-    const mark = new THREE.Group();
-    const fill = new THREE.Mesh(this.disc, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false }));
-    const edge = new THREE.Mesh(this.ring, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
-    for (const m of [fill, edge]) {
-      m.rotation.x = -Math.PI / 2;
-      mark.add(m);
+    const base = new THREE.Color(l.color ?? '#ffffff');
+    // a glossy glob: lit, with its own glow so it reads against the floor, the drips a shade lighter
+    const mat = (c: THREE.Color) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0 });
+    const body = new THREE.Mesh(this.blob, mat(base));
+    const drips: THREE.Mesh[] = [];
+    const shot = new THREE.Group();
+    shot.add(body);
+    for (let i = 0; i < DRIPS; i++) {
+      const d = new THREE.Mesh(this.blob, mat(base.clone().lerp(new THREE.Color('#ffffff'), 0.25)));
+      drips.push(d);
+      shot.add(d);
     }
-    mark.position.set(l.to.x, l.to.y + FLOOR_LIFT + 0.02, l.to.z);
-    mark.scale.setScalar(radius);
-    this.scene.add(shot, mark);
-    return { shot, mark, fill, edge, radius };
+    shot.scale.setScalar(l.size);
+    const mark = new TelegraphMark({ kind: 'circle', radius: lobRadius(l) }, this.telegraph(), color);
+    mark.holder.position.set(l.to.x, l.to.y + FLOOR_LIFT + 0.02, l.to.z);
+    this.scene.add(shot, mark.holder);
+    return { shot, body, drips, mark, seed: (l.x * 12.9898 + l.z * 78.233) % (Math.PI * 2) };
   }
 
-  private updateLob(l: Lob, v: LobView, time: number): void {
+  private updateLob(l: Lob, v: LobView, dt: number, time: number): void {
     v.shot.position.set(l.x, l.y, l.z);
     if (typeof l.def.vfx === 'string') this.fx?.emit(l.def.vfx, { x: l.x, y: l.y, z: l.z }, { color: l.color });
-    const p = l.age / l.time;
-    // the fill climbs to the full circle as the shot comes down; the edge blinks faster near the end
-    v.fill.scale.setScalar(Math.max(0.05, p));
-    (v.fill.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.3 * p;
-    (v.edge.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.4 * Math.sin(time * (6 + p * 14)) ** 2;
+    const p = Math.min(1, l.age / l.time);
+    // jelly: squash and stretch (volume kept), stretched along the fall on the way down, with drips swinging below it
+    const amp = typeof l.def.wobble === 'number' ? l.def.wobble : BLOB_WOBBLE;
+    const hz = typeof l.def.wobbleHz === 'number' ? l.def.wobbleHz : BLOB_HZ;
+    const w = Math.sin(time * hz * Math.PI * 2 + v.seed) * amp;
+    const fall = 0.18 * Math.max(0, p - 0.5) * 2;
+    const sy = 1 - w + fall;
+    const sxz = 1 / Math.sqrt(Math.max(0.2, sy));
+    v.body.scale.set(sxz * (1 + w * 0.5), sy, sxz * (1 - w * 0.5));
+    v.drips.forEach((d, i) => {
+      const a = v.seed + (i / DRIPS) * Math.PI * 2 + time * 1.3;
+      const sway = Math.sin(time * hz * Math.PI * 2 + i * 2.1 + v.seed);
+      d.position.set(Math.cos(a) * 0.62, -0.78 - 0.18 * (1 + sway) - 0.1 * i, Math.sin(a) * 0.62);
+      const s = DRIP_SIZE * (0.8 + 0.2 * sway + 0.1 * i);
+      d.scale.set(s * 0.85, s * (1.25 + 0.25 * sway), s * 0.85);
+    });
+    // the landing circle fills as the shot comes down, like every other telegraph
+    v.mark.update(p, dt);
   }
 
   private dropLob(v: LobView): void {
-    this.scene.remove(v.shot, v.mark);
-    (v.shot.material as THREE.Material).dispose();
-    (v.fill.material as THREE.Material).dispose();
-    (v.edge.material as THREE.Material).dispose();
+    this.scene.remove(v.shot);
+    v.mark.dispose();
+    for (const m of [v.body, ...v.drips]) (m.material as THREE.Material).dispose();
   }
 
   private makeZone(z: Zone): ZoneView {
