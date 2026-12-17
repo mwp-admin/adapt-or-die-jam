@@ -1,0 +1,17 @@
+{
+  "_note": "Pix. Body map screen for the Tree. Image public/assets/ui/body_map.jpg (1024x1024, no text/markers baked in; draw markers + labels in code). Marker positions are normalised 0..1 from the image's top-left. Match `incursion` to the incursion id in data.",
+  "image": "assets/ui/body_map.jpg",
+  "aspect": 1,
+  "safeArea": { "x": 0.1, "y": 0.05, "w": 0.8, "h": 0.9 },
+  "background": "#1c1a44",
+  "markers": [
+    { "incursion": "lungs", "x": 0.57, "y": 0.29, "color": "#4aa8e8", "note": "right lung (viewer's right)" },
+    { "incursion": "gut", "x": 0.51, "y": 0.57, "color": "#f2b52a", "note": "intestines" },
+    { "incursion": "bone_marrow", "x": 0.58, "y": 0.84, "color": "#f4efe0", "note": "femur, viewer's right leg" }
+  ],
+  "spare": [
+    { "x": 0.43, "y": 0.3, "note": "left lung" },
+    { "x": 0.28, "y": 0.55, "note": "arm bone" },
+    { "x": 0.5, "y": 0.42, "note": "stomach/liver area" }
+  ]
+}

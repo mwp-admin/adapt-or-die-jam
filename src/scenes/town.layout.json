@@ -1,13 +1,290 @@
 {
-  "_note": "Block-out placeholder. pix's layout spec replaces this file; positions/sizes in metres, x right, z down the screen.",
-  "bounds": { "halfX": 24, "halfZ": 18 },
-  "playerStart": { "x": 0, "z": 9 },
-  "tree": { "x": 0, "z": 0, "radius": 3.2, "height": 7 },
-  "npc": { "x": -4.5, "z": 5 },
+  "_note": "Pix layout spec v1 (concept: docs/art/town_topdown.jpg). Metres, x right, z down the screen, y up. Superset of the M0 placeholder: kai's fields keep their meaning; everything else is optional extra. Door = interaction point on the plaza-facing side.",
+  "bounds": {
+    "halfX": 19,
+    "halfZ": 14.5
+  },
+  "ground": {
+    "halfX": 20,
+    "halfZ": 15,
+    "cornerRadius": 5,
+    "color": "#c86a78",
+    "void": "#2a1f3d"
+  },
+  "playerStart": {
+    "x": 0,
+    "z": 10
+  },
+  "plaza": {
+    "x": 0,
+    "z": 0,
+    "radius": 6.5,
+    "color": "#d9c9a3",
+    "ring": "#b9a47c"
+  },
+  "tree": {
+    "x": 0,
+    "z": 0,
+    "radius": 3.2,
+    "height": 7,
+    "color": "#c0392b",
+    "colorAlt": "#2f6fd6",
+    "interactRadius": 5
+  },
+  "npc": {
+    "x": -4.5,
+    "z": 5,
+    "radius": 0.5,
+    "color": "#e8e2d0",
+    "interactRadius": 2.5
+  },
   "buildings": [
-    { "id": "bone_forge", "name": "Bone Forge", "x": -13, "z": -5, "w": 7, "d": 6, "h": 4, "color": "#9c8f7a" },
-    { "id": "gene_lab", "name": "Gene Lab", "x": 13, "z": -5, "w": 7, "d": 6, "h": 5, "color": "#7a9c92" },
-    { "id": "marrow_gym", "name": "Marrow Gym", "x": -13, "z": 8, "w": 7, "d": 6, "h": 3.5, "color": "#9c7a7a" },
-    { "id": "mitochondrion", "name": "Mitochondrion", "x": 13, "z": 8, "w": 7, "d": 6, "h": 3, "color": "#9c9a7a" }
-  ]
+    {
+      "id": "bone_forge",
+      "name": "Bone Forge",
+      "x": -13,
+      "z": -8,
+      "w": 8,
+      "d": 7,
+      "h": 5,
+      "color": "#e6dcc4",
+      "accent": "#ff8a1f",
+      "shape": "box",
+      "door": {
+        "x": -9,
+        "z": -5.5
+      },
+      "interactRadius": 2.5,
+      "props": [
+        "chimney"
+      ]
+    },
+    {
+      "id": "gene_lab",
+      "name": "Gene Lab",
+      "x": 13,
+      "z": -8,
+      "w": 8,
+      "d": 8,
+      "h": 6,
+      "color": "#6a3fb5",
+      "accent": "#5cff7a",
+      "shape": "box",
+      "door": {
+        "x": 9,
+        "z": -4.5
+      },
+      "interactRadius": 2.5,
+      "props": [
+        "helix_on_roof"
+      ]
+    },
+    {
+      "id": "marrow_gym",
+      "name": "Marrow Gym",
+      "x": -13,
+      "z": 8,
+      "w": 9,
+      "d": 9,
+      "h": 3.5,
+      "color": "#e8d9b0",
+      "accent": "#8a8f9a",
+      "shape": "ring",
+      "door": {
+        "x": -8.5,
+        "z": 5.5
+      },
+      "interactRadius": 2.5,
+      "props": [
+        "dumbbells"
+      ]
+    },
+    {
+      "id": "mitochondrion",
+      "name": "Mitochondrion",
+      "x": 13,
+      "z": 8,
+      "w": 9,
+      "d": 7,
+      "h": 4,
+      "color": "#e8872a",
+      "accent": "#ffd23f",
+      "shape": "capsule",
+      "door": {
+        "x": 8.5,
+        "z": 5.5
+      },
+      "interactRadius": 2.5,
+      "props": [
+        "pipes"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "from": "plaza",
+      "to": "bone_forge",
+      "width": 3,
+      "points": [
+        [
+          -4.6,
+          -4.6
+        ],
+        [
+          -9,
+          -5.5
+        ]
+      ]
+    },
+    {
+      "from": "plaza",
+      "to": "gene_lab",
+      "width": 3,
+      "points": [
+        [
+          4.6,
+          -4.6
+        ],
+        [
+          9,
+          -4.5
+        ]
+      ]
+    },
+    {
+      "from": "plaza",
+      "to": "marrow_gym",
+      "width": 3,
+      "points": [
+        [
+          -4.6,
+          4.6
+        ],
+        [
+          -8.5,
+          5.5
+        ]
+      ]
+    },
+    {
+      "from": "plaza",
+      "to": "mitochondrion",
+      "width": 3,
+      "points": [
+        [
+          4.6,
+          4.6
+        ],
+        [
+          8.5,
+          5.5
+        ]
+      ]
+    }
+  ],
+  "rubble": [
+    {
+      "kind": "wall",
+      "x": -4,
+      "z": -13.5,
+      "w": 5,
+      "d": 0.8,
+      "h": 1.4,
+      "rotY": 0.1
+    },
+    {
+      "kind": "wall",
+      "x": 5,
+      "z": -13.8,
+      "w": 5,
+      "d": 0.8,
+      "h": 1.2,
+      "rotY": -0.1
+    },
+    {
+      "kind": "wall",
+      "x": -19,
+      "z": -2,
+      "w": 0.8,
+      "d": 5,
+      "h": 1.4,
+      "rotY": 0
+    },
+    {
+      "kind": "wall",
+      "x": 19,
+      "z": 0,
+      "w": 0.8,
+      "d": 5,
+      "h": 1.2,
+      "rotY": 0
+    },
+    {
+      "kind": "wall",
+      "x": -4,
+      "z": 13.5,
+      "w": 5,
+      "d": 0.8,
+      "h": 1.2,
+      "rotY": -0.1
+    },
+    {
+      "kind": "wall",
+      "x": 6,
+      "z": 13.8,
+      "w": 5,
+      "d": 0.8,
+      "h": 1.4,
+      "rotY": 0.1
+    },
+    {
+      "kind": "rock",
+      "x": -7,
+      "z": -11,
+      "r": 0.8
+    },
+    {
+      "kind": "rock",
+      "x": 8,
+      "z": -10,
+      "r": 0.7
+    },
+    {
+      "kind": "rock",
+      "x": -17,
+      "z": 3,
+      "r": 0.9
+    },
+    {
+      "kind": "rock",
+      "x": 17,
+      "z": 4,
+      "r": 0.8
+    },
+    {
+      "kind": "rock",
+      "x": 2,
+      "z": 12,
+      "r": 0.6
+    }
+  ],
+  "levels": {
+    "note": "L0 ruined: height x0.45, colour desaturated, no accent glow. L1/L2/L3: height x0.7/0.85/1.0, full colour, accent glow grows. Same footprint at every level so collision never changes.",
+    "heightMul": [
+      0.45,
+      0.7,
+      0.85,
+      1.0
+    ],
+    "ruinedColor": "#8a8478",
+    "accentGlow": [
+      0,
+      0.4,
+      0.7,
+      1.0
+    ]
+  },
+  "camera": {
+    "note": "The current CAMERA (y30 z26) crops the 38x29 ground at 16:9. Pull back ~25%: position (0, 37, 32), lookAt (0,0,1), fov 38, and the whole town fits with the buildings readable."
+  }
 }
