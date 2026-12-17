@@ -1,0 +1,15 @@
+{ "id": "spore_lob", "tags": ["germ_attack", "ranged", "lob", "spore"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 0.9, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 0.9 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 0.9 },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.8 } ] },
+    { "name": "throw", "duration": 0.45, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "lob", "time": 1.2, "arc": 3.5, "range": 16, "size": 0.6, "color": "#c9a0ff", "impactSfx": "glob_splat", "vfx": "lob_trail",
+                     "onGround": [ { "type": "shockwave", "targets": "enemies", "tags": ["blast", "spore"], "radius": 2.6, "damage": 10, "knockback": 6, "vfx": "shockwave", "color": "#c9a0ff" },
+                                   { "type": "zone", "radius": 2.6, "duration": 5, "dps": 5, "slow": 0.6, "targets": "enemies", "vfx": "splash", "color": "#9b6fd6" } ] },
+                   { "type": "sfx", "sfx": "lob" } ] },
+    { "name": "recover", "duration": 0.6, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

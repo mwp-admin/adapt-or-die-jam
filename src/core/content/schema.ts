@@ -378,6 +378,55 @@ export const Room = z.strictObject({
 });
 export type RoomDef = z.infer<typeof Room>;
 
+/** One attack a boss may pick: press `slot` when the target is minRange..maxRange away, then rest `gap` s after it ends. */
+export const BossPattern = z.strictObject({
+  slot: z.enum(SLOTS),
+  weight: z.number().positive().default(1),
+  minRange: z.number().min(0).default(0),
+  maxRange: z.number().positive(),
+  gap: z.number().min(0).default(1),
+});
+/**
+ * A boss phase starts when HP drops below `hpBelow` (a fraction; the first phase is 1). `enter` is a slot pressed once on
+ * the change (its skill should out-prioritise attacks and set the `invulnerable` tag for its length). `speedMul` scales moveSpeed.
+ */
+export const BossPhase = z.strictObject({
+  id,
+  hpBelow: z.number().gt(0).max(1),
+  enter: z.enum(SLOTS).optional(),
+  speedMul: z.number().positive().default(1),
+  patterns: z.array(BossPattern).min(1),
+});
+/** data/bosses/*.json: pattern lists and phases for a boss character (`character`, whose input is `{ "ai": "boss", "boss": "<id>" }`). */
+export const Boss = z.strictObject({
+  id,
+  character: id,
+  name: z.string().min(1),
+  phases: z.array(BossPhase).min(1),
+}).check((ctx) => {
+  const b = ctx.value;
+  const fail = (path: (string | number)[], message: string) => ctx.issues.push({ code: 'custom', input: b, path, message });
+  b.phases.forEach((p, i) => {
+    if (i === 0 && p.hpBelow !== 1) fail(['phases', 0, 'hpBelow'], 'the first phase must start at 1');
+    if (i > 0 && p.hpBelow >= b.phases[i - 1]!.hpBelow) fail(['phases', i, 'hpBelow'], 'phase thresholds must fall');
+  });
+});
+export type BossDef = z.infer<typeof Boss>;
+export type BossPhaseDef = z.infer<typeof BossPhase>;
+
+/** data/encounters/<incursion>.json: what fights each room of an incursion. Counts are per wave; `delay` is seconds after the previous wave is cleared (after room start for the first). */
+export const Encounter = z.strictObject({
+  id,
+  rooms: z.array(z.strictObject({
+    waves: z.array(z.strictObject({ delay: z.number().min(0).default(1), spawn: z.record(id, z.number().int().positive()) })).min(1),
+  })).min(1),
+  boss: id,
+  /** per difficulty step above 1: +this fraction of germ HP and of germ count */
+  hpMulPerDifficulty: z.number().min(0).default(0),
+  countMulPerDifficulty: z.number().min(0).default(0),
+});
+export type EncounterDef = z.infer<typeof Encounter>;
+
 export const Arena = z.strictObject({ id: z.literal('arena'), radius: z.number().positive() });
 
 export const Dna = z.strictObject({

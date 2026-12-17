@@ -1,0 +1,13 @@
+{ "id": "spore_slam", "tags": ["germ_attack", "melee", "blast"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 5, "arc": 360, "color": "#c9a0ff" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.6 } ] },
+    { "name": "slam", "duration": 0.3, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "shockwave", "targets": "enemies", "tags": ["blast", "spore"], "radius": 5, "damage": 16, "knockback": 10, "vfx": "shockwave", "color": "#c9a0ff" },
+                   { "type": "shake", "amount": 0.5 }, { "type": "sfx", "sfx": "slam" } ] },
+    { "name": "recover", "duration": 0.7, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

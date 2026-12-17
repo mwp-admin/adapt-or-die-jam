@@ -1,0 +1,5 @@
+{ "id": "lungs", "boss": "spore_queen", "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25,
+  "rooms": [
+    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 3 } }, { "delay": 1.5, "spawn": { "chaser": 2, "spitter": 1 } } ] },
+    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 2, "spitter": 2 } }, { "delay": 1.5, "spawn": { "bloater": 2, "spitter": 1 } } ] },
+    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 3, "bloater": 1 } }, { "delay": 1.5, "spawn": { "spitter": 2, "bloater": 2 } } ] } ] }

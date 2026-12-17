@@ -8,6 +8,7 @@ import { PhysicsWorld } from '../physics/World';
 import { CONTENT as FIXTURES, DT, makeBody, makeCombat, makeRegistry } from '../testkit';
 import { spawnGerm } from './spawnGerm';
 import './brains';
+import './boss';
 
 /** The fixtures (tuning, player, shared skills) with data/ laid over them. */
 export const DATA = loadContent({ ...readDataDir('src/core/fixtures'), ...readDataDir('data') }).content!;

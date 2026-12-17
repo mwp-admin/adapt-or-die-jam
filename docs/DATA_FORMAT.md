@@ -181,6 +181,19 @@ The real files are in `data/adaptations/` (Gale). None of them needs adaptation-
 - **Effects:** `swing`, `projectile` (count/spread/chain/pierce), `shockwave`, `ring`, `status`, `damageSelf`, `shake`, `hitstop`. (ivy: look + feel; rex: stats + mods + events)
 - **AI brains:** `chaser`, `spitter` (ivy). AI presses slots like a player.
 
+## Bosses and encounters (vex)
+
+`data/bosses/<id>.json` — a boss is a normal character (`input: { "ai": "boss", "boss": "<id>" }`, slots hold its attacks) plus this file:
+```
+{ "id", "character", "name",
+  "phases": [ { "id", "hpBelow": 1, "enter"?: "dash", "speedMul": 1,
+                "patterns": [ { "slot": "primary", "weight": 3, "minRange": 5, "maxRange": 18, "gap": 1.4 } ] } ] }
+```
+The `boss` brain waits 1 s at the start, then repeatedly: picks a pattern by `weight` among those whose `minRange..maxRange` holds the distance to the target, presses its `slot`, and rests `gap` s after the action ends (the player's punish window). With none in range it walks in (beyond 80% of its shortest reach) or backs off. A phase starts when HP falls below `hpBelow` (first phase = 1, thresholds fall); `enter` is a slot pressed once, which should have a high `priority` and the `invulnerable` tag so it cuts in as a roar; `speedMul` scales `moveSpeed`. Loader checks: character exists, every slot is on it, thresholds fall.
+Events on the boss's `ch.events` for the HUD: `bossStart | bossHp | bossPhase | bossDead` `{ name, hp, max, phase }`.
+
+`data/encounters/<incursion>.json`: `{ id, boss, hpMulPerDifficulty, countMulPerDifficulty, rooms: [ { waves: [ { delay, spawn: { "<germ id>": count } } ] } ] }`. `delay` = seconds after the previous wave is dead (after room start for the first). Difficulty d scales germ HP by 1 + hpMul x (d-1) and counts likewise (min 1). `EncounterRunner(def, roomIndex | 'boss', { points, minDist, tell, difficulty })` (src/game/encounter) turns that into `telegraph` / `spawn` commands: call `update(dt, aliveCount, playerPos)` each tick; spawns happen `tell` s after their telegraph, at a room spawn point >= `minDist` from the player (else the farthest). `cleared` is true when every wave has spawned and died.
+
 ## 10. Code API (TypeScript, for ivy + kai)
 ```ts
 // content

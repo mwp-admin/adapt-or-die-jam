@@ -108,7 +108,7 @@ describe('loadContent: errors name file, path and reason', () => {
 
   it('files outside the known folders are errors', () => {
     expect(messages(withFile('weapons/x.json', { id: 'x' }))).toEqual([
-      'data/weapons/x.json: unexpected file: use characters/, skills/, adaptations/, rooms/, tuning/ or config.json',
+      'data/weapons/x.json: unexpected file: use characters/, skills/, adaptations/, rooms/, bosses/, encounters/, tuning/ or config.json',
     ]);
   });
 });

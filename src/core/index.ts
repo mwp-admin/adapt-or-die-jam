@@ -2,7 +2,7 @@
 export { ActionController, type Action, type EndReason, type StartOptions } from './actions';
 export { Character, Component, OverrideStack, Scope, type CharacterEvents, type Ctor } from './character';
 export { ContentStore, formatError, loadContent, type Content, type ContentError, type LoadOptions } from './content/loader';
-export type { AdaptationDef, CharacterDef, ConfigDef, EffectDef, RoomDef, SkillDef, SlotDef, SlotName, StateDef, Tuning } from './content/schema';
+export type { AdaptationDef, BossDef, BossPhaseDef, CharacterDef, ConfigDef, EffectDef, EncounterDef, RoomDef, SkillDef, SlotDef, SlotName, StateDef, Tuning } from './content/schema';
 export { missingBehaviours } from './content/behaviours';
 export { Emitter } from './events';
 export { num, type NumValue, type Vars } from './expr';

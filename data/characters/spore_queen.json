@@ -1,0 +1,9 @@
+{ "id": "spore_queen",
+  "tags": ["germ", "boss", "fungus"],
+  "team": "germ",
+  "input": { "ai": "boss", "boss": "spore_queen" },
+  "model": { "shape": "capsule", "color": "#c9a0ff", "radius": 1.3, "body": { "kind": "sphere" } },
+  "stats": { "maxHp": 320, "moveSpeed": 2.2, "accel": 10, "gravity": 30, "size": 1, "poise": 999 },
+  "slots": { "primary": { "tap": ["spore_volley"] }, "secondary": { "tap": ["spore_slam"] }, "special": { "tap": ["spore_lob"] }, "dash": { "tap": ["spore_roar"] } },
+  "reactions": { "death": "die" },
+  "dna": 30, "dnaTags": ["spore", "projectile"] }

@@ -1,0 +1,11 @@
+{ "id": "spore_roar", "tags": ["germ_attack", "roar"], "priority": 9, "cooldown": 0,
+  "states": [
+    { "name": "roar", "duration": 1.4, "steer": 0, "face": "lock",
+      "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.4 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.4, "radius": 7, "arc": 360, "color": "#ffffff" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.5 } ] },
+    { "name": "blast", "duration": 0.4, "steer": 0, "face": "lock",
+      "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "shockwave", "targets": "enemies", "tags": ["blast"], "radius": 7, "damage": 6, "knockback": 14, "vfx": "shockwave", "color": "#ffffff" },
+                   { "type": "shake", "amount": 0.7 }, { "type": "sfx", "sfx": "slam", "pitch": 0.7 } ] } ] }

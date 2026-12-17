@@ -1,0 +1,14 @@
+{ "id": "spore_volley", "tags": ["germ_attack", "ranged", "spore"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 14, "arc": 50, "color": "#c9a0ff" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
+    { "name": "shoot", "duration": 0.5, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "tags": ["spore"], "damage": 8, "count": 5, "spread": 12, "speed": 7, "size": 0.45, "range": 16, "color": "#c9a0ff", "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.7 } ] },
+    { "name": "recover", "duration": 0.5, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

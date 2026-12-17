@@ -10,7 +10,7 @@ import { attachBrain } from './brains';
 export function spawnGerm(def: CharacterDef, store: LiveContent, registry: Registry, world: PhysicsWorld, at: Vector3, combat: CombatWorld): Body {
   const input = new AIInput();
   const body = spawnCharacter(def, store, registry, input, world, at, combat);
-  attachBrain(input, body.ch, def, combat);
+  attachBrain(input, body.ch, def, combat, { content: () => store.content });
   combat.add(body.ch);
   return body;
 }

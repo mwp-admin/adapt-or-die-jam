@@ -2,8 +2,8 @@
 // Bad data never half-loads: loadContent returns content only when there are no errors.
 import type { z } from 'zod';
 import {
-  Adaptation, Character, Config, Room, Skill, TUNING,
-  type AdaptationDef, type CharacterDef, type ConfigDef, type EffectDef, type RoomDef, type SkillDef, type Tuning,
+  Adaptation, Boss, Character, Config, Encounter, Room, Skill, TUNING,
+  type AdaptationDef, type BossDef, type CharacterDef, type ConfigDef, type EffectDef, type EncounterDef, type RoomDef, type SkillDef, type Tuning,
 } from './schema';
 
 export interface ContentError {
@@ -19,6 +19,8 @@ export interface Content {
   skills: Map<string, SkillDef>;
   adaptations: Map<string, AdaptationDef>;
   rooms: Map<string, RoomDef>;
+  bosses: Map<string, BossDef>;
+  encounters: Map<string, EncounterDef>;
 }
 
 export interface LoadOptions {
@@ -26,7 +28,7 @@ export interface LoadOptions {
   effectTypes?: Iterable<string>;
 }
 
-type Folder = 'characters' | 'skills' | 'adaptations' | 'rooms' | 'tuning' | 'config';
+type Folder = 'characters' | 'skills' | 'adaptations' | 'rooms' | 'bosses' | 'encounters' | 'tuning' | 'config';
 const MAX_EXTENDS_DEPTH = 3;
 
 export function formatError(e: ContentError): string {
@@ -40,16 +42,16 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
 
   // 1. Sort files into folders, check ids match file names.
   const raw: Record<Folder, Map<string, { file: string; data: unknown }>> = {
-    characters: new Map(), skills: new Map(), adaptations: new Map(), rooms: new Map(), tuning: new Map(), config: new Map(),
+    characters: new Map(), skills: new Map(), adaptations: new Map(), rooms: new Map(), bosses: new Map(), encounters: new Map(), tuning: new Map(), config: new Map(),
   };
   for (const [fullPath, data] of Object.entries(files)) {
     const rel = fullPath.replace(/^.*?data\//, '');
     if (rel.startsWith('meta/')) continue; // town/economy data: src/meta loads it
     const file = `data/${rel}`;
-    const m = /^(?:(characters|skills|adaptations|rooms|tuning)\/)?([^/]+)\.json$/.exec(rel);
+    const m = /^(?:(characters|skills|adaptations|rooms|bosses|encounters|tuning)\/)?([^/]+)\.json$/.exec(rel);
     const folder = (m?.[1] ?? (m?.[2] === 'config' ? 'config' : undefined)) as Folder | undefined;
     if (!m || !folder) {
-      err(file, '', 'unexpected file: use characters/, skills/, adaptations/, rooms/, tuning/ or config.json');
+      err(file, '', 'unexpected file: use characters/, skills/, adaptations/, rooms/, bosses/, encounters/, tuning/ or config.json');
       continue;
     }
     const name = m[2]!;
@@ -93,6 +95,17 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
     if (def) rooms.set(name, def);
   }
 
+  const bosses = new Map<string, BossDef>();
+  for (const [name, { file, data }] of raw.bosses) {
+    const def = parse(Boss, file, data);
+    if (def) bosses.set(name, def);
+  }
+  const encounters = new Map<string, EncounterDef>();
+  for (const [name, { file, data }] of raw.encounters) {
+    const def = parse(Encounter, file, data);
+    if (def) encounters.set(name, def);
+  }
+
   const configRaw = raw.config.get('config');
   const config = configRaw ? parse(Config, configRaw.file, configRaw.data) : Config.parse({ id: 'config' });
 
@@ -134,6 +147,29 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
       }
     });
     checkRankArrays(ad, ad.maxRank, '', (path, msg) => err(file, path, msg));
+  }
+  const charRef = (file: string, path: string, ref: string) => {
+    if (!characters.has(ref) && !raw.characters.has(ref)) err(file, path, `unknown character "${ref}"`);
+  };
+  for (const [name, b] of bosses) {
+    const file = raw.bosses.get(name)!.file;
+    charRef(file, 'character', b.character);
+    const ch = characters.get(b.character);
+    const slots = ch ? Object.keys(ch.slots) : null;
+    b.phases.forEach((ph, i) => {
+      const check = (path: string, slot: string) => {
+        if (slots && !slots.includes(slot)) err(file, `phases[${i}].${path}`, `character "${b.character}" has no "${slot}" slot`);
+      };
+      if (ph.enter) check('enter', ph.enter);
+      ph.patterns.forEach((p, j) => check(`patterns[${j}].slot`, p.slot));
+    });
+  }
+  for (const [name, e] of encounters) {
+    const file = raw.encounters.get(name)!.file;
+    if (!bosses.has(e.boss) && !raw.bosses.has(e.boss)) err(file, 'boss', `unknown boss "${e.boss}"`);
+    e.rooms.forEach((room, i) => room.waves.forEach((w, j) => {
+      for (const who of Object.keys(w.spawn)) charRef(file, `rooms[${i}].waves[${j}].spawn.${who}`, who);
+    }));
   }
   if (tuning.waves) {
     tuning.waves.list.forEach((wave, i) => {
@@ -193,7 +229,7 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
   }
 
   if (errors.length > 0 || !config) return { content: null, errors };
-  return { content: { config, tuning: tuning as Tuning, characters, skills, adaptations, rooms }, errors };
+  return { content: { config, tuning: tuning as Tuning, characters, skills, adaptations, rooms, bosses, encounters }, errors };
 }
 
 /** Deep merge for `extends`: objects by key, arrays by index (`{}` keeps the parent's element). */

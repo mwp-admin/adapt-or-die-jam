@@ -1,12 +1,16 @@
 import { Vector2 } from 'three';
-import { ActionController, type Character, type CharacterDef } from '../../core';
+import { ActionController, type Character, type CharacterDef, type Content } from '../../core';
 import type { CombatWorld } from '../combat/CombatWorld';
 import type { AIInput } from '../input/AIInput';
 import { RigidbodyComponent } from '../RigidbodyComponent';
 
 /** A brain only writes move/aim and presses buttons: the same slots the player uses. */
 export type Brain = (ai: AIInput, dt: number) => void;
-export type BrainFactory = (self: Character, def: CharacterDef, combat: CombatWorld) => Brain;
+/** What a brain may read besides its own def: the live content (bosses, other characters). */
+export interface BrainContext {
+  content: () => Content;
+}
+export type BrainFactory = (self: Character, def: CharacterDef, combat: CombatWorld, ctx: BrainContext) => Brain;
 
 const brains = new Map<string, BrainFactory>();
 export function registerBrain(name: string, make: BrainFactory): void {
@@ -17,11 +21,11 @@ export function brainNames(): string[] {
 }
 
 /** Wires an AI character's brain from its `input.ai` name; params are read live from the def (hot reload). */
-export function attachBrain(ai: AIInput, self: Character, def: CharacterDef, combat: CombatWorld): void {
+export function attachBrain(ai: AIInput, self: Character, def: CharacterDef, combat: CombatWorld, ctx: BrainContext = { content: () => { throw new Error('this brain needs content: pass a BrainContext'); } }): void {
   if (def.input === 'player') return;
   const make = brains.get(def.input.ai);
   if (!make) throw new Error(`character "${def.id}": no AI brain "${def.input.ai}" (have ${brainNames().join(', ')})`);
-  const think = make(self, def, combat);
+  const think = make(self, def, combat, ctx);
   const stop = new Vector2();
   ai.brain = (a, dt) => {
     if (self.tags.has('dead')) {
