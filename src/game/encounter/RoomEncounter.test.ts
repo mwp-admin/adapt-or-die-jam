@@ -51,7 +51,7 @@ describe('RoomEncounter', () => {
     const s = setup('gut');
     s.enc.start({ enemySpawns: points, bossSpawn: { x: 0, z: -12 }, isBoss: true, index: 3 });
     s.tick(3);
-    expect(s.spawned).toEqual(['gut_maw']);
+    expect(s.spawned).toEqual(['gut_worm']);
     expect(s.enc.alive()).toBe(1);
   });
 
