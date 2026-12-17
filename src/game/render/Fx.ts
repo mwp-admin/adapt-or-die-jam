@@ -9,6 +9,8 @@ export interface FxInfo {
   /** telegraph: the danger zone's size, matching the attack's real hit area */
   radius?: number;
   arc?: number;
+  /** telegraph: a straight lane `radius` long and `width` wide instead of a wedge (line charges) */
+  width?: number;
 }
 
 /** A timed visual with its own cleanup. `t` runs 0..1 over `life`. */
@@ -89,6 +91,31 @@ function outlineGeometry(rad: number, width: number, start: number, steps = 40):
       quad([nx, ny, 0], [-nx, -ny, 0], [x + nx, y + ny, 0], [x - nx, y - ny, 0]);
     }
   }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  return geo;
+}
+
+/** A strip `w` wide (in units of its length) running from the body along local -Y, which the flat rotation lays on the facing. */
+function laneGeometry(w: number): THREE.BufferGeometry {
+  return new THREE.PlaneGeometry(w, 1, 1, 8).translate(0, -0.5, 0);
+}
+
+/** The outline of that strip: four thin quads, `edge` thick. */
+function laneOutline(w: number, edge: number): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const quad = (x0: number, y0: number, x1: number, y1: number) => {
+    const i = pos.length / 3;
+    pos.push(x0, y0, 0, x1, y0, 0, x0, y1, 0, x1, y1, 0);
+    idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
+  };
+  const e = Math.min(edge, w / 3);
+  const h = w / 2;
+  quad(-h, 0, -h + e, -1); // left
+  quad(h - e, 0, h, -1); // right
+  quad(-h, -1 + e, h, -1); // far end
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
@@ -618,12 +645,17 @@ export class Fx {
       new THREE.MeshBasicMaterial({ color, vertexColors, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     // Same wedge as the swing: centred on -Y so the flat rotation lands it on the facing (+Z).
     const start = -Math.PI / 2 - rad / 2;
-    const wedge = new THREE.CircleGeometry(1, 40, start, rad);
-    // radial gradient: the centre vertex is dim, the rim is bright
+    // a lane (`width`) is a unit-length strip on -Y: the fill grows along its length only (scale y), the wedge grows both ways
+    const lane = info.width !== undefined ? Math.min(1, info.width / radius) : 0;
+    const wedge = lane > 0 ? laneGeometry(lane) : new THREE.CircleGeometry(1, 40, start, rad);
+    // radial gradient: the centre vertex is dim, the rim is bright (a lane: dim at the body end, bright at the far end)
     const shade = new Float32Array(wedge.attributes.position!.count * 3);
-    for (let i = 0; i < wedge.attributes.position!.count; i++) shade.fill(i === 0 ? look.fill.core : 1, i * 3, i * 3 + 3);
+    for (let i = 0; i < wedge.attributes.position!.count; i++) {
+      const far = lane > 0 ? Math.min(1, Math.max(look.fill.core, -wedge.attributes.position!.getY(i))) : i === 0 ? look.fill.core : 1;
+      shade.fill(far, i * 3, i * 3 + 3);
+    }
     wedge.setAttribute('color', new THREE.BufferAttribute(shade, 3));
-    const edgeGeo = outlineGeometry(rad, look.edge.width, start);
+    const edgeGeo = lane > 0 ? laneOutline(lane, look.edge.width) : outlineGeometry(rad, look.edge.width, start);
     const zoneMat = basic(look.zone.opacity);
     // a dark underlay: additive red barely shows on the red floor, so the zone darkens it instead
     zoneMat.color.multiplyScalar(look.zone.shade);
@@ -667,7 +699,8 @@ export class Fx {
           mark.live = false;
         }
         follow();
-        fill.scale.setScalar(Math.max(0.001, radius * t));
+        if (lane > 0) fill.scale.set(radius, Math.max(0.001, radius * t), 1);
+        else fill.scale.setScalar(Math.max(0.001, radius * t));
         fillMat.opacity = look.fill.from + (look.fill.to - look.fill.from) * t;
         phase += 2 * Math.PI * (look.edge.hzStart + (look.edge.hzEnd - look.edge.hzStart) * t) * dt;
         edgeMat.opacity = look.edge.min + (look.edge.max - look.edge.min) * (0.5 + 0.5 * Math.sin(phase));

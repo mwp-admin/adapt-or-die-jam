@@ -82,6 +82,14 @@ function effectSchema(n: NumSchema): z.ZodType<EffectDef> {
       trailWidth: z.number().min(0).optional(),
       pitch: n.optional(),
       volume: n.optional(),
+      /** summon: the character id to call */
+      who: id.optional(),
+      /** summon: most of its adds alive at once */
+      cap: n.optional(),
+      /** telegraph vfx: a straight lane this wide (m) instead of a wedge */
+      width: n.optional(),
+      /** hitbox: how far in front of the owner its centre sits */
+      offset: n.optional(),
       /** projectiles: metres a hit germ is dragged toward the owner (germs with poise are not pulled) */
       pull: n.optional(),
       /** engulf: HP the owner gets back, and the fraction of max HP a germ must be at or below to be swallowed */

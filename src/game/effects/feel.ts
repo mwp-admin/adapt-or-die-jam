@@ -29,6 +29,7 @@ export function registerVfx(reg: Registry, combat: CombatWorld): void {
         color: def.color as string | undefined,
         radius: def.radius === undefined ? undefined : num(def.radius as number, ctx.vars),
         arc: def.arc === undefined ? undefined : num(def.arc as number, ctx.vars),
+        width: def.width === undefined ? undefined : num(def.width as number, ctx.vars),
       }),
   });
 }

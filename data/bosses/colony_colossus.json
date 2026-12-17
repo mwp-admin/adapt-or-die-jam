@@ -1,9 +1,9 @@
-{ "id": "colony_colossus", "character": "colony_colossus", "name": "Marrow Colossus",
+{ "id": "colony_colossus", "character": "colony_colossus", "name": "Colony Colossus",
   "phases": [
     { "id": "smash", "hpBelow": 1, "speedMul": 1,
       "patterns": [ { "slot": "primary", "weight": 3, "minRange": 3, "maxRange": 16, "gap": 1.8 },
                     { "slot": "secondary", "weight": 2, "minRange": 0, "maxRange": 5.5, "gap": 1.8 } ] },
-    { "id": "shatter", "hpBelow": 0.5, "enter": "dash", "speedMul": 1.2,
-      "patterns": [ { "slot": "primary", "weight": 3, "minRange": 3, "maxRange": 16, "gap": 1.3 },
-                    { "slot": "secondary", "weight": 2, "minRange": 0, "maxRange": 5.5, "gap": 1.3 },
-                    { "slot": "special", "weight": 3, "minRange": 4, "maxRange": 14, "gap": 1.2 } ] } ] }
+    { "id": "shatter", "hpBelow": 0.5, "enter": "dash", "speedMul": 1.5,
+      "patterns": [ { "slot": "jump", "weight": 3, "minRange": 5, "maxRange": 16, "gap": 1.0 },
+                    { "slot": "primary", "weight": 2, "minRange": 3, "maxRange": 16, "gap": 1.1 },
+                    { "slot": "special", "weight": 2, "minRange": 4, "maxRange": 14, "gap": 1.1 } ] } ] }

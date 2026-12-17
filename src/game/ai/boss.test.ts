@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadContent } from '../../core';
 import { readDataDir } from '../../core/content/readDataDir';
 import { HealthComponent } from '../combat/HealthComponent';
+import { RigidbodyComponent } from '../RigidbodyComponent';
 import { arena, DATA } from './aitestkit';
 import { phaseFor, pickPattern } from './boss';
 import { rollRoom } from '../encounter/roll';
@@ -231,13 +232,45 @@ describe('rolled encounters (GDD 8.3)', () => {
 });
 
 describe('colony colossus', () => {
-  it('phase 1 is smashes and stomps only; bone shards arrive in phase 2; the smash sends rings', () => {
+  const colossus = (dist: number) => {
+    const a = arena();
+    const q = a.add('colony_colossus', 0, dist);
+    const health = q.ch.get(HealthComponent);
+    const adds = () => [...a.fx.combat.characters].filter((c) => c.defId === 'coccus' && c.get(HealthComponent).alive);
+    return { a, q, health, adds };
+  };
+  it('phase 1 is smashes and stomps; phase 2 adds the core\'s ram and the spray; the smash sends rings', () => {
     const b = DATA.bosses.get('colony_colossus')!;
     expect(b.phases).toHaveLength(2);
     expect(b.phases[0]!.patterns.map((p) => p.slot)).toEqual(['primary', 'secondary']);
-    expect(b.phases[1]!.patterns.map((p) => p.slot)).toContain('special');
-    const smash = JSON.stringify(DATA.skills.get('marrow_smash'));
-    expect(smash).toContain('"type":"ring"');
-    expect(DATA.skills.get('marrow_charge')).toBeUndefined();
+    expect(b.phases[1]!.patterns.map((p) => p.slot)).toEqual(expect.arrayContaining(['jump', 'special']));
+    expect(b.phases[1]!.speedMul).toBeGreaterThan(1.3); // the fast core
+    expect(JSON.stringify(DATA.skills.get('colossus_smash'))).toContain('"type":"ring"');
+    expect(JSON.stringify(DATA.skills.get('colossus_ram'))).toContain('"width"'); // a floor lane before the charge
+  });
+  it('phase 2 breaks into coccus packs; they die with the colossus', () => {
+    const { a, q, health, adds } = colossus(8);
+    a.run(0.5);
+    expect(adds()).toHaveLength(0);
+    health.damage(health.hp - health.maxHp * 0.48, { source: a.player.ch, dir: { x: 0, z: 1 }, tags: [] });
+    a.run(3.5); // the burst roar: 1.4 s tell, then the blast calls the packs
+    expect(adds().length).toBeGreaterThanOrEqual(12);
+    expect(adds().length).toBeLessThanOrEqual(14);
+    health.damage(1e6, { source: a.player.ch, dir: { x: 0, z: 1 }, tags: [] });
+    a.run(0.2);
+    expect(adds()).toHaveLength(0);
+    expect(q.ch.get(HealthComponent).alive).toBe(false);
+  });
+  it('summoned germs never appear on top of the player', () => {
+    const { a, q, health } = colossus(8);
+    const at: number[] = [];
+    const inner = a.fx.combat.summoner!;
+    a.fx.combat.summoner = (who, x, z) => (at.push(Math.hypot(x, z)), inner(who, x, z));
+    a.run(0.5);
+    health.damage(health.hp - health.maxHp * 0.48, { source: a.player.ch, dir: { x: 0, z: 1 }, tags: [] });
+    a.run(3.2);
+    expect(q.ch.get(HealthComponent).alive).toBe(true);
+    expect(at.length).toBeGreaterThanOrEqual(12);
+    expect(Math.min(...at)).toBeGreaterThanOrEqual(2.5);
   });
 });

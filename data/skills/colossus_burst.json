@@ -1,4 +1,4 @@
-{ "id": "marrow_roar", "tags": ["germ_attack", "roar"], "priority": 9, "cooldown": 0,
+{ "id": "colossus_burst", "tags": ["germ_attack", "roar"], "priority": 9, "cooldown": 0,
   "states": [
     { "name": "roar", "duration": 1.4, "steer": 0, "face": "lock",
       "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
@@ -8,4 +8,6 @@
     { "name": "blast", "duration": 0.4, "steer": 0, "face": "lock",
       "tags": { "invulnerable": true, "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "shockwave", "targets": "enemies", "tags": ["blast"], "radius": 7.5, "damage": 8, "knockback": 15, "vfx": "shockwave", "color": "#ffffff" },
+                   { "type": "summon", "who": "coccus", "count": 7, "radius": 8, "cap": 14 },
+                   { "type": "summon", "who": "coccus", "count": 7, "radius": 11, "cap": 14 },
                    { "type": "shake", "amount": 0.8 }, { "type": "sfx", "sfx": "slam", "pitch": 0.6 } ] } ] }

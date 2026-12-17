@@ -2,6 +2,7 @@ import { CapsuleGeometry, type Group, Mesh, MeshStandardMaterial, type Perspecti
 import { type Adaptations, type Character, type CharacterDef, SlotController, num } from '../core';
 import { bootGame, type Game } from '../game/boot';
 import type { FeelSink } from '../game/combat/CombatWorld';
+import { spawnGerm } from '../game/ai';
 import { HealthComponent } from '../game/combat/HealthComponent';
 import { stepCharacter } from '../game/combat/HitstopComponent';
 import { MoverComponent } from '../game/MoverComponent';
@@ -50,6 +51,10 @@ export class RunSim {
     this.game = bootGame(look?.feel ?? feel);
     const { store, registry, combat } = this.game;
     look?.attach(this.game, this.world);
+    combat.summoner = (who, x, z) => {
+      const def = store.content.characters.get(who);
+      return def ? spawnGerm(def, store, registry, this.world, new Vector3(x, 0, z), combat).ch : null;
+    };
     const input = new PlayerInput({
       element: view.element,
       cameraYaw: () => 0, // the run camera is fixed, looking down -z

@@ -24,6 +24,7 @@ export function arena() {
   const { registry } = makeRegistry(fx.combat);
   const store = { content: DATA, onChange: () => () => {} };
   const bodies: Body[] = [player];
+  fx.combat.summoner = (who, x, z) => add(who, x, z).ch;
   const add = (id: string, x: number, z: number): Body => {
     const b = spawnGerm(germ(id), store, registry, world, new Vector3(x, 0, z), fx.combat);
     bodies.push(b);

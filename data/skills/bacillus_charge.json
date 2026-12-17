@@ -1,0 +1,16 @@
+{ "id": "bacillus_charge", "tags": ["germ_attack", "melee", "charge"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "aim", "duration": 0.7, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.1 },
+                   { "type": "vfx", "vfx": "swell", "duration": 1.1 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.1, "radius": 12, "width": 2.2, "color": "#ff3030" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
+    { "name": "locked", "duration": 0.4, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "charge", "duration": 0.8, "steer": 0, "face": "lock", "exitOn": ["hitTarget"],
+      "tags": { "velocity": { "forward": 15, "dir": "facing", "hold": true } },
+      "effects": [ { "type": "hitbox", "radius": 1.3, "offset": 0.7, "duration": 0.8, "damage": 16, "knockback": 14, "color": "#ff3030" },
+                   { "type": "shake", "amount": 0.2 }, { "type": "sfx", "sfx": "slam", "pitch": 1.2, "volume": 0.6 } ] },
+    { "name": "recover", "duration": 1.4, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

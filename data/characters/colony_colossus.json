@@ -1,9 +1,10 @@
 { "id": "colony_colossus",
-  "tags": ["germ", "boss", "bone"],
+  "family": "bacteria",
+  "tags": ["germ", "boss", "bacterium"],
   "team": "germ",
   "input": { "ai": "boss", "boss": "colony_colossus" },
-  "model": { "shape": "capsule", "color": "#e8e0c8", "radius": 1.6, "body": { "kind": "sphere" } },
+  "model": { "shape": "capsule", "color": "#4fbf6a", "radius": 1.6, "body": { "kind": "lobed", "lobes": 8, "noise": { "amount": 0.05, "freq": 2 } } },
   "stats": { "maxHp": 450, "moveSpeed": 2.0, "accel": 10, "gravity": 30, "size": 1, "poise": 999 },
-  "slots": { "primary": { "tap": ["marrow_smash"] }, "secondary": { "tap": ["marrow_stomp"] }, "special": { "tap": ["bone_shards"] }, "dash": { "tap": ["marrow_roar"] } },
+  "slots": { "primary": { "tap": ["colossus_smash"] }, "secondary": { "tap": ["colossus_stomp"] }, "special": { "tap": ["colossus_spray"] }, "jump": { "tap": ["colossus_ram"] }, "dash": { "tap": ["colossus_burst"] } },
   "reactions": { "death": "die" },
-  "dna": 40, "dnaTags": ["bone", "blast"] }
+  "dna": 40, "dnaTags": ["blast", "charge"] }

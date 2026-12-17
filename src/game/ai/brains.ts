@@ -64,7 +64,7 @@ export function senseTarget(self: Character, combat: CombatWorld): { dist: numbe
 
 /**
  * Runs at the target and bites when in range. The skill's own cooldown paces the attacks.
- * With `hurlRange` it also throws its `secondary` at a target that is out of bite range but inside `hurlRange`, every `hurlCooldown` s.
+ * With `hurlRange` it also throws its `secondary` at a target between `hurlMinRange` (default 1.3 x the bite range) and `hurlRange`, every `hurlCooldown` s (the bacillus's line charge).
  */
 registerBrain('chaser', (self, def, combat) => {
   let gap = 0;
@@ -80,7 +80,7 @@ registerBrain('chaser', (self, def, combat) => {
     if (t.dist <= range && gap === 0) {
       ai.tap('primary');
       gap = param(def, 'attackCooldown', 1);
-    } else if (t.dist > range * 1.3 && t.dist <= param(def, 'hurlRange', 0) && hurlGap === 0) {
+    } else if (t.dist > param(def, 'hurlMinRange', range * 1.3) && t.dist <= param(def, 'hurlRange', 0) && hurlGap === 0) {
       ai.tap('secondary');
       hurlGap = param(def, 'hurlCooldown', 6);
     }
