@@ -1,0 +1,15 @@
+{ "id": "hypha_spike", "tags": ["germ_attack", "ranged", "spike"], "priority": 0, "cooldown": 2.5,
+  "states": [
+    { "name": "tell", "duration": 0.7, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.05 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.05, "radius": 14, "arc": 9, "color": "#ff9a3c" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.9 } ] },
+    { "name": "lock", "duration": 0.35, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "crack", "duration": 0.25, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "damage": 12, "speed": 17, "size": 0.5, "range": 14, "knockback": 4, "color": "#ff9a3c", "trailLife": 0.8, "trailWidth": 0.9, "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.7 } ] },
+    { "name": "recover", "duration": 0.9, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

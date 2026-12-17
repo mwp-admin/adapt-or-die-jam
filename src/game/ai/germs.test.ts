@@ -9,7 +9,7 @@ const stateOf = (b: { ac: { current: unknown } }) => ((b.ac.current as { state?:
 
 describe('germ data (Fungi + Parasites)', () => {
   it('each loads on a germ brain and has a primary skill', () => {
-    for (const id of ['burrower']) {
+    for (const id of ['burrower', 'hypha']) {
       const d = germ(id);
       expect(d.team).toBe('germ');
       expect(d.slots.primary?.tap?.length).toBeGreaterThan(0);
@@ -55,6 +55,28 @@ describe('burrower', () => {
     a.player.rb.teleport({ x: 0, y: 0, z: -20 } as never);
     a.run(6);
     expect(Math.hypot(b.rb.position.x - a.player.rb.position.x, b.rb.position.z - a.player.rb.position.z)).toBeGreaterThan(3);
+    expect(hp(a.player)).toBe(100);
+  });
+});
+
+describe('hypha', () => {
+  it('stays rooted, telegraphs a full second, then sends a spike line that hurts', () => {
+    const a = arena();
+    const h = a.add('hypha', 0, 10);
+    a.run(0.8);
+    expect(h.rb.position.z).toBeCloseTo(10, 1);
+    expect(hp(a.player)).toBe(100);
+    a.run(2.2);
+    expect(hp(a.player)).toBeLessThan(100);
+    expect(h.rb.position.z).toBeCloseTo(10, 1);
+  });
+
+  it('the spike line misses a cell that stepped out of it', () => {
+    const a = arena();
+    a.add('hypha', 0, 10);
+    a.run(0.9);
+    a.player.rb.teleport({ x: 4, y: 0, z: 0 } as never);
+    a.run(1.5);
     expect(hp(a.player)).toBe(100);
   });
 });

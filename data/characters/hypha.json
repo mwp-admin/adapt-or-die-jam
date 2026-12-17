@@ -1,0 +1,11 @@
+{ "id": "hypha",
+  "tags": ["germ", "fungus", "turret", "ranged"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 13, "attackCooldown": 2.6 },
+  "model": { "shape": "blob", "color": "#e8892b", "radius": 0.6,
+    "body": { "kind": "sphere", "axes": [1, 0.6, 1], "material": { "kind": "matte", "roughness": 0.8 } },
+    "parts": [ { "part": "spikes", "count": 7, "at": "top", "size": 0.22, "length": 1.2, "color": "#ffb25c" } ] },
+  "stats": { "maxHp": 30, "moveSpeed": 0, "accel": 10, "gravity": 30, "size": 1, "poise": 14 },
+  "slots": { "primary": { "tap": ["hypha_spike"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 2, "dnaTags": ["projectile"] }
