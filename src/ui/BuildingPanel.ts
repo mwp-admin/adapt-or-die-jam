@@ -18,6 +18,11 @@ const SLOTS: { kind: SlotKind; title: string }[] = [
   { kind: 'special', title: 'Special skills' },
 ];
 
+/** Runs after the town call, so the call happens whether or not anyone listens. */
+function act(hooks: PanelHooks, kind: 'build' | 'upgrade' | 'equip' | 'denied'): void {
+  hooks.onAction?.(kind);
+}
+
 export function buildingPanel(town: TownView, buildingId: string, close: () => void, hooks: PanelHooks = {}): HTMLElement {
   const b = town.meta.buildings.get(buildingId);
   if (!b) return panelFrame('Unknown building', null, [el('p', { className: 'bad', text: `No building "${buildingId}" in data.` })], close);
@@ -27,7 +32,7 @@ export function buildingPanel(town: TownView, buildingId: string, close: () => v
   const next = town.nextBuildingLevel(b.id);
   const body: HTMLElement[] = [];
 
-  const intro = level === 0 ? 'Ruined. Rebuild it to put it to use.' : (b.levels[level]?.text ?? b.text);
+  const intro = b.levels[level]?.text ?? (level === 0 ? 'Ruined. Rebuild it to put it to use.' : b.text);
   if (intro) body.push(el('p', { className: 'dim', text: intro }));
 
   // Ladder: every level, what it unlocks, where you are.
@@ -47,12 +52,12 @@ export function buildingPanel(town: TownView, buildingId: string, close: () => v
     const missing = town.missing(next.cost);
     const afford = Object.keys(missing).length === 0;
     const label = level === 0 ? 'Build' : 'Upgrade';
-    const act = button(label, () => {
+    const buildBtn = button(label, () => {
       const r = town.upgradeBuilding(b.id);
-      hooks.onAction?.(r.ok ? (level === 0 ? 'build' : 'upgrade') : 'denied');
+      act(hooks, r.ok ? (level === 0 ? 'build' : 'upgrade') : 'denied');
     }, { primary: true, disabled: !afford, key: 'build' });
-    act.dataset.action = 'build';
-    body.push(act);
+    buildBtn.dataset.action = 'build';
+    body.push(buildBtn);
     if (!afford) body.push(el('span', { className: 'hint bad', text: `Missing ${costText(town, missing)}` }));
   } else {
     body.push(el('p', { className: 'good', text: 'Fully upgraded.' }));
@@ -80,7 +85,7 @@ function weaponSection(town: TownView, bid: string, hooks: PanelHooks): HTMLElem
     const reqLevel = w.craft?.level ?? b.levels.findIndex((l) => l.unlocks.includes(`weapon:${id}`));
     items.append(
       itemRow(w.name, owned ? (w.hold ? `Tap: combo · Hold: ${prettyId(w.hold)}` : 'Primary weapon') : `Unlocks at ${b.name} level ${reqLevel}`, owned, [
-        button(equipped ? 'Equipped' : 'Equip', () => hooks.onAction?.(town.equip('weapon', id) ? 'equip' : 'denied'), { disabled: !owned || equipped, on: equipped, key: `equip:weapon:${id}` }),
+        button(equipped ? 'Equipped' : 'Equip', () => act(hooks, town.equip('weapon', id) ? 'equip' : 'denied'), { disabled: !owned || equipped, on: equipped, key: `equip:weapon:${id}` }),
       ]),
     );
   }
@@ -102,7 +107,7 @@ function skillSections(town: TownView, bid: string, hooks: PanelHooks): HTMLElem
       const equipped = town.loadout[kind] === id;
       items.append(
         itemRow(prettyId(id), owned ? (equipped ? 'Equipped for runs' : 'Unlocked') : `Unlocks at ${b.name} level ${lvl}`, owned, [
-          button(equipped ? 'Unequip' : 'Equip', () => hooks.onAction?.(town.equip(kind, equipped ? null : id) ? 'equip' : 'denied'), { disabled: !owned, on: equipped, key: `equip:${kind}:${id}` }),
+          button(equipped ? 'Unequip' : 'Equip', () => act(hooks, town.equip(kind, equipped ? null : id) ? 'equip' : 'denied'), { disabled: !owned, on: equipped, key: `equip:${kind}:${id}` }),
         ]),
       );
     }
@@ -134,7 +139,7 @@ function upgradeSection(town: TownView, bid: string, hooks: PanelHooks): HTMLEle
     const can = !locked && !!nextCost && Object.keys(missing).length === 0;
     const sub = locked ? `Needs ${requirementText(town, u.requires)}` : `${statText(u.stat, u.perLevel)} per level · ${lvl}/${u.levels.length}`;
     const side: HTMLElement[] = nextCost
-      ? [costChips(town, nextCost), button('Buy', () => hooks.onAction?.(town.buyUpgrade(u.id).ok ? 'upgrade' : 'denied'), { primary: true, disabled: !can, key: `buy:${u.id}` })]
+      ? [costChips(town, nextCost), button('Buy', () => act(hooks, town.buyUpgrade(u.id).ok ? 'upgrade' : 'denied'), { primary: true, disabled: !can, key: `buy:${u.id}` })]
       : [el('span', { className: 'good', text: 'Max' })];
     items.append(itemRow(u.name, sub, !locked, side));
   }

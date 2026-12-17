@@ -5,11 +5,14 @@ import { BUILD, buildLabel } from './build';
 import { DebugPanel } from './debug/DebugPanel';
 import { sceneSection } from './debug/sections';
 import { Input } from './input/Input';
+import { SaveStore, type Town, formatMetaError, loadMeta } from './meta';
+import { metaFiles } from './meta/dataFiles';
 import { Prompt } from './ui/Hud';
+import { UiRoot } from './ui/UiRoot';
+import './ui/ui.css';
 import { MapScene } from './scenes/MapScene';
 import { RunScene } from './scenes/RunScene';
 import { TownScene } from './scenes/TownScene';
-import { StaticLevels } from './world/levels';
 
 declare global {
   interface Window {
@@ -24,6 +27,9 @@ declare global {
       go: (id: SceneId, params?: SceneParams) => void;
       /** Debug/tests: set a building's level (0 ruined .. 3) until the real Town drives it. */
       setBuildingLevel: (id: string, level: number) => void;
+      /** The save-backed Town and the UI root (tests, debug panel). */
+      town: Town;
+      ui: UiRoot;
     };
   }
 }
@@ -34,14 +40,26 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 host.appendChild(renderer.domElement);
 
 const input = new Input(renderer.domElement);
-const scenes = new SceneManager({ input, renderer, prompt: new Prompt() });
-const levels = new StaticLevels({ tree: 1 });
-const town = new TownScene(levels);
+const { meta, errors } = loadMeta(metaFiles);
+if (!meta) throw new Error(`data/meta is invalid:\n${errors.map(formatMetaError).join('\n')}`);
+const { town: save } = new SaveStore(localStorage).load(meta);
+const ui = new UiRoot(save);
+const scenes = new SceneManager({ input, renderer, prompt: new Prompt(), town: save, ui });
+const town = new TownScene({ levelOf: (id) => save.buildingLevel(id), onChange: (fn) => save.onChange(fn) });
+// Town interactions open the UI: the Tree is handled by the scene (-> map), the NPC talks, buildings open their panel.
+town.interact.on('interact', (id) => {
+  if (id === 'npc') ui.talk();
+  else if (id !== 'tree') ui.openBuilding(id);
+});
+const syncQuest = () => town.setQuestTarget(ui.questTarget);
+save.onChange(syncQuest);
+syncQuest();
 const run = new RunScene();
 scenes.register(town);
 scenes.register(new MapScene());
 scenes.register(run);
 scenes.go('town');
+if (!save.flag('introSeen')) ui.talk();
 
 document.getElementById('build')!.textContent = buildLabel(BUILD);
 const label = document.getElementById('scene-label')!;
@@ -55,6 +73,7 @@ window.addEventListener('resize', resize);
 resize();
 
 const loop = new FixedLoop(60, (dt) => {
+  input.blocked = ui.blocking;
   scenes.update(dt);
   input.endFrame();
 });
@@ -101,6 +120,11 @@ window.__game = {
     return { x: m.x, z: m.z };
   },
   go: (id, params) => scenes.go(id, params),
-  setBuildingLevel: (id, level) => levels.set(id, level),
+  setBuildingLevel: (id, level) => {
+    save.state.buildings[id] = level;
+    save.changed.emit('change', undefined);
+  },
+  town: save,
+  ui,
   frames: () => frames,
 };

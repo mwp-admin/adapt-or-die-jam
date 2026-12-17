@@ -15,7 +15,7 @@ function fake(id: SceneId, log: string[]): Scene {
 describe('SceneManager', () => {
   it('exits the old scene before entering the new one, at flush time', () => {
     const log: string[] = [];
-    const m = new SceneManager({ input: {} as AppContext['input'], renderer: {} as AppContext['renderer'], prompt: {} as AppContext['prompt'] });
+    const m = new SceneManager({ input: {} as AppContext['input'], renderer: {} as AppContext['renderer'], prompt: {} as AppContext['prompt'], town: {} as AppContext['town'], ui: {} as AppContext['ui'] });
     m.register(fake('town', log));
     m.register(fake('map', log));
     m.go('town');
@@ -28,7 +28,7 @@ describe('SceneManager', () => {
   });
 
   it('rejects an unknown scene', () => {
-    const m = new SceneManager({ input: {} as AppContext['input'], renderer: {} as AppContext['renderer'], prompt: {} as AppContext['prompt'] });
+    const m = new SceneManager({ input: {} as AppContext['input'], renderer: {} as AppContext['renderer'], prompt: {} as AppContext['prompt'], town: {} as AppContext['town'], ui: {} as AppContext['ui'] });
     expect(() => m.go('run')).toThrow(/unknown scene/);
   });
 });

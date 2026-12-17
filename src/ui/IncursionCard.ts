@@ -1,5 +1,5 @@
 // The card on the body map: what an incursion pays and what it throws at you. Pure DOM from data.
-import { lootText, prettyId, requirementText, costText } from './format';
+import { costText, incursionLock, lootText, prettyId } from './format';
 import { el } from './Hud';
 import type { IncursionDef, TownView } from './townApi';
 import { button } from './widgets';
@@ -18,7 +18,8 @@ export function incursionCard(town: TownView, inc: IncursionDef, color: string, 
   const grid = el('div', { className: 'rows' });
   for (const [k, v] of rows) grid.append(el('span', { className: 'k', text: k }), el('span', { text: v }));
 
-  const lock = inc.requires && !town.meets(inc.requires) ? el('div', { className: 'lockbox', text: `Locked: needs ${requirementText(town, inc.requires)}` }) : null;
+  const why = incursionLock(town, inc.id);
+  const lock = why ? el('div', { className: 'lockbox', text: `Locked: needs ${why}` }) : null;
   const goBtn = button(open ? 'Go' : 'Locked', go, { primary: true, disabled: !open, key: 'go' });
   goBtn.dataset.action = 'go';
 

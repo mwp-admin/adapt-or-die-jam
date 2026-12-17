@@ -40,7 +40,8 @@ export class BodyMap {
   private placed: Placed[];
   private off: () => void;
   private keyHandler = (e: KeyboardEvent) => {
-    if ((e.code === 'Enter' || e.code === 'KeyG') && document.activeElement?.tagName !== 'BUTTON') this.go();
+    // Enter on the Go or Back button is theirs; anywhere else (including a focused marker) it means Go.
+    if ((e.code === 'Enter' || e.code === 'KeyG') && !(document.activeElement as HTMLElement | null)?.closest('.btn, .card')) this.go();
   };
 
   constructor(private town: TownView, private onGo: (incursionId: string) => void, private onBack: () => void) {

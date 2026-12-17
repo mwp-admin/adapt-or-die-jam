@@ -5,6 +5,8 @@ export class Input {
   /** Mouse in NDC (-1..1), y up. */
   mouse = { x: 0, y: 0 };
   mouseDown = [false, false, false];
+  /** Set while a panel or dialog is up: movement and key presses read as neutral so the world ignores them. */
+  blocked = false;
 
   constructor(target: HTMLElement, win: Window = window) {
     win.addEventListener('keydown', (e) => {
@@ -27,12 +29,12 @@ export class Input {
   }
 
   held(code: string): boolean {
-    return this.down.has(code);
+    return !this.blocked && this.down.has(code);
   }
 
   /** True once per key press; cleared by endFrame(). */
   justPressed(code: string): boolean {
-    return this.pressed.has(code);
+    return !this.blocked && this.pressed.has(code);
   }
 
   /** Move axis from WASD / arrows, each -1..1, normalised. x = right, y = up the screen. */

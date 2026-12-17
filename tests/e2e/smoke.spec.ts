@@ -21,6 +21,9 @@ test('game boots, renders the town, has no console errors, and the player moves'
   const start = await page.evaluate(() => ({ ...window.__game!.player }));
 
   await canvas.click();
+  // First visit starts with the dying cell's intro, which holds the player still. Esc skips it.
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
   await page.keyboard.down('KeyD');
   await page.waitForTimeout(500);
   await page.keyboard.up('KeyD');

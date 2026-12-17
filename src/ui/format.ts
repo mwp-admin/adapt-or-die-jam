@@ -67,3 +67,15 @@ const STAT_NAMES: Record<string, string> = {
   dashCharges: 'dash charges',
   dnaGain: 'DNA gain',
 };
+
+/** Why an incursion is closed, as "Bloodstream Tree level 1", or null when it's open. Reads `requires` and the building level that lists it. */
+export function incursionLock(town: TownView, id: string): string | null {
+  if (town.incursionOpen(id)) return null;
+  const inc = town.meta.incursions.get(id);
+  if (inc?.requires && !town.meets(inc.requires)) return requirementText(town, inc.requires);
+  for (const b of town.meta.buildings.values()) {
+    const lvl = b.levels.findIndex((l) => l.unlocks.includes(`incursion:${id}`));
+    if (lvl > 0) return `${b.name} level ${lvl}`;
+  }
+  return 'something not built yet';
+}

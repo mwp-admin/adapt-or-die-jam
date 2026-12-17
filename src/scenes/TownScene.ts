@@ -2,6 +2,7 @@ import { Emitter } from '../core/events';
 import { BuildingVisual } from '../world/buildingVisual';
 import { type LevelSource, StaticLevels } from '../world/levels';
 import { type TownModel, buildTownModel } from '../world/townModel';
+import { QuestArrow } from '../ui/QuestArrow';
 import { TreeVisual, buildGround, buildNpc, buildRubble } from '../world/townBuilder';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
 import { type Interactable, nearestInteractable } from './interactables';
@@ -22,6 +23,8 @@ export class TownScene extends BlockoutScene {
   private visuals = new Map<string, BuildingVisual>();
   private tree: TreeVisual | null = null;
   private unsubscribe: (() => void) | null = null;
+  private arrow = new QuestArrow();
+  private questTarget: string | null = null;
 
   constructor(private levels: LevelSource = new StaticLevels({ tree: 1 })) {
     super();
@@ -29,6 +32,12 @@ export class TownScene extends BlockoutScene {
 
   protected background = () => layout.ground.void;
   protected rig = () => CAMERA;
+
+  /** Point the quest arrow at an interactable id ('tree', 'bone_forge', ...), or null to hide it (nova's UI). */
+  setQuestTarget(id: string | null): void {
+    this.questTarget = id;
+    this.arrow.setTarget(this.model.spots.find((s) => s.id === id) ?? null);
+  }
 
   /** Swap in the real Town (or a test source). Takes effect immediately if the scene is live. */
   setLevels(source: LevelSource): void {
@@ -65,6 +74,8 @@ export class TownScene extends BlockoutScene {
         if (s.id === 'tree') this.ctx.go('map');
       },
     }));
+    t.add(this.arrow.group);
+    this.setQuestTarget(this.questTarget);
     this.refreshLevels();
     this.bind();
     this.mover.reset(layout.playerStart.x, layout.playerStart.z);
@@ -79,6 +90,7 @@ export class TownScene extends BlockoutScene {
 
   update(dt: number): void {
     const input = this.ctx.input;
+    this.arrow.update(dt);
     this.mover.step(dt, input.moveAxis(), {
       boxes: this.model.boxes,
       circles: this.model.circles,

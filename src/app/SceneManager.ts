@@ -1,6 +1,8 @@
 import type { WebGLRenderer } from 'three';
 import type { Input } from '../input/Input';
+import type { Town } from '../meta';
 import type { Prompt } from '../ui/Hud';
+import type { UiRoot } from '../ui/UiRoot';
 
 /** What every scene gets: input, the shared canvas size, and a way to switch scene. */
 export interface AppContext {
@@ -8,6 +10,10 @@ export interface AppContext {
   renderer: WebGLRenderer;
   /** The single shared "E: ..." prompt. Scenes clear it on exit. */
   prompt: Prompt;
+  /** The save-backed town: resources, buildings, loadout. Read and write through its methods only. */
+  town: Town;
+  /** Panels, dialog, resource HUD, run summary (nova). */
+  ui: UiRoot;
   go(scene: SceneId, params?: SceneParams): void;
 }
 
