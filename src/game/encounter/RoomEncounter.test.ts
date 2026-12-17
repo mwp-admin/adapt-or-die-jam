@@ -3,11 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { arena, DATA, germ } from '../ai/aitestkit';
 import { spawnGerm } from '../ai/spawnGerm';
 import { HealthComponent } from '../combat/HealthComponent';
+import type { EncounterDef } from '../../core';
 import { RoomEncounter, type EncounterHost } from './RoomEncounter';
 
 const points = [{ x: -10, z: 0 }, { x: 10, z: 0 }, { x: 0, z: 10 }];
 
-function setup(incursion: 'lungs' | 'gut' | 'marrow' = 'lungs', difficulty = 1) {
+/** Hand-authored rooms (the format still works): 6 coccus, then 7 coccus + 1 capsid. */
+const AUTHORED: EncounterDef = {
+  id: 'authored', threat: 1, boss: 'colony_colossus', hpMulPerDifficulty: 0.25, countMulPerDifficulty: 0.25,
+  rooms: [{ waves: [{ delay: 1, spawn: { coccus: 6 } }, { delay: 1.5, spawn: { coccus: 7, capsid: 1 } }] }],
+};
+
+function setup(incursion: 'lungs' | 'gut' | 'marrow' | EncounterDef = AUTHORED, difficulty = 1, extra: { threat?: number; boss?: string } = {}) {
   const a = arena();
   const spawned: string[] = [];
   const telegraphs: string[] = [];
@@ -21,7 +28,8 @@ function setup(incursion: 'lungs' | 'gut' | 'marrow' = 'lungs', difficulty = 1) 
     despawn: (ch) => a.fx.combat.remove(ch),
     player: () => ({ x: 0, z: 0 }),
   };
-  const enc = new RoomEncounter(host, { def: DATA.encounters.get(incursion)!, minDist: 7, tell: 0.8, difficulty, rng: () => 0 });
+  const def = typeof incursion === 'string' ? DATA.encounters.get(incursion)! : incursion;
+  const enc = new RoomEncounter(host, { def, chars: DATA.characters, tune: DATA.tuning.encounter, minDist: 7, tell: 0.8, difficulty, rng: () => 0, ...extra });
   const tick = (seconds: number, each?: () => void) => a.run(seconds, () => { enc.update(1 / 60); each?.(); });
   const killAll = () => { for (const c of a.fx.combat.characters) if (c !== a.player.ch) c.get(HealthComponent).damage(1e6, { source: a.player.ch, dir: { x: 0, z: 1 }, tags: [] }); };
   return { a, enc, spawned, telegraphs, tick, killAll };
@@ -36,7 +44,7 @@ describe('RoomEncounter', () => {
     expect(s.telegraphs.length).toBe(6);
     expect(s.spawned).toHaveLength(0); // still telegraphing
     s.tick(1);
-    expect(s.spawned).toEqual(Array(6).fill('chaser'));
+    expect(s.spawned).toEqual(Array(6).fill('coccus'));
     s.killAll();
     s.tick(0.1);
     expect(s.enc.alive()).toBeGreaterThan(0); // wave 2 still to come
@@ -53,6 +61,25 @@ describe('RoomEncounter', () => {
     s.tick(3);
     expect(s.spawned).toEqual(['gut_worm']);
     expect(s.enc.alive()).toBe(1);
+  });
+
+  it('an encounter without authored rooms rolls them: two families, only germs of the threat\'s tiers', () => {
+    const s = setup('lungs', 1);
+    s.enc.start({ enemySpawns: points, isBoss: false, index: 0 });
+    expect(s.enc.rolledFamilies).toHaveLength(2);
+    s.tick(4);
+    expect(s.spawned.length).toBeGreaterThan(2);
+    for (const who of s.spawned) {
+      expect(germ(who).tier, who).toBeLessThanOrEqual(1);
+      expect(s.enc.rolledFamilies).toContain(germ(who).family);
+    }
+  });
+
+  it('the run can override the boss (rolled per visit)', () => {
+    const s = setup('lungs', 1, { boss: 'gut_worm' });
+    s.enc.start({ enemySpawns: points, bossSpawn: { x: 0, z: -12 }, isBoss: true, index: 3 });
+    s.tick(3);
+    expect(s.spawned).toEqual(['gut_worm']);
   });
 
   it('a room with no spawn points opens at once instead of soft-locking', () => {
@@ -73,11 +100,11 @@ describe('RoomEncounter', () => {
   });
 
   it('difficulty scales germ count and HP', () => {
-    const s = setup('lungs', 3);
+    const s = setup(AUTHORED, 3);
     s.enc.start({ enemySpawns: points, isBoss: false, index: 0 });
     s.tick(3);
     expect(s.spawned.length).toBeGreaterThan(3);
-    const base = germ('chaser').stats.maxHp!;
+    const base = germ('coccus').stats.maxHp!;
     const hp = [...s.a.fx.combat.characters].filter((c) => c !== s.a.player.ch).map((c) => c.get(HealthComponent).maxHp);
     expect(Math.min(...hp)).toBeGreaterThan(base * 0.99);
     expect(hp.some((h) => h > base)).toBe(true);

@@ -12,7 +12,7 @@ function arena(germs: [number, number][]) {
   const world = new PhysicsWorld();
   const fx = makeCombat();
   const p = makeBody(world, new Vector3(0, 0, 0), undefined, fx);
-  const chaser = CONTENT.characters.get('chaser')!;
+  const chaser = CONTENT.characters.get('coccus')!;
   const targets = germs.map(([x, z]) => makeBody(world, new Vector3(x, 0, z), chaser, fx));
   const run = (seconds: number) => {
     for (let i = 0; i < Math.round(seconds / DT); i++) {
@@ -174,9 +174,9 @@ describe('lob_acid (the lobber) and acid_grenade (the finisher)', () => {
   it('the lobber throws at the player, blasts, and leaves a puddle that hurts both', () => {
     const world = new PhysicsWorld();
     const fx = makeCombat();
-    const lobber = makeBody(world, new Vector3(0, 0, 0), CONTENT.characters.get('lobber')!, fx);
+    const lobber = makeBody(world, new Vector3(0, 0, 0), CONTENT.characters.get('puffball')!, fx);
     const player = makeBody(world, new Vector3(0, 0, 9), undefined, fx);
-    const chaser = makeBody(world, new Vector3(1.5, 0, 9), CONTENT.characters.get('chaser')!, fx);
+    const chaser = makeBody(world, new Vector3(1.5, 0, 9), CONTENT.characters.get('coccus')!, fx);
     const bodies = [lobber, player, chaser];
     const run = (s: number) => {
       for (let i = 0; i < Math.round(s / DT); i++) {
@@ -201,7 +201,7 @@ describe('lob_acid (the lobber) and acid_grenade (the finisher)', () => {
     const world = new PhysicsWorld();
     const fx = makeCombat();
     const p = makeBody(world, new Vector3(), undefined, fx);
-    const g = makeBody(world, new Vector3(0, 0, 6), CONTENT.characters.get('chaser')!, fx);
+    const g = makeBody(world, new Vector3(0, 0, 6), CONTENT.characters.get('coccus')!, fx);
     g.ch.get(HealthComponent).hp = 500;
     p.ad.grant('acid_grenade');
     p.input.setAim(p.v2(0, 1));

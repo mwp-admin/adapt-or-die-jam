@@ -37,7 +37,7 @@ describe('RunRenderer in a RunSim', () => {
     sim.render(1, DT);
     expect(look.count).toBe(1);
     const before = scene.children.length;
-    const germ = spawnGerm(store.content.characters.get('chaser')!, store, registry, sim.world, new Vector3(5, 0, 5), combat);
+    const germ = spawnGerm(store.content.characters.get('coccus')!, store, registry, sim.world, new Vector3(5, 0, 5), combat);
     sim.render(1, DT);
     expect(look.count).toBe(2);
     expect(look.viewOf(germ.ch)!.position.x).toBeCloseTo(5);
@@ -51,7 +51,7 @@ describe('RunRenderer in a RunSim', () => {
   it('draws bodies between ticks and animates without throwing for every germ', () => {
     const { sim, look } = setup();
     const { store, registry, combat } = sim.game;
-    for (const id of ['chaser', 'spitter', 'bloater', 'brute', 'lobber', 'gut_worm', 'marrow_colossus', 'spore_queen']) {
+    for (const id of ['coccus', 'capsid', 'toxin_bloater', 'fluke', 'puffball', 'gut_worm', 'colony_colossus', 'spore_queen']) {
       spawnGerm(store.content.characters.get(id)!, store, registry, sim.world, new Vector3(3, 0, 3), combat);
     }
     for (let i = 0; i < 30; i++) {
@@ -64,7 +64,7 @@ describe('RunRenderer in a RunSim', () => {
   it('combat-world shake lands on the camera offset', () => {
     const { sim } = setup();
     const { store, registry, combat } = sim.game;
-    spawnGerm(store.content.characters.get('chaser')!, store, registry, sim.world, new Vector3(2, 0, 0), combat);
+    spawnGerm(store.content.characters.get('coccus')!, store, registry, sim.world, new Vector3(2, 0, 0), combat);
     combat.feel.shake(1);
     sim.render(1, DT);
     expect(sim.shakeOffset!.length()).toBeGreaterThan(0);

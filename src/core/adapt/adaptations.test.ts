@@ -176,7 +176,7 @@ describe('Mitosis + Synapse (mods)', () => {
   it('does not touch what the owner does not own (a germ projectile)', () => {
     const { make, spawned } = setup({ adaptations: ['mitosis', 'synapse'] });
     const player = make('player');
-    const spitter = make('spitter', []);
+    const spitter = make('capsid', []);
     expect(player.ad.rankOf('mitosis')).toBe(1);
     spitter.run('spit');
     spitter.tick(1);
@@ -273,8 +273,8 @@ describe('Procs: events, filters, depth', () => {
   it('Infection: hit on a primary infects the target; kill of an infected germ fires toward the nearest germ', () => {
     const { make, spawned, positions, enemies } = setup({ adaptations: ['infection'] });
     const p = make('player');
-    const g1 = make('chaser', []);
-    const g2 = make('chaser', []);
+    const g1 = make('coccus', []);
+    const g2 = make('coccus', []);
     positions.set(g1.ch, { x: 5, y: 0, z: 0 });
     positions.set(g2.ch, { x: 8, y: 0, z: 0 });
     enemies.push({ ch: g2.ch, pos: positions.get(g2.ch)! });
@@ -294,7 +294,7 @@ describe('Procs: events, filters, depth', () => {
   it('nobody to infect: the kill proc does not fire', () => {
     const { make, spawned } = setup({ adaptations: ['infection'] });
     const p = make('player');
-    const g = make('chaser', []);
+    const g = make('coccus', []);
     g.ch.tags.add('infected');
     p.ch.events.emit('kill', { tags: [], target: g.ch });
     expect(spawned).toHaveLength(0);

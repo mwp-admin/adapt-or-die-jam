@@ -7,21 +7,21 @@
   "spawnTell": 0.8,
   "list": [
     {
-      "chaser": 3
+      "coccus": 3
     },
     {
-      "chaser": 4,
-      "spitter": 1
+      "coccus": 4,
+      "capsid": 1
     },
     {
-      "chaser": 2,
-      "spitter": 2,
-      "bloater": 1
+      "coccus": 2,
+      "capsid": 2,
+      "toxin_bloater": 1
     },
     {
-      "chaser": 5,
-      "spitter": 3,
-      "bloater": 2
+      "coccus": 5,
+      "capsid": 3,
+      "toxin_bloater": 2
     }
   ],
   "afterLast": {

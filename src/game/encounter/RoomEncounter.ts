@@ -1,6 +1,7 @@
-import type { Character, EncounterDef } from '../../core';
+import type { Character, CharacterDef, EncounterDef, EncounterTuningDef } from '../../core';
 import { HealthComponent } from '../combat/HealthComponent';
 import { EncounterRunner, type Point, type SpawnCmd, type TelegraphCmd } from './EncounterRunner';
+import { rollRoom, type RolledWave } from './roll';
 
 /** What the scene gives the encounter so it can put germs in the world (combat world, physics, renderer live there). */
 export interface EncounterHost {
@@ -29,6 +30,11 @@ export interface RoomEncounterOptions {
   minDist: number;
   tell: number;
   difficulty: number;
+  /** germ pool and roll tuning, for encounters without hand-authored rooms (data/tuning/encounter.json) */
+  chars: ReadonlyMap<string, CharacterDef>;
+  tune: EncounterTuningDef;
+  /** overrides the encounter's threat (the incursion knows it) */
+  threat?: number;
   /** the rolled boss for the boss room (default: the encounter file's) */
   boss?: string;
   rng?: () => number;
@@ -37,7 +43,8 @@ export interface RoomEncounterOptions {
 /**
  * One room's fight, wired to the run scene's hooks: `start` on `onRoomStart`, `update(dt)` each tick, `alive()` for
  * `enemiesAlive`, `end()` on `onRoomEnd`. The schedule itself is the EncounterRunner; this only owns the live germs.
- * A boss room runs the boss alone at `bossSpawn`; rooms past the encounter's list reuse its last room.
+ * A boss room runs the boss alone at `bossSpawn`. Rooms come from the encounter's authored list (past its end the last one
+ * repeats), or, when it has none, are rolled from the germ pool: 2 families, only germs of tier <= threat.
  */
 export class RoomEncounter {
   private runner: EncounterRunner | null = null;
@@ -47,15 +54,30 @@ export class RoomEncounter {
 
   start(room: RoomInfo): void {
     this.end();
+    this.rolledFamilies = [];
     const { def } = this.opts;
     const points = room.isBoss ? (room.bossSpawn ? [room.bossSpawn] : room.enemySpawns) : room.enemySpawns;
-    if (points.length === 0 || (!room.isBoss && def.rooms.length === 0)) {
+    if (points.length === 0) {
       this.runner = null; // nowhere to spawn: the room opens at once rather than soft-locking
       return;
     }
-    const at = room.isBoss ? 'boss' : Math.min(room.index, def.rooms.length - 1);
-    this.runner = new EncounterRunner(def, at, { points, minDist: room.isBoss ? 0 : this.opts.minDist, tell: this.opts.tell, difficulty: this.opts.difficulty, ...(this.opts.boss ? { boss: this.opts.boss } : {}), ...(this.opts.rng ? { rng: this.opts.rng } : {}) });
+    this.runner = new EncounterRunner(def, room.isBoss ? 'boss' : this.plan(room.index), { points, minDist: room.isBoss ? 0 : this.opts.minDist, tell: this.opts.tell, difficulty: this.opts.difficulty, ...(this.opts.boss ? { boss: this.opts.boss } : {}), ...(this.opts.rng ? { rng: this.opts.rng } : {}) });
   }
+
+  /** The waves of combat room `index`. */
+  private plan(index: number): RolledWave[] {
+    const { def, rng } = this.opts;
+    if (def.rooms) {
+      const r = def.rooms[Math.min(index, def.rooms.length - 1)]!;
+      return r.waves.map((w) => ({ delay: w.delay, spawn: w.spawn }));
+    }
+    const roll = rollRoom(this.opts.chars, this.opts.tune, { threat: this.opts.threat ?? def.threat, room: index, ...(rng ? { rng } : {}) });
+    this.rolledFamilies = roll.families;
+    return roll.waves;
+  }
+
+  /** The families the current room was rolled with (empty for authored rooms and boss rooms). */
+  rolledFamilies: readonly string[] = [];
 
   update(dt: number): void {
     const r = this.runner;

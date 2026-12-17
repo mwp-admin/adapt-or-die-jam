@@ -1,4 +1,5 @@
-{ "id": "lobber",
+{ "id": "puffball",
+  "family": "fungus", "tier": 1, "encounter": {"cost": 3, "weight": 2, "cap": 3},
   "tags": ["germ", "bacterium"],
   "team": "germ",
   "input": { "ai": "spitter", "minRange": 7, "maxRange": 12, "walkTime": 2.5, "leash": 15, "attackCooldown": 3.6 },

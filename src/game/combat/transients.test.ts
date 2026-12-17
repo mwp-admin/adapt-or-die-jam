@@ -11,7 +11,7 @@ function arena(germs: [number, number][]) {
   const world = new PhysicsWorld();
   const fx = makeCombat();
   const p = makeBody(world, new Vector3(0, 0, 0), undefined, fx);
-  const chaser = CONTENT.characters.get('chaser')!;
+  const chaser = CONTENT.characters.get('coccus')!;
   const targets = germs.map(([x, z]) => makeBody(world, new Vector3(x, 0, z), chaser, fx));
   const run = (seconds: number) => {
     for (let i = 0; i < Math.round(seconds / DT); i++) {

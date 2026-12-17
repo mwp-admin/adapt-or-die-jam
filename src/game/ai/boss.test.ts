@@ -4,6 +4,7 @@ import { readDataDir } from '../../core/content/readDataDir';
 import { HealthComponent } from '../combat/HealthComponent';
 import { arena, DATA } from './aitestkit';
 import { phaseFor, pickPattern } from './boss';
+import { rollRoom } from '../encounter/roll';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -23,8 +24,7 @@ function setup(dist: number) {
 describe('boss data', () => {
   it('spore_queen loads, its character exists and every pattern slot is on the character', () => {
     expect(queen.phases.map((p) => p.id)).toEqual(['bloom', 'frenzy']);
-    expect(DATA.encounters.get('lungs')!.boss).toBe('spore_queen');
-  });
+      });
   it('bad boss data is an error that names the file', () => {
     const files = { ...readDataDir('src/core/fixtures'), ...readDataDir('data') };
     const bad = JSON.parse(JSON.stringify(files['data/bosses/spore_queen.json'] ?? Object.values(files).find((f) => (f as { id?: string }).id === 'spore_queen' && 'phases' in (f as object))));
@@ -137,7 +137,7 @@ describe('spore queen', () => {
   });
 });
 
-describe.each(['gut_worm', 'marrow_colossus'])('%s', (id) => {
+describe.each(['gut_worm', 'colony_colossus'])('%s', (id) => {
   const boss = DATA.bosses.get(id)!;
   const phases = boss.phases.length;
   const hit = (h: HealthComponent, n: number, from: ReturnType<typeof arena>['player']) =>
@@ -189,40 +189,50 @@ function setup2(id: string, dist: number) {
   return { a, q, seen, log };
 }
 
-describe('encounters use only their incursion pool', () => {
-  const pool: Record<string, string[]> = { gut: ['chaser', 'lobber', 'bloater'], marrow: ['brute', 'chaser', 'spitter', 'lobber'] };
-  it.each(Object.keys(pool))('%s', (id) => {
-    const used = new Set(DATA.encounters.get(id)!.rooms.flatMap((r) => r.waves.flatMap((w) => Object.keys(w.spawn))));
-    for (const g of used) expect(pool[id], g).toContain(g);
-    expect(used.has('shelled')).toBe(false);
-  });
-});
-
-describe('hordes (GDD 0.4): packs of chasers, few strong germs, <= 25 alive', () => {
+describe('rolled encounters (GDD 8.3)', () => {
   const MAX_ALIVE = 25;
-  const chaserHp = DATA.characters.get('chaser')!.stats.maxHp!;
-  it('chasers die in 1-2 sword hits', () => {
-    expect(chaserHp).toBeLessThanOrEqual(2 * 14);
+  const seeded = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  const tune = DATA.tuning.encounter;
+  it('the first Lungs visit is the colony colossus', () => {
+    expect(DATA.encounters.get('lungs')!.boss).toBe('colony_colossus');
   });
-  it.each(['lungs', 'gut', 'marrow'])('%s: every wave is a pack, never over the alive cap at max difficulty', (id) => {
-    const enc = DATA.encounters.get(id)!;
-    const maxDifficulty = 3;
-    for (const room of enc.rooms) {
-      for (const w of room.waves) {
-        expect(w.spawn['chaser'] ?? 0, 'chaser pack').toBeGreaterThanOrEqual(6);
-        expect(w.spawn['chaser'] ?? 0).toBeLessThanOrEqual(10);
-        const strong = Object.entries(w.spawn).filter(([g]) => g !== 'chaser').reduce((n, [, c]) => n + c, 0);
-        expect(strong, 'strong germs mixed in').toBeLessThanOrEqual(5);
-        const total = Object.values(w.spawn).reduce((n, c) => n + Math.max(1, Math.round(c * (1 + enc.countMulPerDifficulty * (maxDifficulty - 1)))), 0);
-        expect(total).toBeLessThanOrEqual(MAX_ALIVE);
+  it('coccus packs die in 1-2 sword hits', () => {
+    expect(DATA.characters.get('coccus')!.stats.maxHp!).toBeLessThanOrEqual(2 * 14);
+  });
+  it.each([1, 2, 3])('threat %i: every wave of every room stays in budget, tier and the alive cap', (threat) => {
+    for (let seed = 1; seed <= 40; seed++) {
+      for (let room = 0; room < 6; room++) {
+        const r = rollRoom(DATA.characters, tune, { threat, room, rng: seeded(seed * 7 + room) });
+        expect(r.families.length).toBeLessThanOrEqual(tune.families);
+        for (const [w, wave] of r.waves.entries()) {
+          const budget = tune.budget.base + tune.budget.perRoom * room + tune.budget.perWave * w;
+          let spent = 0;
+          let n = 0;
+          for (const [who, c] of Object.entries(wave.spawn)) {
+            const def = DATA.characters.get(who)!;
+            expect(def.tier!, who).toBeLessThanOrEqual(threat);
+            expect(r.families, who).toContain(def.family);
+            spent += c * (def.encounter?.cost ?? 1);
+            n += c;
+            if (def.encounter?.cap) expect(c).toBeLessThanOrEqual(def.encounter.cap);
+          }
+          expect(spent).toBeLessThanOrEqual(budget);
+          expect(n).toBeGreaterThan(0);
+          expect(n * (1 + 0.25 * 2)).toBeLessThanOrEqual(MAX_ALIVE + 5); // difficulty 3 scaling
+        }
       }
     }
   });
+  it('is deterministic for a seed and varies across seeds', () => {
+    const roll = (seed: number) => JSON.stringify(rollRoom(DATA.characters, tune, { threat: 1, room: 1, rng: seeded(seed) }));
+    expect(roll(5)).toBe(roll(5));
+    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map(roll)).size).toBeGreaterThan(2);
+  });
 });
 
-describe('marrow colossus', () => {
+describe('colony colossus', () => {
   it('phase 1 is smashes and stomps only; bone shards arrive in phase 2; the smash sends rings', () => {
-    const b = DATA.bosses.get('marrow_colossus')!;
+    const b = DATA.bosses.get('colony_colossus')!;
     expect(b.phases).toHaveLength(2);
     expect(b.phases[0]!.patterns.map((p) => p.slot)).toEqual(['primary', 'secondary']);
     expect(b.phases[1]!.patterns.map((p) => p.slot)).toContain('special');

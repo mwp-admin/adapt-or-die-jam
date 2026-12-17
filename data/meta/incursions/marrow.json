@@ -9,13 +9,13 @@
     "pillar_lanes"
   ],
   "enemies": [
-    "brute",
-    "chaser",
-    "spitter",
-    "lobber"
+    "fluke",
+    "coccus",
+    "capsid",
+    "puffball"
   ],
   "bosses": [
-    "marrow_colossus",
+    "colony_colossus",
     "spore_queen",
     "gut_worm"
   ],

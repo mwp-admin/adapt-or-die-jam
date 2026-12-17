@@ -1,6 +1,1 @@
-{ "id": "marrow", "boss": "marrow_colossus", "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25,
-  "rooms": [
-    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 6, "brute": 1 } }, { "delay": 1.5, "spawn": { "chaser": 6, "spitter": 2, "brute": 1 } } ] },
-    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 7, "lobber": 1 } }, { "delay": 1.5, "spawn": { "chaser": 6, "brute": 2, "spitter": 1 } } ] },
-    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 8, "brute": 1, "spitter": 2 } }, { "delay": 1.5, "spawn": { "chaser": 7, "brute": 2, "lobber": 2 } } ] },
-    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 8, "brute": 2, "lobber": 1 } }, { "delay": 1.5, "spawn": { "chaser": 8, "brute": 2, "spitter": 2, "lobber": 1 } } ] } ] }
+{ "id": "marrow", "boss": "colony_colossus", "threat": 3, "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25 }

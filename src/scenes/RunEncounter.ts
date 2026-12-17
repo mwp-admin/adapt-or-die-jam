@@ -53,7 +53,8 @@ export class RunEncounter {
       despawn: (ch) => this.scene.despawn(ch),
       player: () => this.scene.playerState() ?? { x: 0, z: 0 },
     };
-    this.enc = new RoomEncounter(host, { def, minDist: spawnMinDist, tell: spawnTell, difficulty: this.difficulty, ...(this.boss ? { boss: this.boss } : {}), ...(this.rng ? { rng: this.rng } : {}) });
+    const { characters, tuning } = this.store.content;
+    this.enc = new RoomEncounter(host, { def, chars: characters, tune: tuning.encounter, minDist: spawnMinDist, tell: spawnTell, difficulty: this.difficulty, threat: this.difficulty, ...(this.boss ? { boss: this.boss } : {}), ...(this.rng ? { rng: this.rng } : {}) });
     this.enc.start(room);
   }
 
@@ -94,7 +95,7 @@ export class RunEncounter {
     const mat = () => new MeshBasicMaterial({ color: '#ff5a4a', transparent: true, opacity: 0.55, side: DoubleSide, depthWrite: false });
     group.add(new Mesh(this.ring, mat()), new Mesh(this.disc, mat()));
     group.position.set(cmd.x, 0.05, cmd.z);
-    group.scale.setScalar(cmd.who === (this.boss ?? this.store.content.encounters.get(this.incursion)?.boss) ? 2.2 : 0.9);
+    group.scale.setScalar(this.store.content.characters.get(cmd.who)?.tags.includes('boss') ? 2.2 : 0.9);
     this.layer.add(group);
     this.markers.push({ group, age: 0, tell: Math.max(cmd.tell, 0.01) });
   }

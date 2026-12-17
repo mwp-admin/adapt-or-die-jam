@@ -2,16 +2,16 @@
   "_note": "Block-out kit colours (pix). Hex strings; use the same value everywhere (3D mesh, HUD swatch, particles). Flat, readable, one strong hue per thing.",
   "player": { "body": "#f4fbff", "accent": "#35e0ff" },
   "germs": {
-    "chaser": "#e5484d",
-    "spitter": "#9be22b",
-    "lobber": "#e8b923",
-    "brute": "#8a3ffc",
-    "bloater": "#ff5fa8"
+    "coccus": "#5be37a",
+    "capsid": "#b65cff",
+    "puffball": "#ff9a3d",
+    "fluke": "#a8553a",
+    "toxin_bloater": "#c8e83a"
   },
   "bosses": {
     "spore_queen": "#5ad1c4",
     "gut_worm": "#d9822b",
-    "marrow_colossus": "#d8d2bd"
+    "colony_colossus": "#d8d2bd"
   },
   "resources": {
     "oxygen": "#6fc3ff",

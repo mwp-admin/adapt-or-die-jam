@@ -1,4 +1,5 @@
 import type { EncounterDef } from '../../core';
+import type { RolledWave } from './roll';
 
 export interface Point {
   x: number;
@@ -40,15 +41,15 @@ export interface RunnerOptions {
 }
 
 /** Germ count at a difficulty: +`countMulPerDifficulty` of the base per step above 1, at least 1. */
-export function scaledCount(def: EncounterDef, base: number, difficulty: number): number {
+export function scaledCount(def: Pick<EncounterDef, 'countMulPerDifficulty'>, base: number, difficulty: number): number {
   return Math.max(1, Math.round(base * (1 + def.countMulPerDifficulty * Math.max(0, difficulty - 1))));
 }
-export function hpMulFor(def: EncounterDef, difficulty: number): number {
+export function hpMulFor(def: Pick<EncounterDef, 'hpMulPerDifficulty'>, difficulty: number): number {
   return 1 + def.hpMulPerDifficulty * Math.max(0, difficulty - 1);
 }
 
 /**
- * The spawn schedule of one room of an encounter (`data/encounters/<incursion>.json`), as plain data in, commands out.
+ * The spawn schedule of one room (the `waves` rolled or authored for it, or `'boss'`), as plain data in, commands out.
  * Waves: the first starts `delay` s after the room starts; each next one `delay` s after the previous wave is dead. Every
  * germ is telegraphed for `tell` s before it spawns, so nothing appears on top of the player. `room: 'boss'` runs the boss alone.
  * Call `update(dt, alive, player)` each tick with the number of this room's germs still alive; it returns what to do now.
@@ -62,12 +63,12 @@ export class EncounterRunner {
   private readonly hpMul: number;
   private bossDone = false;
 
-  constructor(readonly def: EncounterDef, readonly room: number | 'boss', private readonly opts: RunnerOptions) {
+  constructor(readonly def: Pick<EncounterDef, 'id' | 'boss' | 'hpMulPerDifficulty' | 'countMulPerDifficulty'>, readonly plan: readonly RolledWave[] | 'boss', private readonly opts: RunnerOptions) {
     if (opts.points.length === 0) throw new Error(`encounter "${def.id}": room has no spawn points`);
-    if (room !== 'boss' && !def.rooms[room]) throw new Error(`encounter "${def.id}": no room ${room} (has ${def.rooms.length})`);
+    if (plan !== 'boss' && plan.length === 0) throw new Error(`encounter "${def.id}": room has no waves`);
     this.rng = opts.rng ?? Math.random;
     this.hpMul = hpMulFor(def, opts.difficulty);
-    this.timer = room === 'boss' ? 1 : def.rooms[room]!.waves[0]!.delay;
+    this.timer = plan === 'boss' ? 1 : plan[0]!.delay;
   }
 
   get cleared(): boolean {
@@ -75,7 +76,7 @@ export class EncounterRunner {
   }
   /** Waves not yet started (0 once the last has spawned). */
   get wavesLeft(): number {
-    return this.room === 'boss' ? (this.bossDone ? 0 : 1) : this.def.rooms[this.room]!.waves.length - this.wave;
+    return this.plan === 'boss' ? (this.bossDone ? 0 : 1) : this.plan.length - this.wave;
   }
   private get done(): boolean {
     return this.wavesLeft === 0;
@@ -110,11 +111,11 @@ export class EncounterRunner {
 
   /** The germs of the next wave (advances the schedule). */
   private nextWave(): { who: string; boss: boolean }[] {
-    if (this.room === 'boss') {
+    if (this.plan === 'boss') {
       this.bossDone = true;
       return [{ who: this.opts.boss ?? this.def.boss, boss: true }];
     }
-    const waves = this.def.rooms[this.room]!.waves;
+    const waves = this.plan;
     const spawn = waves[this.wave]!.spawn;
     this.wave++;
     this.timer = waves[this.wave]?.delay ?? 0;

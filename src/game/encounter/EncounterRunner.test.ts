@@ -3,13 +3,14 @@ import { loadContent, type EncounterDef } from '../../core';
 import { readDataDir } from '../../core/content/readDataDir';
 import { EncounterRunner, hpMulFor, scaledCount, type EncounterCmd } from './EncounterRunner';
 
-const def: EncounterDef = {
-  id: 'test', boss: 'spore_queen', hpMulPerDifficulty: 0.5, countMulPerDifficulty: 0.5,
-  rooms: [{ waves: [{ delay: 1, spawn: { chaser: 2 } }, { delay: 2, spawn: { spitter: 1, bloater: 1 } }] }],
+const def: EncounterDef & { rooms: NonNullable<EncounterDef['rooms']> } = {
+  id: 'test', threat: 1, boss: 'spore_queen', hpMulPerDifficulty: 0.5, countMulPerDifficulty: 0.5,
+  rooms: [{ waves: [{ delay: 1, spawn: { coccus: 2 } }, { delay: 2, spawn: { capsid: 1, toxin_bloater: 1 } }] }],
 };
 const points = [{ x: -10, z: 0 }, { x: 10, z: 0 }, { x: 0, z: 10 }, { x: 1, z: 1 }];
 const player = { x: 0, z: 0 };
-const make = (room: number | 'boss' = 0, difficulty = 1, tell = 0.8, d = def) => new EncounterRunner(d, room, { points, minDist: 7, tell, difficulty, rng: () => 0 });
+const plan = (room: number | 'boss') => (room === 'boss' ? room : def.rooms[room]!.waves);
+const make = (room: number | 'boss' = 0, difficulty = 1, tell = 0.8, d = def) => new EncounterRunner(d, plan(room), { points, minDist: 7, tell, difficulty, rng: () => 0 });
 
 /** Steps in 0.1 s ticks. Spawned germs count as alive until `kill()`; `held` keeps that many alive regardless. */
 function play(r: EncounterRunner, seconds: number, got: { t: number; c: EncounterCmd }[] = [], t0 = 0) {
@@ -46,7 +47,7 @@ describe('EncounterRunner', () => {
   });
 
   it('falls back to the farthest point when none is far enough', () => {
-    const r = new EncounterRunner(def, 0, { points: [{ x: 1, z: 0 }, { x: 3, z: 0 }], minDist: 7, tell: 0, difficulty: 1, rng: () => 0 });
+    const r = new EncounterRunner(def, plan(0), { points: [{ x: 1, z: 0 }, { x: 3, z: 0 }], minDist: 7, tell: 0, difficulty: 1, rng: () => 0 });
     const got = play(r, 1.2);
     expect(got.find((g) => g.c.kind === 'spawn')!.c).toMatchObject({ x: 3, z: 0 });
   });
@@ -72,7 +73,7 @@ describe('EncounterRunner', () => {
     kill();
     play(r, 0.1, got, 10.5);
     expect(r.cleared).toBe(true);
-    expect(got.filter((g) => g.c.kind === 'spawn').map((g) => (g.c as { who: string }).who).sort()).toEqual(['bloater', 'chaser', 'chaser', 'spitter']);
+    expect(got.filter((g) => g.c.kind === 'spawn').map((g) => (g.c as { who: string }).who).sort()).toEqual(['capsid', 'coccus', 'coccus', 'toxin_bloater']);
   });
 
   it('does not count as cleared while germs are still telegraphing', () => {
@@ -103,9 +104,9 @@ describe('EncounterRunner', () => {
     expect(r.cleared).toBe(true);
   });
 
-  it('rejects a room with no spawn points and a missing room', () => {
-    expect(() => new EncounterRunner(def, 0, { points: [], minDist: 7, tell: 1, difficulty: 1 })).toThrow(/no spawn points/);
-    expect(() => make(5)).toThrow(/no room 5/);
+  it('rejects a room with no spawn points and a room with no waves', () => {
+    expect(() => new EncounterRunner(def, plan(0), { points: [], minDist: 7, tell: 1, difficulty: 1 })).toThrow(/no spawn points/);
+    expect(() => new EncounterRunner(def, [], { points, minDist: 7, tell: 1, difficulty: 1 })).toThrow(/no waves/);
   });
 });
 

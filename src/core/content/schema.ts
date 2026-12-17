@@ -229,11 +229,25 @@ const ModelGlb = z.strictObject({
 });
 export type GlbDef = z.infer<typeof ModelGlb>;
 
+/** The four germ families (GDD 8): each covers the same jobs its own way. */
+export const FAMILIES = ['bacteria', 'virus', 'fungus', 'parasite'] as const;
+export type Family = (typeof FAMILIES)[number];
+
 export const Character = z.strictObject({
   id,
   extends: id.optional(),
   tags: tagList.default([]),
   team: id,
+  /** germ family; encounters pick 2 per room */
+  family: z.enum(FAMILIES).optional(),
+  /** 1 = from the first incursion, 2 = from threat 2, 3 = from threat 3 (encounters only spawn germs with tier <= threat) */
+  tier: z.number().int().min(1).max(3).optional(),
+  /** how room encounters spend on this germ (tuning/encounter.json): `cost` of the wave budget, pick `weight`, at most `cap` per wave */
+  encounter: z.strictObject({
+    cost: z.number().positive().default(1),
+    weight: z.number().positive().default(1),
+    cap: z.number().int().positive().optional(),
+  }).optional(),
   input: z.union([
     z.literal('player'),
     z.looseObject({ ai: typeName }).check((ctx) => {
@@ -425,15 +439,34 @@ export type BossPhaseDef = z.infer<typeof BossPhase>;
 /** data/encounters/<incursion>.json: what fights each room of an incursion. Counts are per wave; `delay` is seconds after the previous wave is cleared (after room start for the first). */
 export const Encounter = z.strictObject({
   id,
+  /** Hand-authored rooms. Leave out to roll every room from the germ pool (`rollRoom`, tuning/encounter.json). */
   rooms: z.array(z.strictObject({
     waves: z.array(z.strictObject({ delay: z.number().min(0).default(1), spawn: z.record(id, z.number().int().positive()) })).min(1),
-  })).min(1),
+  })).min(1).optional(),
+  /** germs of tier <= threat can appear (GDD 8.3); the incursion's threat overrides this when the run knows it */
+  threat: z.number().int().min(1).default(1),
+  /** the boss when the run doesn't roll one */
   boss: id,
   /** per difficulty step above 1: +this fraction of germ HP and of germ count */
   hpMulPerDifficulty: z.number().min(0).default(0),
   countMulPerDifficulty: z.number().min(0).default(0),
 });
 export type EncounterDef = z.infer<typeof Encounter>;
+
+/** data/tuning/encounter.json: how a room's germs are rolled (src/game/encounter/roll.ts). Wave budget = base + perRoom * roomIndex + perWave * waveIndex, spent on germs by their `encounter.cost`. */
+export const EncounterTuning = z.strictObject({
+  id: z.literal('encounter'),
+  /** families per room (each wave opens with one germ of each family, the rest of the budget is spent at random) */
+  families: z.number().int().min(1).max(4),
+  /** waves per room: [first room, last room], growing with the room index */
+  waves: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+  budget: z.strictObject({ base: z.number().positive(), perRoom: z.number().min(0), perWave: z.number().min(0) }),
+  /** seconds after the previous wave is cleared (first wave: after room start) */
+  delay: z.tuple([z.number().min(0), z.number().min(0)]),
+  /** a wave never has more germs than this, whatever the difficulty scaling */
+  maxAlive: z.number().int().positive(),
+});
+export type EncounterTuningDef = z.infer<typeof EncounterTuning>;
 
 export const Arena = z.strictObject({ id: z.literal('arena'), radius: z.number().positive() });
 
@@ -1320,5 +1353,5 @@ export const Particles = z.strictObject({
 });
 export type ParticlesTuning = z.infer<typeof Particles>;
 
-export const TUNING = { arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles } as const;
+export const TUNING = { encounter: EncounterTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles } as const;
 export type Tuning = { [K in keyof typeof TUNING]: z.infer<(typeof TUNING)[K]> };

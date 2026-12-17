@@ -1,4 +1,5 @@
-{ "id": "spitter",
+{ "id": "capsid",
+  "family": "virus", "tier": 1, "encounter": {"cost": 3, "weight": 2, "cap": 3},
   "tags": ["germ", "virus"],
   "team": "germ",
   "input": { "ai": "spitter", "minRange": 6, "maxRange": 11, "walkTime": 2.5, "leash": 15, "attackCooldown": 2.8, "burstEvery": 3 },

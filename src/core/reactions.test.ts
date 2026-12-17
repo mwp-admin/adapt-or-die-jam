@@ -12,7 +12,7 @@ const content = loadContent(readDataDir('src/core/fixtures')).content!;
 const DT = 1 / 60;
 const hit = (hp: number) => ({ amount: 1, hp, source: null, dir: { x: 1, z: 0 }, tags: [] as string[] });
 
-function setup(defId = 'chaser') {
+function setup(defId = 'coccus') {
   const reg = new Registry();
   reg.registerEffect('vfx', { spawn: () => {} });
   reg.registerEffect('shake', { spawn: () => {} });

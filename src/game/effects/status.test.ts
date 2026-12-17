@@ -11,7 +11,7 @@ function setup() {
   const world = new PhysicsWorld();
   const fx = makeCombat();
   const player = makeBody(world, new Vector3(0, 0, 0), undefined, fx);
-  const germ = makeBody(world, new Vector3(0, 0, 3), CONTENT.characters.get('chaser')!, fx);
+  const germ = makeBody(world, new Vector3(0, 0, 3), CONTENT.characters.get('coccus')!, fx);
   const spawn: SpawnEffect = (def, ctx) => player.registry.effects.get(def.type)!.spawn(ctx, def);
   /** Spawn an effect owned by the player, like a proc does. */
   const fire = (def: EffectDef, target?: Character) => {

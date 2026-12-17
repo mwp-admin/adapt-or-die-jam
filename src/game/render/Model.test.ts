@@ -38,17 +38,17 @@ describe('models', () => {
   });
 
   it('animatable parts are named nodes at the attach point with identity rotation, and the mesh hangs below them', () => {
-    const chaser = build('chaser').into;
+    const chaser = build('coccus').into;
     const tail = chaser.getObjectByName('tail')!;
     expect(tail.quaternion.angleTo(new THREE.Quaternion())).toBe(0);
     expect(tail.children[0]).toBeDefined();
     expect(tail.position.z).toBeLessThan(0); // at the back
     expect(names(chaser).filter((n) => /^cilia_\d+$/.test(n))).toHaveLength(10);
-    const spitter = names(build('spitter').into);
+    const spitter = names(build('capsid').into);
     expect(spitter).toContain('pore');
     expect(spitter.filter((n) => /^tentacle_\d+$/.test(n))).toHaveLength(5);
     expect(build('player').into.getObjectByName('nucleus')).toBeDefined();
-    expect(names(build('bloater').into).filter((n) => /^bubble_\d+$/.test(n))).toHaveLength(9);
+    expect(names(build('toxin_bloater').into).filter((n) => /^bubble_\d+$/.test(n))).toHaveLength(9);
     for (const id of CONTENT.characters.keys()) {
       for (const n of build(id).into.children) if (n.name) expect(n.quaternion.angleTo(new THREE.Quaternion()), `${id}.${n.name}`).toBe(0);
     }
@@ -69,10 +69,10 @@ describe('models', () => {
   });
 
   it('the same seed gives the same body, another seed another one (no two germs are perfect spheres)', () => {
-    const pos = (seed: number) => Array.from(build('spitter', seed).body.geometry.getAttribute('position').array.slice(0, 90));
+    const pos = (seed: number) => Array.from(build('capsid', seed).body.geometry.getAttribute('position').array.slice(0, 90));
     expect(pos(3)).toEqual(pos(3));
     expect(pos(3)).not.toEqual(pos(4));
-    const bumpy = build('spitter').body.geometry.getAttribute('position');
+    const bumpy = build('capsid').body.geometry.getAttribute('position');
     const p = new THREE.Vector3();
     const radii = new Set<number>();
     for (let i = 0; i < bumpy.count; i++) radii.add(Math.round(p.fromBufferAttribute(bumpy, i).length() * 1000));
@@ -84,9 +84,9 @@ describe('models', () => {
       const box = build(id).body.geometry.boundingBox!;
       return box.getSize(new THREE.Vector3());
     };
-    const chaser = size('chaser');
+    const chaser = size('coccus');
     expect(chaser.z).toBeGreaterThan(chaser.x * 1.7); // a capsule bacterium, longer than wide
-    const brute = build('brute').body.geometry;
+    const brute = build('fluke').body.geometry;
     const sphere = new THREE.SphereGeometry(0.6, 28, 20);
     expect(brute.getAttribute('position').count).not.toBe(sphere.getAttribute('position').count); // merged lobes, not a ball
   });
@@ -162,7 +162,7 @@ describe('GLB bodies', () => {
   it('falls back to the procedural body and parts when the file is not loaded', () => {
     clearGlbs();
     const into = new THREE.Group();
-    const spit = CONTENT.characters.get('spitter')!.model!;
+    const spit = CONTENT.characters.get('capsid')!.model!;
     const body = buildBody({ ...spit, glb: { file: FILE, scale: 1, yaw: 0, offset: [0, 0, 0] } }, spit.radius, 1, into);
     expect(body).toBeInstanceOf(THREE.Mesh);
     expect(into.getObjectByName('pore')).toBeDefined();
@@ -170,7 +170,7 @@ describe('GLB bodies', () => {
 
   it('a GLB body has no procedural parts; Animator finds no nodes and CellLook still gets a material to tint', () => {
     const into = new THREE.Group();
-    const spit = CONTENT.characters.get('spitter')!.model!;
+    const spit = CONTENT.characters.get('capsid')!.model!;
     buildBody({ ...spit, glb: { file: FILE, scale: 1, yaw: 0, offset: [0, 0, 0] } }, spit.radius, 1, into);
     expect(into.getObjectByName('pore')).toBeUndefined();
     expect(primaryMaterial(into)).toBeInstanceOf(THREE.MeshStandardMaterial);

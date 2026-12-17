@@ -1,4 +1,4 @@
-{ "id": "marrow_colossus", "character": "marrow_colossus", "name": "Marrow Colossus",
+{ "id": "colony_colossus", "character": "colony_colossus", "name": "Marrow Colossus",
   "phases": [
     { "id": "smash", "hpBelow": 1, "speedMul": 1,
       "patterns": [ { "slot": "primary", "weight": 3, "minRange": 3, "maxRange": 16, "gap": 1.8 },

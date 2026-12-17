@@ -31,7 +31,7 @@ describe('bootGame', () => {
     const def = g.store.content.characters.get('player')!;
     const p = spawnCharacter(def, g.store, g.registry, input, world, new Vector3(), g.combat);
     g.combat.add(p.ch);
-    const chaser = spawnGerm(g.store.content.characters.get('chaser')!, g.store, g.registry, world, new Vector3(0, 0, 1.5), g.combat);
+    const chaser = spawnGerm(g.store.content.characters.get('coccus')!, g.store, g.registry, world, new Vector3(0, 0, 1.5), g.combat);
     const dt = 1 / g.store.content.config.fixedHz;
     const step = (s: number) => { for (let i = 0; i < Math.round(s / dt); i++) { g.combat.step(dt); stepCharacter(p.ch, dt); stepCharacter(chaser.ch, dt); } };
     step(0.1);

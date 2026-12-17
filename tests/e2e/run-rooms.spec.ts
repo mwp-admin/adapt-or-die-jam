@@ -121,7 +121,7 @@ test('player in the run: keys move them, a chaser bites, acid hurts real HP, dea
   await page.evaluate(() => {
     const s = window.__game!.run.scene;
     s.teleport(0, 6);
-    (window as any).chaser = s.spawnGerm('chaser', 3, 6);
+    (window as any).chaser = s.spawnGerm('coccus', 3, 6);
   });
   await frames(page, 90);
   expect((await pos()).hp).toBeLessThan((await pos()).maxHp);

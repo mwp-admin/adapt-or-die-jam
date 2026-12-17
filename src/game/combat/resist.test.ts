@@ -18,7 +18,7 @@ describe('resistMul', () => {
 });
 
 describe('resist on a body', () => {
-  const resistant = { ...CONTENT.characters.get('chaser')!, resist: { swing: 0.2, proc: 1.5 } };
+  const resistant = { ...CONTENT.characters.get('coccus')!, resist: { swing: 0.2, proc: 1.5 } };
 
   it('scales damage by tag; self damage ignores it; the damaged event reports the multiplier', () => {
     const { ch } = makeBody(new PhysicsWorld(), new Vector3(), resistant);

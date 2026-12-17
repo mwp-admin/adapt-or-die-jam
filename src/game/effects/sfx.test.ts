@@ -30,7 +30,7 @@ describe('sfx effect', () => {
     const fx = makeCombat();
     const w2 = new PhysicsWorld();
     const q = makeBody(w2, new Vector3(), undefined, fx);
-    const g = makeBody(w2, new Vector3(0, 0, 1.5), CONTENT.characters.get('chaser')!, fx);
+    const g = makeBody(w2, new Vector3(0, 0, 1.5), CONTENT.characters.get('coccus')!, fx);
     for (let i = 0; i < 6; i++) for (const b of [q, g]) stepCharacter(b.ch, DT);
     q.cast('swing_1');
     for (let i = 0; i < 30; i++) for (const b of [q, g]) stepCharacter(b.ch, DT);
@@ -42,7 +42,7 @@ describe('sfx effect', () => {
       const fx = makeCombat();
       const w = new PhysicsWorld();
       const q = makeBody(w, new Vector3(), undefined, fx);
-      const g = makeBody(w, new Vector3(0, 0, 1.5), CONTENT.characters.get('brute')!, fx);
+      const g = makeBody(w, new Vector3(0, 0, 1.5), CONTENT.characters.get('fluke')!, fx);
       for (let i = 0; i < 6; i++) for (const b of [q, g]) stepCharacter(b.ch, DT);
       q.cast(skill);
       for (let i = 0; i < 40; i++) for (const b of [q, g]) stepCharacter(b.ch, DT);

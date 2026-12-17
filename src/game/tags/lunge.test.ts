@@ -9,7 +9,7 @@ const DATA: LungeData = { speed: 18, seekRange: 8, seekAngle: 50, stopDistance: 
 function setup(enemyAt: Vector3, aim: [number, number] = [0, 1]) {
   const fx = makeCombat();
   const t = makeBody(undefined, new Vector3(), undefined, fx);
-  const e = makeBody(undefined, enemyAt, CONTENT.characters.get('chaser')!, fx);
+  const e = makeBody(undefined, enemyAt, CONTENT.characters.get('coccus')!, fx);
   t.input.setAim(t.v2(aim[0], aim[1]));
   const tag = makeLungeTag(fx.combat);
   const ctx = { ch: t.ch, data: DATA, scope: t.ch.scope(), action: null as unknown as SkillAction, state: { name: 'x', duration: 1 }, vars: {} } as TagContext<LungeData>;

@@ -18,7 +18,7 @@ describe('vfx effect', () => {
     const world = new PhysicsWorld();
     const fx = makeCombat();
     const p = makeBody(world, new Vector3(), undefined, fx);
-    const g = makeBody(world, new Vector3(0, 0, 1.5), CONTENT.characters.get('chaser')!, fx);
+    const g = makeBody(world, new Vector3(0, 0, 1.5), CONTENT.characters.get('coccus')!, fx);
     const run = (s: number) => {
       for (let i = 0; i < Math.round(s / DT); i++) for (const b of [p, g]) stepCharacter(b.ch, DT);
     };

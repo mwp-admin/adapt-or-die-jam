@@ -1,5 +1,5 @@
 { "id": "hints",
   "list": {
     "shell": { "on": "resisted", "text": "SHELL: use DASH or adaptations", "life": 2, "color": "#ffd34d" },
-    "bloater": { "on": "spawn", "germ": "bloater", "text": "BLOATER: pops on death, step out", "life": 3, "color": "#c8d62a" }
+    "toxin_bloater": { "on": "spawn", "germ": "toxin_bloater", "text": "BLOATER: pops on death, step out", "life": 3, "color": "#c8d62a" }
   } }

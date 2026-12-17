@@ -1,4 +1,5 @@
-{ "id": "brute",
+{ "id": "fluke",
+  "family": "parasite", "tier": 1, "encounter": {"cost": 6, "weight": 1, "cap": 2},
   "tags": ["germ", "bacterium", "big"],
   "team": "germ",
   "input": { "ai": "chaser", "attackRange": 3.2, "attackCooldown": 3, "hurlRange": 11, "hurlCooldown": 6 },

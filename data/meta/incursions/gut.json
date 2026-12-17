@@ -9,12 +9,12 @@
     "mucus_floor"
   ],
   "enemies": [
-    "chaser",
-    "lobber",
-    "bloater"
+    "coccus",
+    "puffball",
+    "toxin_bloater"
   ],
   "bosses": [
-    "marrow_colossus",
+    "colony_colossus",
     "spore_queen",
     "gut_worm"
   ],

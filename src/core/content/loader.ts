@@ -171,7 +171,7 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
   for (const [name, e] of encounters) {
     const file = raw.encounters.get(name)!.file;
     if (!bosses.has(e.boss) && !raw.bosses.has(e.boss)) err(file, 'boss', `unknown boss "${e.boss}"`);
-    e.rooms.forEach((room, i) => room.waves.forEach((w, j) => {
+    (e.rooms ?? []).forEach((room, i) => room.waves.forEach((w, j) => {
       for (const who of Object.keys(w.spawn)) charRef(file, `rooms[${i}].waves[${j}].spawn.${who}`, who);
     }));
   }

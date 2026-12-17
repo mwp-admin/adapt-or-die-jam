@@ -130,7 +130,7 @@ describe('ClipPlayer', () => {
     const { clips } = rig(['idle']);
     registerGlb('models/clipped.glb', scene, clips);
     registerGlb('models/plain.glb', scene);
-    const m = CONTENT.characters.get('spitter')!.model!;
+    const m = CONTENT.characters.get('capsid')!.model!;
     const glb = (file: string) => ({ ...m, glb: { file, scale: 1, yaw: 0, offset: [0, 0, 0] as [number, number, number], clipNames: { idle: 'x' } } });
     const a = buildBody(glb('models/clipped.glb'), 0.5, 1, new THREE.Group());
     const b = buildBody(glb('models/clipped.glb'), 0.5, 2, new THREE.Group());
@@ -148,7 +148,7 @@ describe('the procedural layer on a GLB body', () => {
     const scene = new THREE.Group();
     scene.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial()));
     registerGlb('models/box.glb', scene);
-    const m = CONTENT.characters.get('chaser')!.model!;
+    const m = CONTENT.characters.get('coccus')!.model!;
     const view = new THREE.Group();
     const squash = new THREE.Group();
     const anim = new Animator(view, squash, () => CONTENT.tuning.anim, undefined, 0.5, 4, 0.3);

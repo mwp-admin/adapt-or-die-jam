@@ -9,16 +9,16 @@
     "alveoli_pillar"
   ],
   "enemies": [
-    "chaser",
-    "spitter",
-    "bloater"
+    "coccus",
+    "capsid",
+    "toxin_bloater"
   ],
   "bosses": [
-    "marrow_colossus",
+    "colony_colossus",
     "spore_queen",
     "gut_worm"
   ],
-  "firstBoss": "marrow_colossus",
+  "firstBoss": "colony_colossus",
   "loot": {
     "oxygen": [
       10,
