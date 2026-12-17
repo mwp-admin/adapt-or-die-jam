@@ -39,7 +39,8 @@
         0,
         0
       ]
-    }
+    },
+    "look": { "wet": 0.4, "translucency": { "color": "#9ff0d8", "strength": 0.3 } }
   },
   "stats": {
     "maxHp": 100,

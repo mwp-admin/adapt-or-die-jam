@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { GlbDef, ModelDef } from '../../core/content/schema';
+import { applyLook } from './GlbMaterial';
 import { buildShell } from './Shell';
 
 type Part = ModelDef['parts'][number];
@@ -133,7 +134,9 @@ function addRim(mat: THREE.MeshStandardMaterial, rim: { color: string; power: nu
 export function bodyMaterial(def: ModelDef, color: string): THREE.MeshStandardMaterial {
   const m = def.body?.material;
   if (m?.kind !== 'membrane') {
-    return new THREE.MeshStandardMaterial({ color, roughness: m?.roughness ?? 0.4, emissive: color, emissiveIntensity: 0 });
+    const matte = new THREE.MeshStandardMaterial({ color, roughness: m?.roughness ?? 0.4, emissive: color, emissiveIntensity: 0 });
+    applyLook(matte, def.look, color);
+    return matte;
   }
   const opacity = m.opacity ?? 0.85;
   const mat = new THREE.MeshPhysicalMaterial({
@@ -457,7 +460,7 @@ export const hasGlb = (file: string): boolean => glbs.has(file);
 export const clearGlbs = (): void => glbs.clear();
 
 /** One actor's copy of a loaded GLB: own materials (flashes and dimming change them), shared geometry (`userData.shared`: never dispose it). */
-function instantiate(glb: GlbDef, src: GlbSource, r: number): THREE.Group {
+function instantiate(model: ModelDef, glb: GlbDef, src: GlbSource, r: number): THREE.Group {
   const body = new THREE.Group();
   body.name = 'body';
   body.position.y = r;
@@ -484,7 +487,9 @@ function instantiate(glb: GlbDef, src: GlbSource, r: number): THREE.Group {
       m.opacity = glb.opacity;
       m.depthWrite = false;
     }
-    if (glb.rim) addRim(m, glb.rim);
+    // the shared look; the older `glb.rim` still sets the rim when the look doesn't
+    const look = { ...model.look, ...glb.material };
+    applyLook(m, glb.rim && !look.rim ? { ...look, rim: glb.rim } : look, model.color);
     o.material = m;
   });
   fit.add(inner);
@@ -523,7 +528,7 @@ export function disposeBody(root: THREE.Object3D): void {
 export function buildBody(model: ModelDef, r: number, seed: number, into: THREE.Object3D): THREE.Object3D {
   const src = model.glb && glbs.get(model.glb.file);
   if (!model.glb || !src) return buildModel(model, r, seed, into);
-  const body = instantiate(model.glb, src, r);
+  const body = instantiate(model, model.glb, src, r);
   into.add(body);
   return body;
 }
