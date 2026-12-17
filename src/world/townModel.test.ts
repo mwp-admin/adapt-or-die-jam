@@ -53,3 +53,21 @@ describe('levels', () => {
     expect(n).toBe(1);
   });
 });
+
+describe('town adapter', () => {
+  it('follows rex\'s Town: upgrading a building changes its level and fires onChange', async () => {
+    const { loadMeta, Town } = await import('../meta');
+    const { metaFiles } = await import('../meta/dataFiles');
+    const { townLevels } = await import('./levels');
+    const { meta } = loadMeta(metaFiles);
+    const town = new Town(meta!);
+    town.debugGive(1000);
+    const src = townLevels(town);
+    let n = 0;
+    src.onChange(() => n++);
+    const before = src.levelOf('bone_forge');
+    town.upgradeBuilding('bone_forge');
+    expect(src.levelOf('bone_forge')).toBe(before + 1);
+    expect(n).toBeGreaterThan(0);
+  });
+});

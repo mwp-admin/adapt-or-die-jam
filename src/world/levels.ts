@@ -1,4 +1,5 @@
 import { Emitter } from '../core/events';
+import type { Town } from '../meta';
 
 /** Where the town reads building levels from. rex's `Town` plugs in via a two-line adapter (see main.ts). */
 export interface LevelSource {
@@ -28,4 +29,12 @@ export class StaticLevels implements LevelSource {
   onChange(fn: () => void): () => void {
     return this.emitter.on('change', () => fn());
   }
+}
+
+/** Adapter for rex's Town: the building level comes straight from the save state, repainted on every change. */
+export function townLevels(town: Town): LevelSource {
+  return {
+    levelOf: (id) => town.buildingLevel(id),
+    onChange: (fn) => town.onChange(fn),
+  };
 }
