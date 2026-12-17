@@ -1,4 +1,6 @@
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 function gitSha(): string {
@@ -10,9 +12,15 @@ function gitSha(): string {
   }
 }
 
+// Extra HTML pages built alongside the game (e.g. showcase.html); each is picked up once the file exists.
+const pages = ['index.html', 'showcase.html'].filter((p) => existsSync(resolve(__dirname, p)));
+
 // GitHub Pages serves the repo at /adapt-or-die-jam/.
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? '/adapt-or-die-jam/' : '/',
+  build: {
+    rollupOptions: { input: Object.fromEntries(pages.map((p) => [p.replace(/\.html$/, ''), resolve(__dirname, p)])) },
+  },
   define: {
     __BUILD_NUMBER__: JSON.stringify(process.env.GITHUB_RUN_NUMBER ?? 'dev'),
     __COMMIT__: JSON.stringify(gitSha()),
