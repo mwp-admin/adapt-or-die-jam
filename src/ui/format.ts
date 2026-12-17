@@ -1,4 +1,5 @@
 // Pure text helpers shared by every panel. No DOM here, so they're unit-tested.
+import { skillName } from '../meta';
 import type { Cost, TownView } from './townApi';
 
 /** "bone_forge" -> "Bone Forge". Fallback name for ids that have no def (skills, adaptations). */
@@ -50,7 +51,9 @@ export function unlockInfo(town: TownView, token: string): { kind: string; id: s
       ? town.meta.weapons.get(id)?.name
       : kind === 'incursion'
         ? town.meta.incursions.get(id)?.name
-        : undefined;
+        : kind === 'secondary' || kind === 'special'
+          ? skillName(id)
+          : undefined;
   return { kind, id, name: name ?? prettyId(id) };
 }
 

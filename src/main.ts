@@ -5,14 +5,14 @@ import { BUILD, buildLabel } from './build';
 import { DebugPanel } from './debug/DebugPanel';
 import { sceneSection } from './debug/sections';
 import { Input } from './input/Input';
-import { SaveStore, type Town, formatMetaError, loadMeta } from './meta';
-import { metaFiles } from './meta/dataFiles';
+import { type Town, getTown } from './meta';
 import { Prompt } from './ui/Hud';
 import { UiRoot } from './ui/UiRoot';
 import './ui/ui.css';
 import { MapScene } from './scenes/MapScene';
 import { RunScene } from './scenes/RunScene';
 import { TownScene } from './scenes/TownScene';
+import { townLevels } from './world/levels';
 
 declare global {
   interface Window {
@@ -40,12 +40,10 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 host.appendChild(renderer.domElement);
 
 const input = new Input(renderer.domElement);
-const { meta, errors } = loadMeta(metaFiles);
-if (!meta) throw new Error(`data/meta is invalid:\n${errors.map(formatMetaError).join('\n')}`);
-const { town: save } = new SaveStore(localStorage).load(meta);
+const save = getTown();
 const ui = new UiRoot(save);
 const scenes = new SceneManager({ input, renderer, prompt: new Prompt(), town: save, ui });
-const town = new TownScene({ levelOf: (id) => save.buildingLevel(id), onChange: (fn) => save.onChange(fn) });
+const town = new TownScene(townLevels(save));
 // Town interactions open the UI: the Tree is handled by the scene (-> map), the NPC talks, buildings open their panel.
 town.interact.on('interact', (id) => {
   if (id === 'npc') ui.talk();

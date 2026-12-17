@@ -22,13 +22,15 @@ describe('building panel', () => {
   });
 
   it('Build spends the cost, raises the level and unlocks the spear for equipping', () => {
-    const t = testTown((x) => x.add({ oxygen: 10, iron: 3 }));
+    const t = testTown();
+    const cost = t.nextBuildingLevel('bone_forge')!.cost; // read from data so Gale's retuning can't break this
+    t.add(cost);
     let p = buildingPanel(t, 'bone_forge', () => {});
     expect(btn(p, '[data-action="build"]').disabled).toBe(false);
     expect(btn(p, '[data-key="equip:weapon:spear"]').disabled).toBe(true);
     click(p, '[data-action="build"]');
     expect(t.buildingLevel('bone_forge')).toBe(1);
-    expect(t.resource('oxygen')).toBe(0);
+    for (const r of Object.keys(cost)) expect(t.resource(r)).toBe(0);
     p = buildingPanel(t, 'bone_forge', () => {});
     expect(p.textContent).toContain('Level 1/3');
     click(p, '[data-key="equip:weapon:spear"]');
@@ -110,7 +112,7 @@ describe('modal', () => {
     document.body.append(host);
     const m = new Modal(host, () => now);
     let closed = 0;
-    const t = testTown((x) => x.add({ oxygen: 10, iron: 3 }));
+    const t = testTown();
     m.open(() => buildingPanel(t, 'bone_forge', () => m.close()), () => closed++);
     expect(m.isOpen).toBe(true);
     expect(m.blocking).toBe(true);

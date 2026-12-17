@@ -1,6 +1,7 @@
 // The panel behind E at a building. Generic: everything it shows is read from the building's data and from
 // the items that name it (weapons crafted here, upgrades gated by it, skills its levels unlock).
 // A new building or weapon in JSON shows up here without touching this file.
+import { skillInfo, skillName } from '../meta';
 import { costText, prettyId, requirementText, statText, unlockInfo } from './format';
 import { el } from './Hud';
 import { panelFrame } from './Modal';
@@ -84,7 +85,7 @@ function weaponSection(town: TownView, bid: string, hooks: PanelHooks): HTMLElem
     const equipped = town.loadout.weapon === id;
     const reqLevel = w.craft?.level ?? b.levels.findIndex((l) => l.unlocks.includes(`weapon:${id}`));
     items.append(
-      itemRow(w.name, owned ? (w.hold ? `Tap: combo · Hold: ${prettyId(w.hold)}` : 'Primary weapon') : `Unlocks at ${b.name} level ${reqLevel}`, owned, [
+      itemRow(w.name, owned ? (w.hold ? `Tap: combo · Hold: ${skillName(w.hold)}` : 'Primary weapon') : `Unlocks at ${b.name} level ${reqLevel}`, owned, [
         button(equipped ? 'Equipped' : 'Equip', () => act(hooks, town.equip('weapon', id) ? 'equip' : 'denied'), { disabled: !owned || equipped, on: equipped, key: `equip:weapon:${id}` }),
       ]),
     );
@@ -106,7 +107,7 @@ function skillSections(town: TownView, bid: string, hooks: PanelHooks): HTMLElem
       const owned = town.isUnlocked(kind, id);
       const equipped = town.loadout[kind] === id;
       items.append(
-        itemRow(prettyId(id), owned ? (equipped ? 'Equipped for runs' : 'Unlocked') : `Unlocks at ${b.name} level ${lvl}`, owned, [
+        itemRow(skillName(id), owned ? (equipped ? 'Equipped for runs' : skillInfo(id).text || 'Unlocked') : `Unlocks at ${b.name} level ${lvl}`, owned, [
           button(equipped ? 'Unequip' : 'Equip', () => act(hooks, town.equip(kind, equipped ? null : id) ? 'equip' : 'denied'), { disabled: !owned, on: equipped, key: `equip:${kind}:${id}` }),
         ]),
       );
