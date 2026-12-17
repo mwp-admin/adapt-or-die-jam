@@ -92,7 +92,7 @@ describe('dropOnDeath', () => {
     const ch = new Character('coccus');
     const off = dropOnDeath(d, ch, germ, () => ({ x: 3, y: 0, z: 4 }));
     ch.events.emit('death', { source: null });
-    expect(d.drops).toEqual([{ x: 3, y: 0.4, z: 4, value: germ.dna, tags: germ.dnaTags, source: 'coccus', color: (germ.model as { color: string }).color }]);
+    expect(d.drops).toEqual([{ x: 3, y: 0.4, z: 4, value: germ.dna, tags: germ.dnaTags, source: 'coccus' }]);
     off();
     ch.events.emit('death', { source: null });
     expect(d.drops).toHaveLength(1);

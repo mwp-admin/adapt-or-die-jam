@@ -174,6 +174,6 @@ export function dropOnDeath(dna: DnaSystem, ch: Character, def: Pick<CharacterDe
   return ch.events.on('death', () => {
     if (def.team === 'player' || def.dna <= 0) return;
     const p = position();
-    dna.drop({ x: p.x, y: p.y + 0.4, z: p.z }, def.dna, def.dnaTags, def.id, def.model?.color);
+    dna.drop({ x: p.x, y: p.y + 0.4, z: p.z }, def.dna, def.dnaTags, def.id); // always the one DNA colour: the player tells DNA from loot at a glance
   });
 }

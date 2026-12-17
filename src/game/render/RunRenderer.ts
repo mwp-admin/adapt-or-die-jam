@@ -113,7 +113,7 @@ export class RunRenderer {
     this.trails = new Trails(this.scene, () => tuning().trails);
     this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
     // resource drops reuse the orb at a smaller size; the colour is the resource's
-    this.lootOrbs = new DnaOrbs(this.scene, () => ({ ...tuning().trails, orb: { ...tuning().trails.orb, radius: tuning().trails.orb.radius * 0.7, glow: tuning().trails.orb.glow * 0.7, bead: { ...tuning().trails.orb.bead, orbit: 0 } } }));
+    this.lootOrbs = new DnaOrbs(this.scene, () => ({ ...tuning().trails, orb: { ...tuning().trails.orb, brighten: 0.05, radius: tuning().trails.orb.radius * 0.7, glow: tuning().trails.orb.glow * 0.7, bead: { ...tuning().trails.orb.bead, orbit: 0 } } }));
     this.hazards = new Hazards(this.scene, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player');
   }
 
