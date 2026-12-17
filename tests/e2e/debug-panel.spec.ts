@@ -12,7 +12,7 @@ test('debug panel opens with ` and jumps to an incursion run', async ({ page }) 
   await expect(page.locator('#debug')).toBeVisible();
   await expect(page.locator('#debug .dbg-info')).toContainText('town');
 
-  await page.getByRole('button', { name: 'Gut Infection' }).click();
+  await page.getByRole('button', { name: 'Gut Outbreak' }).click();
   await page.waitForFunction(() => window.__game?.scene() === 'run');
   await expect(page.locator('#scene-label')).toContainText('Run: Gut');
   expect(errors, errors.join('\n')).toEqual([]);

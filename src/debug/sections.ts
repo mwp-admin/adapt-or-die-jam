@@ -1,5 +1,5 @@
 import type { SceneId, SceneParams } from '../app/SceneManager';
-import incursions from '../data/incursions.placeholder.json';
+import { getMeta } from '../meta';
 import { el } from '../ui/Hud';
 import { button, type DebugSection } from './DebugPanel';
 
@@ -20,7 +20,7 @@ export function sceneSection(host: SceneDebugHost): DebugSection {
       body.append(info);
       body.append(button('Town', () => host.go('town')), button('Body map', () => host.go('map')));
       body.append(el('div', { className: 'dbg-sub', text: 'Jump to incursion' }));
-      for (const inc of incursions) body.append(button(inc.name, () => host.go('run', { incursion: inc.id })));
+      for (const inc of getMeta().incursions.values()) body.append(button(inc.name, () => host.go('run', { incursion: inc.id })));
       return () => {
         const p = host.player();
         info.textContent = `${host.build} · ${host.active()} · ${host.fps()} fps · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}`;

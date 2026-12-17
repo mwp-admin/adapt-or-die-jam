@@ -1,5 +1,0 @@
-[
-  { "id": "lungs", "name": "Lung Infection", "pays": "Oxygen, Iron", "tint": "#6fa8dc", "difficulty": 1 },
-  { "id": "gut", "name": "Gut Infection", "pays": "Glucose", "tint": "#e6c35c", "difficulty": 2 },
-  { "id": "bone_marrow", "name": "Bone Marrow Infection", "pays": "Iron, Calcium", "tint": "#e8e4d8", "difficulty": 3 }
-]
