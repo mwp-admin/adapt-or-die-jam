@@ -1276,6 +1276,12 @@ const SmearLook = z.strictObject({
   outer: z.number().positive().max(1.5).optional(),
   /** particle recipe thrown off the bright head every frame while it sweeps (the blade's edge sparks) */
   edge: z.string().optional(),
+  /** `line` is a straight stab (length = the skill's radius, `width` across) instead of an arc; the head runs from the cell to the tip */
+  shape: z.enum(['arc', 'line']).optional(),
+  /** width of a `line` shape in metres */
+  width: z.number().positive().optional(),
+  /** particle recipe thrown once, at the tip, when the head arrives */
+  tip: z.string().optional(),
 });
 export const Smear = z.strictObject({
   id: z.literal('smear'),

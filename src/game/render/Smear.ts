@@ -23,6 +23,8 @@ interface Live {
   half: number;
   yaw: number;
   tint: string;
+  /** the tip burst fired yet (line shapes) */
+  tipped: boolean;
 }
 
 /**
@@ -64,7 +66,14 @@ export class Smear {
     const half = THREE.MathUtils.degToRad(Math.min(arc, 360)) / 2;
     // Two vertices per step, outer then inner. s = 0 is the facing (+Z at yaw 0); +s runs toward +X.
     const pos = new Float32Array((segments + 1) * 2 * 3);
+    const line = look.shape === 'line';
     for (let i = 0; i <= segments; i++) {
+      if (line) {
+        // a stab: the band runs straight ahead, `width` across, from the cell to the tip at `radius`
+        const z = (radius * i) / segments;
+        pos.set([look.width! / 2, 0, z, -look.width! / 2, 0, z], i * 6);
+        continue;
+      }
       const s = -half + (2 * half * i) / segments;
       const sx = Math.sin(s);
       const cz = Math.cos(s);
@@ -95,7 +104,7 @@ export class Smear {
     this.scene.add(holder);
     const rgb = new THREE.Color(color ?? '#ffffff');
     const hot = new THREE.Color(style.hot ?? '#ffffff');
-    const live: Live = { holder, mesh, mat, colors, rgb, hot, age: 0, look, dir: style.dir ?? 1, uv, at, radius, half, yaw, tint: color ?? '#ffffff' };
+    const live: Live = { holder, mesh, mat, colors, rgb, hot, age: 0, look, dir: style.dir ?? 1, uv, at, radius, half, yaw, tint: color ?? '#ffffff', tipped: false };
     this.live.push(live);
     this.paint(live);
   }
@@ -119,16 +128,28 @@ export class Smear {
   /** The head's edge sparks: thrown off the outer edge of the band as the head crosses the arc, flying the way the blade goes. */
   private sparks(l: Live): void {
     const { look } = l;
-    if (!look.edge || !this.opts.particles) return;
+    if (!(look.edge || look.tip) || !this.opts.particles) return;
     const head = l.age / look.sweep;
-    if (head > 1) return;
+    const c = Math.cos(l.yaw);
+    const sn = Math.sin(l.yaw);
+    if (look.shape === 'line') {
+      // the stab: sparks off the head as it runs out, one burst at the tip when it lands
+      const z = Math.min(1, head) * l.radius;
+      const world = (lz: number, y: number) => ({ x: l.at.x + lz * sn, y: l.at.y + look.lift + y, z: l.at.z + lz * c });
+      const fwd = { x: sn, z: c };
+      if (look.edge && head <= 1) this.opts.particles.emit(look.edge, world(z, 0.5), { dir: fwd, color: l.tint, scale: Math.max(0.7, look.width! * 0.8) });
+      if (look.tip && head >= 1 && !l.tipped) {
+        l.tipped = true;
+        this.opts.particles.emit(look.tip, world(l.radius, 0.5), { dir: fwd, color: l.tint, scale: Math.max(0.8, look.width! * 0.9) });
+      }
+      return;
+    }
+    if (head > 1 || !look.edge) return;
     const along = l.dir === 1 ? head : 1 - head;
     const s = -l.half + 2 * l.half * along;
     const r = l.radius * (look.outer ?? 1) * 0.92;
     const lx = Math.sin(s) * r;
     const lz = Math.cos(s) * r;
-    const c = Math.cos(l.yaw);
-    const sn = Math.sin(l.yaw);
     // tangent of the sweep in the swing's own frame (d/ds of (sin s, cos s) = (cos s, -sin s)), rotated by yaw
     const tx = Math.cos(s) * l.dir;
     const tz = -Math.sin(s) * l.dir;

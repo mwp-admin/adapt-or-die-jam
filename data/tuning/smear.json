@@ -45,6 +45,34 @@
       "tex": 2,
       "edge": "slash_edge",
       "innerDim": 1
+    },
+    "thrust": {
+      "shape": "line",
+      "width": 1.35,
+      "tex": 0,
+      "sweep": 0.07,
+      "life": 0.3,
+      "tail": 1.1,
+      "peak": 2.0,
+      "innerDim": 1,
+      "hot": "#ffffff",
+      "lift": 0.45,
+      "edge": "thrust_edge",
+      "tip": "thrust_tip"
+    },
+    "thrust_heavy": {
+      "shape": "line",
+      "width": 1.7,
+      "tex": 2,
+      "sweep": 0.08,
+      "life": 0.34,
+      "tail": 1.0,
+      "peak": 2.4,
+      "innerDim": 1,
+      "hot": "#fff2c0",
+      "lift": 0.45,
+      "edge": "thrust_edge",
+      "tip": "thrust_tip_big"
     }
   }
 }
