@@ -1,0 +1,11 @@
+{
+  "id": "adapt",
+  "slowmo": { "scale": 0.3, "hold": 0.3, "recover": 0.15 },
+  "invulnerable": { "duration": 0.7, "tag": "invulnerable", "steadyTag": "adapting" },
+  "grow": { "duration": 0.55, "peak": 1.4, "wobbles": 1 },
+  "pulse": { "duration": 0.4, "scale": 1.45 },
+  "ring": { "count": 2, "stagger": 0.09, "duration": 0.5, "from": 1, "to": 5, "opacity": 0.9, "flash": 0.25 },
+  "risky": { "color": "#ff2a2a", "mix": 0.6, "sfx": "adaptRisky" },
+  "sfx": "adapt",
+  "fallbackColor": "#ffffff"
+}

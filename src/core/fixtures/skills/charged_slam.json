@@ -1,0 +1,11 @@
+{ "id": "charged_slam", "tags": ["primary", "slam", "charged"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "charge", "duration": 1.7, "exitOn": ["release"], "steer": 0.2, "gravity": 0, "face": "aim",
+      "tags": { "charge": { "fill": 0.6, "min": 0.05 }, "velocity": { "up": 0, "forward": 0, "hold": true }, "invulnerable": true } },
+    { "name": "fall", "duration": 2, "exitOn": ["landed"], "steer": 0.4,
+      "tags": { "velocity": { "down": 34, "hold": true }, "invulnerable": true } },
+    { "name": "impact", "duration": 0.2, "steer": 0,
+      "effects": [
+        { "type": "shockwave", "tags": ["aoe"], "radius": "3 + 3*charge", "damage": "20 + 30*charge", "knockback": "8 + 6*charge", "vfx": "shockwave" },
+        { "type": "shake", "amount": "0.4 + 0.4*charge" }, { "type": "hitstop", "time": "0.07 + 0.06*charge" },
+        { "type": "sfx", "sfx": "slam", "pitch": "1.15 - 0.45*charge", "volume": "0.8 + 0.4*charge" } ] } ] }

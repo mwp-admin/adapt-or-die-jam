@@ -1,0 +1,10 @@
+{ "id": "lobber",
+  "tags": ["germ", "bacterium"],
+  "team": "germ",
+  "input": { "ai": "spitter", "minRange": 7, "maxRange": 12, "walkTime": 2.5, "leash": 15, "attackCooldown": 3.6 },
+  "model": {"shape": "capsule", "color": "#b6ff3a", "radius": 0.6, "body": {"kind": "sphere", "noise": {"amount": 0.04, "freq": 2.2}}, "glb": {"file": "models/lobber.glb", "material": {"wet": 0.8, "sheen": 0.4, "rim": {"power": 2.0, "strength": 1.5}, "translucency": {"strength": 0.3, "power": 1.6}, "core": {"strength": 0.30, "sharpness": 2.2, "hz": 0.5}}, "yaw": -90, "scale": 1.3}, "parts": [{"part": "bubbles", "count": 6, "size": 0.12, "color": "#d8ff70"}]},
+  "stats": { "maxHp": 25, "moveSpeed": 2.0, "accel": 14, "gravity": 30, "size": 1 },
+  "slots": { "primary": { "tap": ["lob_acid"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 2, "dnaTags": ["lob", "aoe"],
+  "adaptations": [] }

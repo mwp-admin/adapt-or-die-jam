@@ -1,0 +1,6 @@
+{ "id": "charged_slam", "name": "Charged Slam", "desc": "Hold primary in the air to charge. Bigger charge, bigger slam.",
+  "kind": "rewrite", "tags": ["slam"], "risk": "safe", "maxRank": 2,
+  "look": { "part": "spikes", "color": "#b0443a", "count": [5, 8], "size": 1.3, "at": "around" }, "offered": false,
+  "rules": [
+    { "bind": { "slot": "primary", "airHold": "charged_slam" } },
+    { "mod": { "match": ["slam"], "mul": { "radius": [1, 1.3] } } } ] }

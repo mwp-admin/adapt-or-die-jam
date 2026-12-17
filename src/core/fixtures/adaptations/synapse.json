@@ -1,0 +1,5 @@
+{ "id": "synapse", "name": "Synapse", "desc": "Your projectiles chain to more germs.",
+  "kind": "mod", "tags": ["projectile"], "risk": "safe", "maxRank": 2,
+  "look": { "part": "orbs", "color": "#c58cff", "count": [2, 4], "size": 0.8 },
+  "rules": [
+    { "mod": { "match": ["projectile"], "add": { "chain": [2, 4] } } } ] }

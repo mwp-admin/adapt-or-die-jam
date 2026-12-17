@@ -1,0 +1,5 @@
+{ "id": "hurt", "tags": ["hurt"], "priority": 2, "cooldown": 0,
+  "states": [
+    { "name": "hurt", "duration": 0.15, "steer": 0.5, "tags": { "invulnerable": true },
+      "effects": [ { "type": "shake", "amount": 0.2 } ] },
+    { "name": "safe", "duration": 0.35, "steer": 1, "interruptible": true, "tags": { "invulnerable": true } } ] }

@@ -1,0 +1,9 @@
+{ "id": "infection", "name": "Infection", "desc": "Primary hits infect. Infected germs spread it when they die.",
+  "kind": "proc", "tags": ["primary", "infection"], "risk": "safe", "maxRank": 2,
+  "look": [ { "part": "glow", "color": "#9cff3f" }, { "part": "bumps", "color": "#7ed321", "count": [3, 6], "size": 0.8, "at": "top" } ],
+  "rules": [
+    { "proc": { "on": "hit", "match": ["primary"], "at": "target",
+        "spawn": { "type": "status", "status": "infected", "duration": 5, "dps": [3, 6] } } },
+    { "proc": { "on": "kill", "target": ["infected"], "at": "target", "dir": "nearestEnemy",
+        "spawn": { "type": "projectile", "tags": ["infection"], "damage": 4, "speed": 14, "range": 10, "color": "#9cff3f",
+                   "onHit": [ { "type": "status", "status": "infected", "duration": 5, "dps": [3, 6] } ] } } } ] }

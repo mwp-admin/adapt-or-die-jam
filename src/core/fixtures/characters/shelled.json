@@ -1,0 +1,11 @@
+{ "id": "shelled",
+  "tags": ["germ", "bacterium", "armored"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 2.4, "attackCooldown": 2.4 },
+  "model": {"shape": "shelled", "color": "#9a7a34", "radius": 0.6, "body": {"kind": "sphere", "noise": {"amount": 0.03, "freq": 2.4}}, "glb": {"file": "models/shelled.glb", "material": {"wet": 0.7, "sheen": 0.3, "rim": {"power": 2.2, "strength": 1.3}, "translucency": {"strength": 0.3, "power": 1.8}, "core": {"color": "#ffd070", "strength": 0.30, "sharpness": 2.6, "hz": 0.5}}, "yaw": -90, "scale": 1.0}, "parts": [{"part": "shell"}, {"part": "pore", "size": 0.14, "color": "#241808"}]},
+  "stats": { "maxHp": 45, "moveSpeed": 3.0, "accel": 16, "gravity": 30, "size": 1.1, "poise": 6 },
+  "resist": { "swing": 0.2, "dash": 1.5, "proc": 1.5, "shockwave": 1.5 },
+  "slots": { "primary": { "tap": ["bite_lunge"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 3, "dnaTags": ["shockwave", "dash"],
+  "adaptations": [] }

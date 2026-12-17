@@ -1,0 +1,9 @@
+{
+  "id": "smear",
+  "base": { "life": 0.22, "sweep": 0.09, "tail": 0.55, "inner": 0.3, "innerDim": 0.3, "peak": 1, "lift": 0.1, "segments": 28 },
+  "styles": {
+    "arc_right": { "dir": 1, "life": 0.18, "hot": "#ffffff" },
+    "arc_left": { "dir": -1, "life": 0.18, "hot": "#ffffff" },
+    "arc_big": { "dir": 1, "life": 0.34, "sweep": 0.13, "tail": 0.8, "inner": 0.15, "peak": 1.7, "hot": "#fff2c0" }
+  }
+}

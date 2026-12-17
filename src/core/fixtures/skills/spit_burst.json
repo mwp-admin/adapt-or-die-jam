@@ -1,0 +1,10 @@
+{ "id": "spit_burst", "tags": ["germ_attack", "ranged"], "priority": 0, "cooldown": 2.8,
+  "states": [
+    { "name": "tell", "duration": 0.7, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 0.7 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 0.7 }, { "type": "sfx", "sfx": "windup", "pitch": 1.2 } ] },
+    { "name": "shoot", "duration": 0.4, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "count": 3, "spread": 18, "damage": 6, "speed": 9, "size": 0.27, "range": 13, "trailLife": 0.6, "trailWidth": 0.8, "color": "#ff7ad9", "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 1.25 } ] } ] }

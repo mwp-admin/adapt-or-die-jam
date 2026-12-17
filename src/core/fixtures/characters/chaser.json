@@ -1,0 +1,10 @@
+{ "id": "chaser",
+  "tags": ["germ", "bacterium"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 2.4, "attackCooldown": 2.2 },
+  "model": {"shape": "capsule", "color": "#5be37a", "radius": 0.5, "body": {"kind": "capsule", "axes": [0.62, 1, 2.4], "noise": {"amount": 0.03, "freq": 2.5}}, "glb": {"file": "models/chaser.glb", "material": {"wet": 0.8, "sheen": 0.4, "rim": {"power": 2.0, "strength": 1.5}, "translucency": {"strength": 0.45, "power": 1.5}, "core": {"strength": 0.42, "sharpness": 2.2, "hz": 0.55}}, "yaw": -90, "scale": 1.2, "tint": "#4fd36a"}, "parts": [{"part": "tail", "length": 1.5, "size": 0.13, "color": "#2fa84f"}, {"part": "cilia", "count": 10, "size": 0.04, "length": 0.22, "at": "around"}]},
+  "stats": { "maxHp": 30, "moveSpeed": 3.8, "accel": 20, "gravity": 30, "size": 1 },
+  "slots": { "primary": { "tap": ["bite_lunge"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 1,
+  "adaptations": [] }

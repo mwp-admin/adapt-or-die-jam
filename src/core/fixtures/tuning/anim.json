@@ -1,0 +1,47 @@
+{
+  "id": "anim",
+  "amount": 1,
+  "idle": {
+    "breath": { "amount": 0.04, "hz": 0.55 },
+    "wobble": { "amount": 0.03, "hz": 1.9 }
+  },
+  "move": {
+    "lean": { "angle": 0.3, "spring": { "freq": 5, "damp": 0.55 } },
+    "bob": { "amount": 0.07, "hz": 2.6 },
+    "squash": { "kick": 14, "spring": { "freq": 6, "damp": 0.3 } },
+    "air": { "stretch": 0.018, "max": 0.3, "jumpKick": 5, "landKick": 9, "landSpeed": 14 }
+  },
+  "pose": { "spring": { "freq": 9, "damp": 0.5 } },
+  "hurt": { "kick": 5.5, "spring": { "freq": 7.5, "damp": 0.16 }, "tilt": 0.25 },
+  "states": {
+    "windup": "anticipate", "tell": "anticipate", "charge": "anticipate", "swell": "anticipate", "hang": "anticipate",
+    "strike": "strike", "bite": "strike", "smash": "strike", "shoot": "strike", "spin": "strike",
+    "dash": "dash",
+    "launch": "crouch",
+    "fall": "dive", "impact": "slam",
+    "follow": "settle", "recover": "settle",
+    "hurt": "flinch", "stagger": "flinch",
+    "inflate": "inflate", "die": "burst"
+  },
+  "poses": {
+    "anticipate": { "stretch": -0.3, "lift": 0.12, "shift": -0.3, "tremble": 0.05, "build": true, "spring": { "freq": 12, "damp": 0.8 } },
+    "strike": { "stretch": 0.55, "lift": -0.18, "shift": 0.35, "spring": { "freq": 16, "damp": 0.45 } },
+    "dash": { "stretch": 0.6, "lift": -0.22, "spring": { "freq": 16, "damp": 0.6 } },
+    "crouch": { "lift": -0.3, "spring": { "freq": 14, "damp": 0.6 } },
+    "dive": { "lift": 0.4, "spring": { "freq": 12, "damp": 0.7 } },
+    "slam": { "lift": -0.45, "stretch": -0.1, "spring": { "freq": 16, "damp": 0.4 } },
+    "settle": { "spring": { "freq": 6, "damp": 0.28 } },
+    "flinch": { "stretch": -0.2, "lift": -0.1, "spring": { "freq": 14, "damp": 0.5 } },
+    "inflate": { "scale": 0.45, "tremble": 0.08, "build": true, "spring": { "freq": 14, "damp": 0.8 } },
+    "burst": { "scale": 0.45, "tremble": 0.08, "spring": { "freq": 14, "damp": 0.8 } }
+  },
+  "nodes": {
+    "tail": { "kind": "sine", "axis": "y", "amount": 0.45, "hz": 2.1, "phaseStep": 0.7, "moveBoost": 1.2 },
+    "cilia": { "kind": "sine", "axis": "x", "amount": 0.3, "hz": 3.6, "phaseStep": 0.55, "moveBoost": 0.8 },
+    "tentacle": { "kind": "sine", "axis": "z", "amount": 0.4, "hz": 1.1, "phaseStep": 0.9, "moveBoost": 0.6 },
+    "nucleus": { "kind": "drift", "amount": 0.07, "hz": 0.35 },
+    "pseudopod": { "kind": "pulse", "amount": 0.1, "hz": 1.3 },
+    "pore": { "kind": "pulse", "amount": 0.12, "hz": 0.6 },
+    "bubble": { "kind": "drift", "amount": 0.06, "hz": 0.45, "phaseStep": 1.3 }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "afterimage",
+  "spacing": 1,
+  "max": 5,
+  "life": 0.3,
+  "opacity": 0.55,
+  "color": "#3fd2ff",
+  "scale": 0.8,
+  "shrink": 0.25
+}

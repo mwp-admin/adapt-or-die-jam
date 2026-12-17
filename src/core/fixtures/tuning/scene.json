@@ -1,0 +1,82 @@
+{
+  "id": "scene",
+  "renderer": { "exposure": 1.0, "shadowMap": 2048 },
+  "fog": { "color": "#2a0d1c", "near": 18, "far": 58 },
+  "lights": {
+    "key": { "color": "#ffd9b0", "intensity": 2.6, "position": [8, 20, 6], "shadowRadius": 4, "shadowBias": -0.0004 },
+    "hemi": { "sky": "#ffc4d8", "ground": "#5a1a28", "intensity": 0.85 },
+    "rim": { "color": "#ff4f9a", "intensity": 1.1, "position": [-10, 9, -12] },
+    "back": { "color": "#4fd6ff", "intensity": 1.3, "position": [12, 8, -10] }
+  },
+  "post": {
+    "bloom": { "strength": 0.55, "radius": 0.6, "threshold": 0.95 },
+    "vignette": { "strength": 0.6, "softness": 0.6, "color": "#12040f" },
+    "grade": { "saturation": 1.12, "contrast": 1.12, "shadows": "#3a2c8a", "highlights": "#ffe2d0", "tint": 0.35 }
+  },
+  "floor": {
+    "seed": 7,
+    "resolution": 1024,
+    "cells": 13,
+    "tileSize": 16,
+    "cellColor": "#6a2d3d",
+    "edgeColor": "#622838",
+    "variation": 0.14,
+    "seam": 0.07,
+    "normalStrength": 0.6,
+    "roughness": 0.72,
+    "outsideDim": 0.4,
+    "texture": { "url": "textures/floor2.webp", "repeat": 6, "tint": "#9a7a84" }
+  },
+  "wall": {
+    "color": "#b04058",
+    "emissive": "#5a0f22",
+    "emissiveIntensity": 0.5,
+    "roughness": 0.6,
+    "lumpiness": 0.35,
+    "lumpFrequency": 0.55,
+    "rimColor": "#ff6a86",
+    "rimOpacity": 0.22
+  },
+  "life": {
+    "cells": 140,
+    "specks": 260,
+    "color": "#c0243c",
+    "speckColor": "#ffb0c0",
+    "innerRadius": 19,
+    "outerRadius": 62,
+    "minHeight": 0.3,
+    "maxHeight": 2.4,
+    "size": [0.4, 0.85],
+    "speed": 0.7,
+    "directionDeg": 200,
+    "spin": 0.4
+  },
+  "contact": { "opacity": 0.7, "size": 2.0, "wallAo": 0.5 },
+  "veins": {
+    "seed": 21,
+    "trunks": 7,
+    "depth": 3,
+    "width": 0.0055,
+    "floorColor": "#2a0818",
+    "floorCore": "#6a2a8c",
+    "floorOpacity": 0.5,
+    "wallColor": "#a01438",
+    "wallCore": "#ff8a9a",
+    "wallGlow": 1.6,
+    "pulseHz": 0.55,
+    "pulseDepth": 0.35
+  },
+  "motes": {
+    "dust": 140,
+    "bokeh": 16,
+    "color": "#ffd2dc",
+    "bokehColor": "#ff7a9a",
+    "dustSize": 0.22,
+    "bokehSize": 2.2,
+    "dustOpacity": 0.8,
+    "bokehOpacity": 0.16,
+    "radius": 20,
+    "maxHeight": 9,
+    "drift": 0.5
+  }
+}

@@ -1,0 +1,6 @@
+{ "id": "jump", "tags": ["jump"], "priority": 0, "cooldown": 0, "requires": ["grounded"],
+  "states": [
+    { "name": "launch", "duration": 0.05,
+      "tags": { "velocity": { "up": 11 } },
+      "effects": [ { "type": "vfx", "vfx": "dust_puff" }, { "type": "sfx", "sfx": "jump" } ] },
+    { "name": "rise", "duration": 0.35, "exitOn": ["release"], "gravity": 0.55, "interruptible": true } ] }

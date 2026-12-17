@@ -1,0 +1,19 @@
+{
+  "id": "deathcard",
+  "titles": [
+    { "minAdaptations": 0, "text": "DIED", "color": "#ff5566", "subtitle": "You never adapted." },
+    { "minAdaptations": 1, "text": "ADAPTED", "color": "#66ffdd", "subtitle": "Look what you became. It still wasn't enough." }
+  ],
+  "stats": ["Survived {time}", "Wave {wave}", "{kills} germs killed", "{dna} DNA eaten"],
+  "adaptationsHeading": "What you became",
+  "noAdaptations": "Nothing. Eat more germs next time.",
+  "row": "{name}  {pips}",
+  "pipOn": "●",
+  "pipOff": "○",
+  "safeColor": "#cfeee8",
+  "riskyColor": "#ff4455",
+  "riskyTag": "RISKY",
+  "restartText": "Click, press R / Enter / Space or gamepad A to try again",
+  "inputDelay": 0.8,
+  "turntable": { "size": 280, "spin": 0.9, "distance": 9, "height": 1.4, "focus": 2, "background": "#00000000", "light": { "sky": "#d8f2ff", "ground": "#3a5570", "sun": "#e4f6ff" } }
+}

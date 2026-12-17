@@ -1,0 +1,9 @@
+{ "id": "swing_3", "extends": "swing_1",
+  "states": [
+    { "duration": 0.14 },
+    { "duration": 0.12,
+      "effects": [ { "damage": 30, "radius": 2.4, "arc": 160, "knockback": 9, "vfx": "arc_big", "color": "#ffffff",
+                     "onHit": [ { "time": 0.09 }, { "type": "shake", "amount": 0.25 }, { "sfx": "hit_heavy" } ] },
+                   { "sfx": "sword_finisher" } ] },
+    { "duration": 0.30 },
+    { "duration": 0.15 } ] }

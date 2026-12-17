@@ -1,0 +1,2 @@
+{ "id": "swing_2", "extends": "swing_1",
+  "states": [ {}, { "effects": [ { "damage": 16, "vfx": "arc_left", "onHit": [ {}, {}, { "pitch": 1.15 } ] }, { "pitch": 1.12 } ] } ] }
