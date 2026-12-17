@@ -9,7 +9,6 @@ import type { PhysicsWorld } from '../game/physics/World';
 import type { SceneParams } from '../app/SceneManager';
 import { getMeta, rollDnaOffer, rollRunLoot } from '../meta';
 import { DnaSystem, dropOnDeath } from '../game/dna/DnaSystem';
-import { HealthComponent } from '../game/combat/HealthComponent';
 import { RunLoot } from '../game/run/RunLoot';
 import { RigidbodyComponent } from '../game/RigidbodyComponent';
 import {
