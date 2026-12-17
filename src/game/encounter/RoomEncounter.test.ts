@@ -33,15 +33,15 @@ describe('RoomEncounter', () => {
     s.enc.start({ enemySpawns: points, isBoss: false, index: 0 });
     expect(s.enc.alive()).toBeGreaterThan(0); // nothing spawned yet, but the room is not clear
     s.tick(1.5);
-    expect(s.telegraphs.length).toBe(3);
+    expect(s.telegraphs.length).toBe(6);
     expect(s.spawned).toHaveLength(0); // still telegraphing
     s.tick(1);
-    expect(s.spawned).toEqual(['chaser', 'chaser', 'chaser']);
+    expect(s.spawned).toEqual(Array(6).fill('chaser'));
     s.killAll();
     s.tick(0.1);
     expect(s.enc.alive()).toBeGreaterThan(0); // wave 2 still to come
     s.tick(4);
-    expect(s.spawned).toHaveLength(6);
+    expect(s.spawned).toHaveLength(14); // 6 chasers, then 7 + 1 spitter
     s.killAll();
     s.tick(0.2);
     expect(s.enc.alive()).toBe(0);

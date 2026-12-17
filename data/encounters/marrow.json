@@ -1,6 +1,6 @@
 { "id": "marrow", "boss": "marrow_colossus", "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25,
   "rooms": [
-    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 4, "spitter": 1 } }, { "delay": 1.5, "spawn": { "brute": 1, "spitter": 2 } } ] },
-    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 4, "lobber": 2 } }, { "delay": 1.5, "spawn": { "brute": 1, "spitter": 2, "chaser": 2 } } ] },
-    { "waves": [ { "delay": 1.0, "spawn": { "brute": 1, "chaser": 4, "spitter": 2 } }, { "delay": 1.5, "spawn": { "brute": 2, "lobber": 2, "spitter": 2, "chaser": 2 } } ] },
-    { "waves": [ { "delay": 1.0, "spawn": { "brute": 2, "chaser": 4, "lobber": 2 } }, { "delay": 1.5, "spawn": { "brute": 2, "spitter": 3, "lobber": 2, "chaser": 3 } } ] } ] }
+    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 6, "brute": 1 } }, { "delay": 1.5, "spawn": { "chaser": 6, "spitter": 2, "brute": 1 } } ] },
+    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 7, "lobber": 1 } }, { "delay": 1.5, "spawn": { "chaser": 6, "brute": 2, "spitter": 1 } } ] },
+    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 8, "brute": 1, "spitter": 2 } }, { "delay": 1.5, "spawn": { "chaser": 7, "brute": 2, "lobber": 2 } } ] },
+    { "waves": [ { "delay": 1.0, "spawn": { "chaser": 8, "brute": 2, "lobber": 1 } }, { "delay": 1.5, "spawn": { "chaser": 8, "brute": 2, "spitter": 2, "lobber": 1 } } ] } ] }

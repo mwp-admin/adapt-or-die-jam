@@ -198,6 +198,28 @@ describe('encounters use only their incursion pool', () => {
   });
 });
 
+describe('hordes (GDD 0.4): packs of chasers, few strong germs, <= 25 alive', () => {
+  const MAX_ALIVE = 25;
+  const chaserHp = DATA.characters.get('chaser')!.stats.maxHp!;
+  it('chasers die in 1-2 sword hits', () => {
+    expect(chaserHp).toBeLessThanOrEqual(2 * 14);
+  });
+  it.each(['lungs', 'gut', 'marrow'])('%s: every wave is a pack, never over the alive cap at max difficulty', (id) => {
+    const enc = DATA.encounters.get(id)!;
+    const maxDifficulty = 3;
+    for (const room of enc.rooms) {
+      for (const w of room.waves) {
+        expect(w.spawn['chaser'] ?? 0, 'chaser pack').toBeGreaterThanOrEqual(6);
+        expect(w.spawn['chaser'] ?? 0).toBeLessThanOrEqual(10);
+        const strong = Object.entries(w.spawn).filter(([g]) => g !== 'chaser').reduce((n, [, c]) => n + c, 0);
+        expect(strong, 'strong germs mixed in').toBeLessThanOrEqual(5);
+        const total = Object.values(w.spawn).reduce((n, c) => n + Math.max(1, Math.round(c * (1 + enc.countMulPerDifficulty * (maxDifficulty - 1)))), 0);
+        expect(total).toBeLessThanOrEqual(MAX_ALIVE);
+      }
+    }
+  });
+});
+
 describe('marrow colossus', () => {
   it('phase 1 is smashes and stomps only; bone shards arrive in phase 2; the smash sends rings', () => {
     const b = DATA.bosses.get('marrow_colossus')!;

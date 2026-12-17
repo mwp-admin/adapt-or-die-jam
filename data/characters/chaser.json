@@ -3,7 +3,7 @@
   "team": "germ",
   "input": { "ai": "chaser", "attackRange": 2.4, "attackCooldown": 2.2 },
   "model": { "shape": "capsule", "color": "#e5484d", "radius": 0.5, "body": { "kind": "capsule", "axes": [0.62, 1, 2.2] } },
-  "stats": { "maxHp": 30, "moveSpeed": 3.8, "accel": 20, "gravity": 30, "size": 1 },
+  "stats": { "maxHp": 20, "moveSpeed": 3.8, "accel": 20, "gravity": 30, "size": 1 },
   "slots": { "primary": { "tap": ["germ_bite"] } },
   "reactions": { "damaged": "stagger", "death": "die" },
   "dna": 1 }
