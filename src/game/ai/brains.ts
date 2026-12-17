@@ -16,6 +16,12 @@ const brains = new Map<string, BrainFactory>();
 export function registerBrain(name: string, make: BrainFactory): void {
   brains.set(name, make);
 }
+/** A registered brain's factory by name (so a brain can wrap another: the leech is a chaser that latches). */
+export function brainFactory(name: string): BrainFactory {
+  const make = brains.get(name);
+  if (!make) throw new Error(`no AI brain "${name}" (have ${brainNames().join(', ')})`);
+  return make;
+}
 export function brainNames(): string[] {
   return [...brains.keys()];
 }

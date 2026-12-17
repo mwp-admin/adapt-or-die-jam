@@ -1,0 +1,13 @@
+{ "id": "leech_bite", "tags": ["germ_attack", "melee", "bite", "latch"], "priority": 0, "cooldown": 2.5,
+  "states": [
+    { "name": "tell", "duration": 0.5, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 0.5 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 0.5, "radius": 2.4, "arc": 70, "color": "#c2283c" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 1.2 } ] },
+    { "name": "bite", "duration": 0.25, "exitOn": ["hitTarget"], "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 7, "hold": true } },
+      "effects": [ { "type": "swing", "radius": 2.4, "arc": 70, "damage": 3, "knockback": 0, "color": "#c2283c" },
+                   { "type": "sfx", "sfx": "bite", "pitch": 1.2 } ] },
+    { "name": "recover", "duration": 0.6, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

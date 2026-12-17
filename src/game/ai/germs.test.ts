@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Character } from '../../core';
 import { HealthComponent } from '../combat/HealthComponent';
+import type { AIInput } from '../input/AIInput';
+import { StatusComponent } from '../effects/status';
 import { arena, germ } from './aitestkit';
 
 const hp = (b: { ch: Character }) => b.ch.get(HealthComponent).hp;
@@ -9,7 +11,7 @@ const stateOf = (b: { ac: { current: unknown } }) => ((b.ac.current as { state?:
 
 describe('germ data (Fungi + Parasites)', () => {
   it('each loads on a germ brain and has a primary skill', () => {
-    for (const id of ['burrower', 'hypha']) {
+    for (const id of ['burrower', 'hypha', 'leech', 'sporeling']) {
       const d = germ(id);
       expect(d.team).toBe('germ');
       expect(d.slots.primary?.tap?.length).toBeGreaterThan(0);
@@ -78,5 +80,63 @@ describe('hypha', () => {
     a.player.rb.teleport({ x: 4, y: 0, z: 0 } as never);
     a.run(1.5);
     expect(hp(a.player)).toBe(100);
+  });
+});
+
+describe('sporeling', () => {
+  it('crouches (a warning), hops, and the landing hurts a cell that stood still', () => {
+    const a = arena();
+    const s = a.add('sporeling', 0, 3.5);
+    const seen: string[] = [];
+    a.run(0.4, () => { const n = stateOf(s); if (n && seen[seen.length - 1] !== n) seen.push(n); });
+    expect(hp(a.player)).toBe(100);
+    a.run(2, () => { const n = stateOf(s); if (n && seen[seen.length - 1] !== n) seen.push(n); });
+    expect(seen).toContain('leap');
+    expect(seen).toContain('land');
+    expect(hp(a.player)).toBeLessThan(100);
+  });
+
+  it('dies in one hit of a sword-sized blow (6 HP)', () => {
+    const a = arena();
+    const s = a.add('sporeling', 0, 8);
+    expect(hit(s, 6)).toBe(6);
+    expect(s.ch.get(HealthComponent).alive).toBe(false);
+  });
+});
+
+describe('leech', () => {
+  const latchedTo = (a: ReturnType<typeof arena>) => a.player.ch.find(StatusComponent)?.has('latched') ?? false;
+
+  it('lunges, latches on and drains HP while slowing the cell', () => {
+    const a = arena();
+    const l = a.add('leech', 0, 2);
+    a.run(1.6);
+    expect(latchedTo(a)).toBe(true);
+    const before = hp(a.player);
+    a.run(2);
+    expect(hp(a.player)).toBeLessThan(before);
+    // it rides the cell
+    const d = Math.hypot(l.rb.position.x - a.player.rb.position.x, l.rb.position.z - a.player.rb.position.z);
+    expect(d).toBeLessThan(1);
+  });
+
+  it('a dash shakes it off: the slow ends at once and the leech is thrown clear', () => {
+    const a = arena();
+    a.add('leech', 0, 2);
+    a.run(1.6);
+    expect(latchedTo(a)).toBe(true);
+    (a.player.input as AIInput).tap('dash');
+    a.run(0.1);
+    expect(latchedTo(a)).toBe(false);
+  });
+
+  it('hurting it pries it off', () => {
+    const a = arena();
+    const l = a.add('leech', 0, 2);
+    a.run(1.6);
+    expect(latchedTo(a)).toBe(true);
+    hit(l, 1);
+    a.run(0.1);
+    expect(latchedTo(a)).toBe(false);
   });
 });

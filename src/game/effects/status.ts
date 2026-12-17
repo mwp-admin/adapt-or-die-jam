@@ -44,6 +44,11 @@ export class StatusComponent extends Component {
     this.active.set(status, { remaining: duration, dps, source, untag: this.ch.tags.add(status), unslow, tickIn: STATUS_TICK, silent });
   }
 
+  /** Ends one status now (a leech shaken off drops its slow at once). */
+  cancel(status: string): void {
+    this.end(status);
+  }
+
   override update(dt: number): void {
     const health = this.ch.find(HealthComponent);
     for (const [name, s] of this.active) {

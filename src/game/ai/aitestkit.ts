@@ -9,6 +9,7 @@ import { CONTENT as FIXTURES, DT, makeBody, makeCombat, makeRegistry } from '../
 import { spawnGerm } from './spawnGerm';
 import './brains';
 import './boss';
+import './parasites';
 
 /** The fixtures (tuning, player, shared skills) with data/ laid over them. */
 export const DATA = loadContent({ ...readDataDir('src/core/fixtures'), ...readDataDir('data') }).content!;

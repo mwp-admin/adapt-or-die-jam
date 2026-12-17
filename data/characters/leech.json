@@ -1,0 +1,11 @@
+{ "id": "leech",
+  "tags": ["germ", "parasite", "leech"],
+  "team": "germ",
+  "input": { "ai": "leech", "attackRange": 2.2, "attackCooldown": 2.5, "drain": 3, "latchSlow": 0.7, "latchTime": 8, "shakeOff": "dash" },
+  "model": { "shape": "capsule", "color": "#9c2432", "radius": 0.32,
+    "body": { "kind": "capsule", "axes": [0.75, 1, 2.3], "material": { "kind": "matte", "roughness": 0.6 } },
+    "parts": [ { "part": "pore", "size": 0.7, "color": "#1a0508" }, { "part": "segments", "count": 2, "size": 0.7 } ] },
+  "stats": { "maxHp": 10, "moveSpeed": 4.6, "accel": 24, "gravity": 30, "size": 1 },
+  "slots": { "primary": { "tap": ["leech_bite"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 1, "dnaTags": ["drain"] }
