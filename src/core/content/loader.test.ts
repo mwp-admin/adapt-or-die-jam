@@ -43,6 +43,27 @@ describe('loadContent: real data/', () => {
   });
 });
 
+describe('loadContent: bosses (real data/)', () => {
+  const all = () => readDataDir('data');
+  const find = (suffix: string) => Object.keys(all()).find((k) => k.endsWith(suffix))!;
+
+  it('rejects minRange >= maxRange, duplicate phase ids and a character that does not point back', () => {
+    const bk = find('bosses/spore_queen.json');
+    const b = structuredClone(all()[bk]) as any;
+    b.phases[0].patterns[0].minRange = 30;
+    expect(messages({ ...all(), [bk]: b }).some((m) => m.includes('minRange must be below maxRange'))).toBe(true);
+
+    const d = structuredClone(all()[bk]) as any;
+    d.phases[1].id = d.phases[0].id;
+    expect(messages({ ...all(), [bk]: d }).some((m) => m.includes('duplicate phase id'))).toBe(true);
+
+    const ck = find('characters/spore_queen.json');
+    const c = structuredClone(all()[ck]) as any;
+    c.input = { ai: 'boss', boss: 'other' };
+    expect(messages({ ...all(), [ck]: c }).some((m) => m.includes('must have input'))).toBe(true);
+  });
+});
+
 describe('loadContent: errors name file, path and reason', () => {
   it('id must match the file name', () => {
     const files = withFile('skills/swing_9.json', { id: 'swing_x', states: [{ name: 'a', duration: 1 }] });

@@ -156,6 +156,9 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
     charRef(file, 'character', b.character);
     const ch = characters.get(b.character);
     const slots = ch ? Object.keys(ch.slots) : null;
+    if (ch && !(typeof ch.input === 'object' && ch.input.ai === 'boss' && ch.input.boss === name)) {
+      err(file, 'character', `character "${b.character}" must have input { "ai": "boss", "boss": "${name}" }`);
+    }
     b.phases.forEach((ph, i) => {
       const check = (path: string, slot: string) => {
         if (slots && !slots.includes(slot)) err(file, `phases[${i}].${path}`, `character "${b.character}" has no "${slot}" slot`);

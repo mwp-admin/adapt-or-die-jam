@@ -385,6 +385,8 @@ export const BossPattern = z.strictObject({
   minRange: z.number().min(0).default(0),
   maxRange: z.number().positive(),
   gap: z.number().min(0).default(1),
+}).check((ctx) => {
+  if (ctx.value.minRange >= ctx.value.maxRange) ctx.issues.push({ code: 'custom', input: ctx.value, path: ['minRange'], message: 'minRange must be below maxRange' });
 });
 /**
  * A boss phase starts when HP drops below `hpBelow` (a fraction; the first phase is 1). `enter` is a slot pressed once on
@@ -409,6 +411,7 @@ export const Boss = z.strictObject({
   b.phases.forEach((p, i) => {
     if (i === 0 && p.hpBelow !== 1) fail(['phases', 0, 'hpBelow'], 'the first phase must start at 1');
     if (i > 0 && p.hpBelow >= b.phases[i - 1]!.hpBelow) fail(['phases', i, 'hpBelow'], 'phase thresholds must fall');
+    if (b.phases.findIndex((q) => q.id === p.id) !== i) fail(['phases', i, 'id'], `duplicate phase id "${p.id}"`);
   });
 });
 export type BossDef = z.infer<typeof Boss>;
