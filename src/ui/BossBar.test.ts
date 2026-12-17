@@ -16,7 +16,7 @@ describe('BossBar', () => {
     expect(bar.visible).toBe(true);
     expect(document.querySelector('.boss-name')!.textContent).toBe('Spore Queen');
     ev.emit('bossHp', st(100));
-    expect((document.querySelector('.boss-fill') as HTMLElement).style.width).toBe('50.0%');
+    expect((document.querySelector('.boss-fill') as HTMLElement).style.width).toBe('50%');
     ev.emit('bossPhase', st(100, 1));
     expect(document.querySelector('.boss-phase')!.textContent).toBe('Phase 2');
     ev.emit('bossDead', st(0, 1));
