@@ -48,6 +48,7 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
     const rel = fullPath.replace(/^.*?data\//, '');
     if (rel.startsWith('meta/')) continue; // town/economy data: src/meta loads it
     if (rel.startsWith('world/')) continue; // rooms + biomes: src/world/rooms loads them
+    if (rel.startsWith('showcase/')) continue; // showcase Scene envs: src/scenes loads them
     const file = `data/${rel}`;
     const m = /^(?:(characters|skills|adaptations|rooms|bosses|encounters|tuning)\/)?([^/]+)\.json$/.exec(rel);
     const folder = (m?.[1] ?? (m?.[2] === 'config' ? 'config' : undefined)) as Folder | undefined;
