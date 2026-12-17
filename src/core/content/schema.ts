@@ -459,6 +459,8 @@ export const Encounter = z.strictObject({
   threat: z.number().int().min(1).default(1),
   /** the boss when the run doesn't roll one */
   boss: id,
+  /** A germ forced into the last wave of the last combat room before the boss, whatever its tier (a taste of what the next threat holds). */
+  finale: z.strictObject({ germ: id, count: z.number().int().positive().default(1) }).optional(),
   /** per difficulty step above 1: +this fraction of germ HP and of germ count */
   hpMulPerDifficulty: z.number().min(0).default(0),
   countMulPerDifficulty: z.number().min(0).default(0),

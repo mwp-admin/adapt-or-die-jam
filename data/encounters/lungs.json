@@ -1,1 +1,1 @@
-{ "id": "lungs", "boss": "colony_colossus", "threat": 1, "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25 }
+{ "id": "lungs", "boss": "colony_colossus", "threat": 1, "finale": { "germ": "bacillus", "count": 1 }, "hpMulPerDifficulty": 0.25, "countMulPerDifficulty": 0.25 }

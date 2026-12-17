@@ -22,6 +22,8 @@ export interface RoomInfo {
   isBoss: boolean;
   /** 0-based index in the run */
   index: number;
+  /** how many rooms the run has (the boss room is the last); lets the encounter find the room before the boss */
+  total?: number;
 }
 
 export interface RoomEncounterOptions {
@@ -62,21 +64,29 @@ export class RoomEncounter {
       this.runner = null; // nowhere to spawn: the room opens at once rather than soft-locking
       return;
     }
-    const waves = room.isBoss ? 'boss' : this.plan(room.index);
+    const waves = room.isBoss ? 'boss' : this.plan(room.index, room.total);
     if (waves !== 'boss') this.planned = waves.reduce((n, w) => n + Object.values(w.spawn).reduce((a, b) => a + b, 0), 0);
     this.runner = new EncounterRunner(def, waves, { points, minDist: room.isBoss ? 0 : this.opts.minDist, tell: this.opts.tell, difficulty: this.opts.difficulty, ...(this.opts.boss ? { boss: this.opts.boss } : {}), ...(this.opts.rng ? { rng: this.opts.rng } : {}) });
   }
 
   /** The waves of combat room `index`. */
-  private plan(index: number): RolledWave[] {
+  private plan(index: number, total?: number): RolledWave[] {
     const { def, rng } = this.opts;
+    let waves: RolledWave[];
     if (def.rooms) {
       const r = def.rooms[Math.min(index, def.rooms.length - 1)]!;
-      return r.waves.map((w) => ({ delay: w.delay, spawn: w.spawn }));
+      waves = r.waves.map((w) => ({ delay: w.delay, spawn: { ...w.spawn } }));
+    } else {
+      const roll = rollRoom(this.opts.chars, this.opts.tune, { threat: this.opts.threat ?? def.threat, room: index, ...(rng ? { rng } : {}) });
+      this.rolledFamilies = roll.families;
+      waves = roll.waves;
     }
-    const roll = rollRoom(this.opts.chars, this.opts.tune, { threat: this.opts.threat ?? def.threat, room: index, ...(rng ? { rng } : {}) });
-    this.rolledFamilies = roll.families;
-    return roll.waves;
+    const { finale } = def;
+    if (finale && total !== undefined && index === total - 2) {
+      const last = waves[waves.length - 1]!;
+      last.spawn[finale.germ] = Math.max(last.spawn[finale.germ] ?? 0, finale.count);
+    }
+    return waves;
   }
 
   /** The families the current room was rolled with (empty for authored rooms and boss rooms). */

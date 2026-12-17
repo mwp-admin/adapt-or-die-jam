@@ -117,4 +117,23 @@ describe('RoomEncounter', () => {
     expect(Math.min(...hp)).toBeGreaterThan(base * 0.99);
     expect(hp.some((h) => h > base)).toBe(true);
   });
+
+  it('forces the finale germ into the last wave of the room before the boss, whatever its tier, and nowhere else', () => {
+    const def = DATA.encounters.get('lungs')!;
+    expect(def.finale?.germ).toBe('bacillus');
+    expect(DATA.characters.get('bacillus')!.tier).toBeGreaterThan(def.threat);
+    const s = setup('lungs');
+    s.enc.start({ enemySpawns: points, isBoss: false, index: 0, total: 4 });
+    const early = s.enc.planned;
+    s.enc.start({ enemySpawns: points, isBoss: false, index: 1, total: 4 });
+    s.enc.start({ enemySpawns: points, isBoss: false, index: 2, total: 4 });
+    s.tick(60, () => s.killAll());
+    expect(s.spawned.filter((w) => w === 'bacillus')).toHaveLength(1);
+    expect(early).toBeGreaterThan(0);
+    // a run without `total` (sandbox) never gets it
+    const t = setup('lungs');
+    t.enc.start({ enemySpawns: points, isBoss: false, index: 2 });
+    t.tick(60, () => t.killAll());
+    expect(t.spawned).not.toContain('bacillus');
+  });
 });
