@@ -6,15 +6,17 @@ import { HealthComponent } from '../game/combat/HealthComponent';
 import { stepCharacter } from '../game/combat/HitstopComponent';
 import { MoverComponent } from '../game/MoverComponent';
 import { PlayerInput } from '../game/input/PlayerInput';
+import { type WeaponSlots, withLoadout } from '../game/loadout';
 import { PhysicsWorld } from '../game/physics/World';
 import { RigidbodyComponent } from '../game/RigidbodyComponent';
+import { RunRenderer } from '../game/render/RunRenderer';
 import { type Body, spawnCharacter } from '../game/spawn';
 
 const GROUND = new Plane(new Vector3(0, 1, 0), 0);
 
 /**
  * The fight inside a run: ivy's combat world, the physics world the room solids go into, the player character and a
- * block-out capsule for every character in play (swap for models when art lands). RunScene owns one per run.
+ * body for every character in play: models via a RunRenderer, or block-out capsules without one (tests). RunScene owns one per run.
  */
 export class RunSim {
   readonly game: Game;
@@ -27,23 +29,34 @@ export class RunSim {
   private mouse = new Vector2();
   /** the player's def for this run: a copy, so a DNA special in Q never leaks into the shared content */
   private readonly def: CharacterDef;
+  private readonly look: RunRenderer | undefined;
+  private readonly base: CharacterDef;
+  private weapon: WeaponSlots | undefined;
 
   constructor(
     group: Group,
     private readonly view: { camera: () => PerspectiveCamera; mouse: () => { x: number; y: number }; element: HTMLElement },
     at: { x: number; z: number },
     feel?: FeelSink,
+    /** the weapon in the player's hands (data/meta/weapons): LMB combo, RMB secondary */
+    weapon?: WeaponSlots,
+    /** draws characters as models with animation and fx; without it they are capsules */
+    look?: RunRenderer,
   ) {
     this.group = group;
-    this.game = bootGame(feel);
+    this.look = look;
+    this.weapon = weapon;
+    this.game = bootGame(look?.feel ?? feel);
     const { store, registry, combat } = this.game;
+    look?.attach(this.game, this.world);
     const input = new PlayerInput({
       element: view.element,
       cameraYaw: () => 0, // the run camera is fixed, looking down -z
       cursorGround: () => this.cursorGround(),
     });
     const base = store.content.characters.get('player')!;
-    this.def = { ...base, slots: { ...base.slots } };
+    this.base = base;
+    this.def = weapon ? withLoadout(base, weapon) : { ...base, slots: { ...base.slots } };
     this.player = spawnCharacter(this.def, store, registry, input, this.world, new Vector3(at.x, 0, at.z), combat);
     combat.add(this.player.ch);
     input.clearStartPress();
@@ -98,8 +111,26 @@ export class RunSim {
     for (const ch of [...combat.characters]) stepCharacter(ch, dt);
   }
 
-  /** Sync the block-out capsules to the characters (interpolated between ticks). */
-  render(alpha: number): void {
+  /** The weapon in hand changes: LMB combo + hold, RMB secondary + charged; the DNA special in Q stays. Takes effect at once. */
+  equip(weapon: WeaponSlots): void {
+    this.weapon = weapon;
+    const { slots } = withLoadout(this.base, weapon, this.special ?? undefined);
+    for (const k of Object.keys(this.def.slots) as (keyof typeof slots)[]) delete this.def.slots[k];
+    Object.assign(this.def.slots, slots);
+  }
+
+  /** Where the camera is pushed by screen shake (zero without a renderer). */
+  get shakeOffset(): Vector3 | null {
+    return this.look?.shakeOffset ?? null;
+  }
+
+  /** Draw the characters at `alpha` between ticks; `dt` is real time since the last draw. */
+  render(alpha: number, dt = 0): void {
+    if (this.look) {
+      this.look.camera = this.view.camera();
+      this.look.render(alpha, dt);
+      return;
+    }
     const { characters } = this.game.combat;
     for (const ch of characters) {
       let m = this.views.get(ch);
@@ -127,6 +158,7 @@ export class RunSim {
   }
 
   dispose(): void {
+    this.look?.dispose();
     for (const ch of [...this.game.combat.characters]) this.removeCharacter(ch);
     for (const m of this.views.values()) {
       this.group.remove(m);

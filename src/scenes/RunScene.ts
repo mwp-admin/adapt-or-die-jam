@@ -1,4 +1,5 @@
 import { Group, Vector3 } from 'three';
+import { RunRenderer } from '../game/render/RunRenderer';
 import { Emitter } from '../core/events';
 import type { Character, ContentStore, Registry } from '../core';
 import type { CombatWorld, FeelSink } from '../game/combat/CombatWorld';
@@ -79,6 +80,8 @@ export class RunScene extends BlockoutScene {
   private currentRig: CameraRig = { x: 0, y: 24, z: 20, lookAt: { x: 0, y: 0, z: 0 }, fov: 38 };
   private ending = false;
   private sim: RunSim | null = null;
+  private lastRender = 0;
+  private devKeys: (() => void) | null = null;
   private deathTimer = -1;
   private encounter: RunEncounter | null = null;
   /** loot from broken chests this run, added to the roll at the end */
@@ -112,8 +115,11 @@ export class RunScene extends BlockoutScene {
       { camera: () => this.camera, mouse: () => this.ctx.input.mouse, element: this.ctx.renderer.domElement },
       { x: 0, z: 0 },
       this.feel,
+      this.ctx.town.weapon(),
+      new RunRenderer(this.three, { lowfx: /[?&]lowfx\b/.test(location.search), ...(this.feel ? { sfx: this.feel.sfx } : {}) }),
     );
     this.ctx.ui.slots.set('special', null);
+    this.addDevKeys();
     this.sim.player.ch.events.on('death', () => (this.deathTimer = DEATH_DELAY));
     this.sim.player.ch.events.on('cast', (c) => {
       if (NOT_ATTACKS.has(c.skill)) return;
@@ -155,6 +161,25 @@ export class RunScene extends BlockoutScene {
   /** Take a germ out of the world (the room ended with it alive). */
   despawn(ch: Character): void {
     this.sim?.removeCharacter(ch);
+  }
+
+  /** The fight, for tests and the debug panel (null outside a run). */
+  get fight(): RunSim | null {
+    return this.sim;
+  }
+
+  /** `?dev`: keys 1/2/3 swap sword/spear/bow mid-run, for feel tuning (the Armory is the real way). */
+  private addDevKeys(): void {
+    this.devKeys?.();
+    this.devKeys = null;
+    if (!/[?&]dev\b/.test(location.search)) return;
+    const onKey = (e: KeyboardEvent) => {
+      const id = { Digit1: 'sword', Digit2: 'spear', Digit3: 'bow' }[e.code];
+      const w = id && getMeta().weapons.get(id);
+      if (w) this.sim?.equip(w);
+    };
+    window.addEventListener('keydown', onKey);
+    this.devKeys = () => window.removeEventListener('keydown', onKey);
   }
 
   /** Test/debug: put the player at (x, z). */
@@ -289,6 +314,8 @@ export class RunScene extends BlockoutScene {
   }
 
   override exit(): void {
+    this.devKeys?.();
+    this.devKeys = null;
     this.encounter?.dispose();
     this.encounter = null;
     this.ctx.ui.bossBar.detach();
@@ -303,7 +330,15 @@ export class RunScene extends BlockoutScene {
   }
 
   override render(alpha: number, aspect: number): void {
-    this.sim?.render(alpha);
+    const now = performance.now();
+    const dt = this.lastRender ? Math.min(0.1, (now - this.lastRender) / 1000) : 0;
+    this.lastRender = now;
+    this.sim?.render(alpha, dt);
+    const shake = this.sim?.shakeOffset;
+    if (shake) {
+      const r = this.rig();
+      this.camera.position.set(r.x, r.y, r.z).add(shake);
+    }
     super.render(alpha, aspect);
   }
 

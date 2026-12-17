@@ -1,0 +1,209 @@
+import * as THREE from 'three';
+import type { Lob, Zone } from '../combat/Transients';
+
+/** Hostile throws warn in this colour whatever the shot looks like. */
+const DANGER = '#ff3030';
+const FLOOR_LIFT = 0.05;
+/** A zone grows in over this long and fades over the last FADE seconds. */
+const GROW = 0.25;
+const FADE = 0.8;
+/** A puddle bubbles this often (s), if the particle recipe exists. */
+const BUBBLE_EVERY = 0.18;
+/** Particle recipes (data/tuning/particles.json) a zone falls back to when its effect names none. */
+const SPLASH = 'splash';
+const BUBBLES = 'puddle_tick';
+
+/** A soft irregular puddle with a brighter rim and a few bubbles, white so the zone's colour tints it. */
+export function puddleTexture(size = 256, seed = 7): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d')!;
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const mid = size / 2;
+  const blob = (r: number, bumpiness: number) => {
+    g.beginPath();
+    const n = 28;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const rr = r * (1 + Math.sin(a * 3 + seed) * bumpiness + Math.sin(a * 5 + seed * 2) * bumpiness * 0.6);
+      const x = mid + Math.cos(a) * rr;
+      const y = mid + Math.sin(a) * rr;
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.closePath();
+  };
+  const fill = g.createRadialGradient(mid, mid, 0, mid, mid, mid * 0.92);
+  fill.addColorStop(0, 'rgba(255,255,255,0.55)');
+  fill.addColorStop(0.75, 'rgba(255,255,255,0.7)');
+  fill.addColorStop(1, 'rgba(255,255,255,0.35)');
+  g.fillStyle = fill;
+  blob(mid * 0.86, 0.05);
+  g.fill();
+  g.lineWidth = size * 0.04;
+  g.strokeStyle = 'rgba(120,120,120,0.95)'; // grey, so the zone's colour tints the rim darker than the fill
+  blob(mid * 0.84, 0.05);
+  g.stroke();
+  for (let i = 0; i < 14; i++) {
+    const a = rnd() * Math.PI * 2;
+    const d = Math.sqrt(rnd()) * mid * 0.62;
+    const r = size * (0.015 + rnd() * 0.03);
+    g.beginPath();
+    g.arc(mid + Math.cos(a) * d, mid + Math.sin(a) * d, r, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(255,255,255,0.9)';
+    g.lineWidth = size * 0.008;
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Where a lob will do its work: the biggest radius among its landing effects. */
+export function lobRadius(lob: Pick<Lob, 'def'>): number {
+  let r = 0;
+  for (const e of lob.def.onGround ?? []) if (typeof e.radius === 'number') r = Math.max(r, e.radius);
+  return r || 2;
+}
+
+interface LobView {
+  shot: THREE.Mesh;
+  mark: THREE.Group;
+  fill: THREE.Mesh;
+  edge: THREE.Mesh;
+  radius: number;
+}
+interface ZoneView {
+  decal: THREE.Mesh;
+  bubbleIn: number;
+  seen: boolean;
+}
+
+export interface HazardFx {
+  emit(recipe: string, at: { x: number; y: number; z: number }, o?: { color?: string; scale?: number }): void;
+}
+
+/**
+ * Draws the sim's lobs (the flying shot, and a circle on the landing spot that fills as it comes down)
+ * and zones (a puddle decal) straight from `Transients.lobs` / `.zones`: one view each, made on first sight, dropped when the sim drops it.
+ */
+export class Hazards {
+  private lobs = new Map<Lob, LobView>();
+  private zones = new Map<Zone, ZoneView>();
+  private readonly puddle = puddleTexture();
+  private readonly disc = new THREE.CircleGeometry(1, 40);
+  private readonly ring = new THREE.RingGeometry(0.93, 1, 48);
+  private readonly ball = new THREE.SphereGeometry(1, 14, 10);
+  private readonly quad = new THREE.PlaneGeometry(2, 2);
+
+  constructor(
+    private readonly scene: THREE.Scene,
+    private readonly fx?: HazardFx,
+    /** owner on the player's side? (hostile throws get the danger colour) */
+    private readonly friendly: (lob: Lob) => boolean = () => false,
+  ) {}
+
+  /** Number of live views (tests). */
+  get count(): number {
+    return this.lobs.size + this.zones.size;
+  }
+
+  sync(lobs: readonly Lob[], zones: readonly Zone[], dt: number, time: number): void {
+    const liveL = new Set<Lob>();
+    for (const l of lobs) {
+      liveL.add(l);
+      let v = this.lobs.get(l);
+      if (!v) this.lobs.set(l, (v = this.makeLob(l)));
+      this.updateLob(l, v, time);
+    }
+    for (const [l, v] of this.lobs) if (!liveL.has(l)) (this.lobs.delete(l), this.dropLob(v));
+
+    const liveZ = new Set<Zone>();
+    for (const z of zones) {
+      liveZ.add(z);
+      let v = this.zones.get(z);
+      if (!v) {
+        this.zones.set(z, (v = this.makeZone(z)));
+        this.fx?.emit(typeof z.def.vfx === 'string' ? z.def.vfx : SPLASH, { x: z.x, y: z.y + 0.1, z: z.z }, { color: z.color, scale: z.radius / 2.2 });
+      }
+      this.updateZone(z, v, dt, time);
+    }
+    for (const [z, v] of this.zones) if (!liveZ.has(z)) (this.zones.delete(z), this.dropZone(v));
+  }
+
+  private makeLob(l: Lob): LobView {
+    const hostile = !this.friendly(l);
+    const color = hostile ? DANGER : (l.color ?? '#ffffff');
+    const shot = new THREE.Mesh(this.ball, new THREE.MeshBasicMaterial({ color: l.color ?? '#ffffff' }));
+    shot.scale.setScalar(l.size);
+    const radius = lobRadius(l);
+    const mark = new THREE.Group();
+    const fill = new THREE.Mesh(this.disc, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false }));
+    const edge = new THREE.Mesh(this.ring, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
+    for (const m of [fill, edge]) {
+      m.rotation.x = -Math.PI / 2;
+      mark.add(m);
+    }
+    mark.position.set(l.to.x, l.to.y + FLOOR_LIFT + 0.02, l.to.z);
+    mark.scale.setScalar(radius);
+    this.scene.add(shot, mark);
+    return { shot, mark, fill, edge, radius };
+  }
+
+  private updateLob(l: Lob, v: LobView, time: number): void {
+    v.shot.position.set(l.x, l.y, l.z);
+    if (typeof l.def.vfx === 'string') this.fx?.emit(l.def.vfx, { x: l.x, y: l.y, z: l.z }, { color: l.color });
+    const p = l.age / l.time;
+    // the fill climbs to the full circle as the shot comes down; the edge blinks faster near the end
+    v.fill.scale.setScalar(Math.max(0.05, p));
+    (v.fill.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.3 * p;
+    (v.edge.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.4 * Math.sin(time * (6 + p * 14)) ** 2;
+  }
+
+  private dropLob(v: LobView): void {
+    this.scene.remove(v.shot, v.mark);
+    (v.shot.material as THREE.Material).dispose();
+    (v.fill.material as THREE.Material).dispose();
+    (v.edge.material as THREE.Material).dispose();
+  }
+
+  private makeZone(z: Zone): ZoneView {
+    const mat = new THREE.MeshBasicMaterial({ map: this.puddle, color: z.color ?? '#9cff3f', transparent: true, depthWrite: false, opacity: 0.8 });
+    const decal = new THREE.Mesh(this.quad, mat);
+    decal.rotation.x = -Math.PI / 2;
+    decal.rotation.z = (z.x * 12.9898 + z.z * 78.233) % (Math.PI * 2); // each puddle its own shape
+    decal.position.set(z.x, z.y + FLOOR_LIFT, z.z);
+    decal.renderOrder = 2;
+    this.scene.add(decal);
+    return { decal, bubbleIn: 0, seen: true };
+  }
+
+  private updateZone(z: Zone, v: ZoneView, dt: number, time: number): void {
+    const age = z.life - z.time;
+    const grow = 1 - (1 - Math.min(1, age / GROW)) ** 3;
+    v.decal.scale.setScalar(Math.max(0.01, z.radius * 1.08 * grow));
+    const fade = Math.min(1, z.time / FADE);
+    (v.decal.material as THREE.MeshBasicMaterial).opacity = (0.72 + 0.1 * Math.sin(time * 3 + z.x)) * fade;
+    v.bubbleIn -= dt;
+    if (v.bubbleIn <= 0 && z.time > FADE * 0.5) {
+      v.bubbleIn = BUBBLE_EVERY;
+      const a = Math.random() * Math.PI * 2;
+      const d = Math.sqrt(Math.random()) * z.radius * 0.8;
+      this.fx?.emit(BUBBLES, { x: z.x + Math.cos(a) * d, y: z.y + 0.08, z: z.z + Math.sin(a) * d }, { color: z.color });
+    }
+  }
+
+  private dropZone(v: ZoneView): void {
+    this.scene.remove(v.decal);
+    (v.decal.material as THREE.Material).dispose();
+  }
+
+  /** Drops every view (room restart). */
+  clear(): void {
+    for (const v of this.lobs.values()) this.dropLob(v);
+    for (const v of this.zones.values()) this.dropZone(v);
+    this.lobs.clear();
+    this.zones.clear();
+  }
+}
