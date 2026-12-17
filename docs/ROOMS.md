@@ -49,6 +49,11 @@ Events on `RunScene.events`: `roomStart`, `roomCleared`, `end {incursion, won}`.
 Extras: `RunScene.events` emits `hazardHit {hazard, target, damage}` (target `"player"`; whoever owns the player's HP applies it)
 and `chestBroken {index, loot}`. Combat calls `runScene.hitChests(x, z, radius, damage)` from the player's attack hits
 (or `runtime.hitChests`); after a `chest` event call `runtime.syncPhysics(world)` again so the crate stops blocking. `runtime.stepHazards(dt, targets)` takes any `{id,x,z,radius}`, so germs can be hurt too.
+The player is real now (src/scenes/RunSim.ts): `bootGame()` per run, ivy's player character (PlayerInput: WASD, mouse aim, click = sword, Space = dash) on a `PhysicsWorld` that holds the room solids (re-synced when doors/chests change),
+block-out capsules for every character in `combat.characters` (colour = `model.color`). On `RunScene`:
+- `game` -> `{combat, world, registry, store}`; `playerState()` -> `{ch, x, z, hp, maxHp}`; `spawnGerm(id, x, z)` / `despawn(ch)` for the encounter host; `teleport(x, z)`; `feel` (a `FeelSink`, set before the run) for shake/vfx/sfx.
+- Acid/spikes damage the player's real HP (tag `hazard`); player death -> 1.2 s -> `finish(false)`. A non-dash/hurt/die `cast` chips chests 1.2 m ahead (radius 1.8) until strikes report their own hits.
+- Not done: the UI-blocking flag does not stop the player (a panel open during a run still lets WASD through).
 Debug: `__game.run.scene.debugBreakChests()`, `__game.run.state()`, `__game.run.clearRoom()`.
 
 ## Town

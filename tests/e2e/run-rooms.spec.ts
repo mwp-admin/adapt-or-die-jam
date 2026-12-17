@@ -22,7 +22,7 @@ test('lungs run: rooms in order, doors lock until cleared, boss exit returns to 
   expect(s).toMatchObject({ index: 0, locked: true, room: 'open_pillars' });
   await page.screenshot({ path: 'test-results/rooms/lungs_room1_locked.png' });
 
-  const walkTo = (x: number, z: number) => page.evaluate(([px, pz]) => window.__game!.run.scene.mover.reset(px!, pz!), [x, z]);
+  const walkTo = (x: number, z: number) => page.evaluate(([px, pz]) => window.__game!.run.scene.teleport(px!, pz!), [x, z]);
   await walkTo(0, -9.5); // standing in the exit zone while locked does nothing
   await frames(page);
   expect((await page.evaluate(() => window.__game!.run.state()))?.index).toBe(0);
@@ -83,7 +83,7 @@ test('room extras: acid hurts the player, a chest breaks and drops loot', async 
   await frames(page);
   expect(await page.evaluate(() => (window as any).__game.hurt)).toEqual([]);
 
-  await page.evaluate(() => window.__game!.run.scene.mover.reset(0, 2.5)); // middle of the acid pool
+  await page.evaluate(() => window.__game!.run.scene.teleport(0, 2.5)); // middle of the acid pool
   await frames(page);
   expect((await page.evaluate(() => (window as any).__game.hurt)).length).toBeGreaterThan(0);
   await page.screenshot({ path: 'test-results/rooms/lungs_room1_extras.png' });
@@ -91,5 +91,53 @@ test('room extras: acid hurts the player, a chest breaks and drops loot', async 
   await page.evaluate(() => window.__game!.run.scene.debugBreakChests());
   expect(await page.evaluate(() => (window as any).__game.loot)).toEqual([{ oxygen: 3 }]);
   await frames(page);
+  expect(errors).toEqual([]);
+});
+
+test('player in the run: keys move them, a chaser bites, acid hurts real HP, death ends the run', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./');
+  await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => {
+    const g = window.__game!;
+    g.run.scene.hooks = { enemiesAlive: () => 1 }; // keep the room locked
+    g.go('run', { incursion: 'lungs' });
+  });
+  await page.waitForFunction(() => window.__game!.scene() === 'run');
+  await frames(page);
+
+  const pos = () => page.evaluate(() => ({ ...window.__game!.run.scene.playerState()! }));
+  const before = await pos();
+  await page.keyboard.down('KeyD');
+  await frames(page, 30);
+  await page.keyboard.up('KeyD');
+  const after = await pos();
+  expect(after.x).toBeGreaterThan(before.x + 1);
+
+  // A chaser spawned next to the player comes for them and bites: the sword's first swing is on click.
+  await page.evaluate(() => {
+    const s = window.__game!.run.scene;
+    s.teleport(0, 6);
+    (window as any).chaser = s.spawnGerm('chaser', 3, 6);
+  });
+  await frames(page, 90);
+  expect((await pos()).hp).toBeLessThan((await pos()).maxHp);
+  await page.screenshot({ path: 'test-results/rooms/lungs_player.png' });
+
+  // Acid is real HP now, not just a counter.
+  await page.evaluate(() => {
+    const s = window.__game!.run.scene;
+    s.despawn((window as any).chaser);
+    s.teleport(0, 2.5);
+  });
+  const full = (await pos()).hp;
+  await frames(page, 40);
+  expect((await pos()).hp).toBeLessThan(full);
+
+  // Death ends the run: the summary shows and Continue goes home.
+  await page.evaluate(() => window.__game!.run.scene.debugKillPlayer());
+  await page.locator('[data-action="continue"]').click({ timeout: 5000 });
+  await page.waitForFunction(() => window.__game!.scene() === 'town');
   expect(errors).toEqual([]);
 });

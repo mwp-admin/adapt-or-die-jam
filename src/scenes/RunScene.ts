@@ -1,4 +1,9 @@
+import { Group, Vector3 } from 'three';
 import { Emitter } from '../core/events';
+import type { Character, ContentStore, Registry } from '../core';
+import type { CombatWorld, FeelSink } from '../game/combat/CombatWorld';
+import { spawnGerm } from '../game/ai';
+import type { PhysicsWorld } from '../game/physics/World';
 import type { SceneParams } from '../app/SceneManager';
 import { getMeta, rollRunLoot } from '../meta';
 import {
@@ -6,6 +11,7 @@ import {
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
 } from '../world/rooms';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
+import { RunSim } from './RunSim';
 
 /** What whoever spawns the germs gets when a room starts. Call `runtime.clear()` (or return 0 from `enemiesAlive`) when it's over. */
 export interface RoomStart {
@@ -42,6 +48,11 @@ export type RunEvents = {
 };
 
 const FALLBACK = { biome: 'lungs', rooms: 2 };
+/** Seconds between the player's death and the summary (lets the die skill play). */
+const DEATH_DELAY = 1.2;
+/** A swing chips breakable chests this far in front of the player (block-out stand-in until strikes report their own hits). */
+const CHEST_REACH = { ahead: 1.2, radius: 1.8 };
+const NOT_ATTACKS = new Set(['dash', 'hurt', 'die']);
 
 /** Block-out run: walks the incursion's room list (data/world), locking doors until each room is cleared. */
 export class RunScene extends BlockoutScene {
@@ -49,6 +60,8 @@ export class RunScene extends BlockoutScene {
   label = 'Run';
   readonly events = new Emitter<RunEvents>();
   hooks: RunHooks = {};
+  /** Where shake/vfx/fx/sfx go (the renderer, audio). Set before entering the run; silent by default. */
+  feel?: FeelSink;
 
   private world: WorldContent | null = null;
   private incursionId = '';
@@ -58,6 +71,8 @@ export class RunScene extends BlockoutScene {
   private runtime: RoomRuntime | null = null;
   private currentRig: CameraRig = { x: 0, y: 24, z: 20, lookAt: { x: 0, y: 0, z: 0 }, fov: 38 };
   private ending = false;
+  private sim: RunSim | null = null;
+  private deathTimer = -1;
   /** loot from broken chests this run, added to the roll at the end */
   private chestLoot: Record<string, number> = {};
 
@@ -77,8 +92,58 @@ export class RunScene extends BlockoutScene {
     this.label = `Run: ${inc?.name ?? this.incursionId}`;
     this.flow = new RunFlow(planRun(biome, inc?.rooms ?? FALLBACK.rooms));
     this.ending = false;
+    this.deathTimer = -1;
     this.chestLoot = {};
+    this.player.visible = false; // the sim draws the player
+    this.sim?.dispose();
+    const simGroup = new Group();
+    this.three.add(simGroup);
+    this.sim = new RunSim(
+      simGroup,
+      { camera: () => this.camera, mouse: () => this.ctx.input.mouse, element: this.ctx.renderer.domElement },
+      { x: 0, z: 0 },
+      this.feel,
+    );
+    this.sim.player.ch.events.on('death', () => (this.deathTimer = DEATH_DELAY));
+    this.sim.player.ch.events.on('cast', (c) => {
+      if (NOT_ATTACKS.has(c.skill)) return;
+      const f = this.sim!.facing();
+      const p = this.sim!.position();
+      this.hitChests(p.x + f.x * CHEST_REACH.ahead, p.z + f.z * CHEST_REACH.ahead, CHEST_REACH.radius);
+    });
     this.loadRoom();
+  }
+
+  /** The combat world, physics world, registry and store of this run (null outside it). Spawn germs with `spawnGerm(def, store, registry, world, at, combat)` + `combat.add`. */
+  get game(): { combat: CombatWorld; world: PhysicsWorld; registry: Registry; store: ContentStore } | null {
+    const g = this.sim?.game;
+    return g && this.sim ? { combat: g.combat, world: this.sim.world, registry: g.registry, store: g.store } : null;
+  }
+
+  /** The player character and where they stand (null outside a run). */
+  playerState(): { ch: Character; x: number; z: number; hp: number; maxHp: number } | null {
+    if (!this.sim) return null;
+    const { hp, maxHp } = this.sim.hp;
+    return { ch: this.sim.player.ch, ...this.sim.position(), hp, maxHp };
+  }
+
+  /** Spawn the germ `id` (a characters/ file) at (x, z), registered in the combat world. */
+  spawnGerm(id: string, x: number, z: number): Character {
+    const g = this.sim!.game;
+    const def = g.store.content.characters.get(id);
+    if (!def) throw new Error(`spawnGerm: no character "${id}"`);
+    return spawnGerm(def, g.store, g.registry, this.sim!.world, new Vector3(x, 0, z), g.combat).ch;
+  }
+
+  /** Take a germ out of the world (the room ended with it alive). */
+  despawn(ch: Character): void {
+    this.sim?.removeCharacter(ch);
+  }
+
+  /** Test/debug: put the player at (x, z). */
+  teleport(x: number, z: number): void {
+    this.sim?.teleport(x, z);
+    this.mover.reset(x, z);
   }
 
   /** Test/debug: where the run is. */
@@ -98,6 +163,12 @@ export class RunScene extends BlockoutScene {
    */
   hitChests(x: number, z: number, radius: number, damage = 1): number {
     return this.runtime?.hitChests(x, z, radius, damage).length ?? 0;
+  }
+
+  /** Test/debug: the player dies now (the summary follows after the death animation). */
+  debugKillPlayer(): void {
+    const hp = this.sim?.hp;
+    hp?.damage(hp.maxHp * 100, { source: null, dir: { x: 0, z: 0 }, tags: ['self'], stagger: true });
   }
 
   /** Test/debug: smash every chest in the room. */
@@ -135,15 +206,23 @@ export class RunScene extends BlockoutScene {
     this.applyRig();
 
     view.setLocked(true);
-    runtime.events.on('doors', (locked) => view.setLocked(locked));
+    runtime.syncPhysics(this.sim!.world);
+    runtime.events.on('doors', (locked) => {
+      view.setLocked(locked);
+      runtime.syncPhysics(this.sim!.world);
+    });
     runtime.events.on('cleared', () => this.events.emit('roomCleared', { index: flow.index }));
     runtime.events.on('chest', (b) => {
       view.breakChest(b.index);
+      runtime.syncPhysics(this.sim!.world);
       for (const [id, n] of Object.entries(b.loot)) this.chestLoot[id] = (this.chestLoot[id] ?? 0) + n;
       this.events.emit('chestBroken', { index: b.index, loot: b.loot });
     });
-    runtime.events.on('hazard', (h) => this.events.emit('hazardHit', h));
-    this.mover.reset(room.spawns.player.x, room.spawns.player.z);
+    runtime.events.on('hazard', (h) => {
+      if (h.target === 'player') this.sim!.hp.damage(h.damage, { source: null, dir: { x: 0, z: 0 }, tags: ['hazard'], stagger: false });
+      this.events.emit('hazardHit', h);
+    });
+    this.teleport(room.spawns.player.x, room.spawns.player.z);
 
     const start: RoomStart = {
       room,
@@ -162,6 +241,8 @@ export class RunScene extends BlockoutScene {
 
   override exit(): void {
     this.hooks.onRoomEnd?.();
+    this.sim?.dispose();
+    this.sim = null;
     this.view?.dispose();
     this.view = null;
     this.runtime = null;
@@ -169,16 +250,28 @@ export class RunScene extends BlockoutScene {
     super.exit();
   }
 
+  override render(alpha: number, aspect: number): void {
+    this.sim?.render(alpha);
+    super.render(alpha, aspect);
+  }
+
   update(dt: number): void {
     const rt = this.runtime;
-    if (!rt || this.ending) return;
-    const { halfX, halfZ } = rt.room.bounds;
-    this.mover.step(dt, this.ctx.input.moveAxis(), { boxes: rt.colliders(), circles: [], halfX, halfZ });
-    rt.stepHazards(dt, [{ id: 'player', x: this.mover.x, z: this.mover.z, radius: 0.4 }]);
+    const sim = this.sim;
+    if (!rt || !sim || this.ending) return;
+    sim.step(dt);
+    const { x, z } = sim.position();
+    this.mover.reset(x, z);
+    if (this.deathTimer >= 0) {
+      this.deathTimer -= dt;
+      if (this.deathTimer < 0) this.finish(false);
+      return;
+    }
+    rt.stepHazards(dt, [{ id: 'player', x, z, radius: 0.4 }]);
 
     if (rt.locked && (this.hooks.enemiesAlive?.() ?? 0) <= 0) rt.clear();
 
-    const door = rt.exitAt(this.mover.x, this.mover.z);
+    const door = rt.exitAt(x, z);
     if (!door) return;
     // Taking the exit: next room, or the run is won after the boss room.
     if (this.flow!.advance()) {
