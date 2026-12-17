@@ -44,7 +44,7 @@ describe('meta data', () => {
     expect(errorsOf((f) => (f['incursions/gut.json'].bosses = ['ghost']))).toContain('data/meta/incursions/gut.json › bosses.0: "ghost" has no data/meta/bosses/ghost.json');
     expect(errorsOf((f) => (f['incursions/lungs.json'].firstBoss = 'gut_worm', f['incursions/lungs.json'].bosses = ['spore_queen']))).toContain('data/meta/incursions/lungs.json › firstBoss: "gut_worm" is not in the boss pool');
     expect(errorsOf((f) => (f['bosses/gut_worm.json'].blueprintTier = 2))).toContain('data/meta/bosses/gut_worm.json: set exactly one of "blueprint" or "blueprintTier"');
-    expect(errorsOf((f) => (f['bosses/spore_queen.json'] = { id: 'spore_queen', blueprintTier: 2 }))).toContain('data/meta/bosses/spore_queen.json › blueprintTier: no blueprint of tier 2 to drop');
+    expect(errorsOf((f) => (f['bosses/spore_queen.json'] = { id: 'spore_queen', blueprintTier: 2 }))).toEqual([]); // a tier with no blueprint yet is fine, the drop falls back
     expect(errorsOf((f) => (f['bosses/spore_queen.json'].requires = 'tree:9'))).toContain('data/meta/bosses/spore_queen.json › requires: tree only has levels 0-3');
     expect(errorsOf((f) => (f['buildings/armory.json'].levels[2].unlocks = ['weapon:bow']))).toContain('data/meta/armor/spiked_membrane.json: armor is not unlocked by any building level (unobtainable)');
     expect(errorsOf((f) => (f['buildings/medicine_lab.json'].levels[2].unlocks = ['medicine:adrenaline']))).toContain('data/meta/medicines/painkiller.json: medicine is not unlocked by any building level (unobtainable)');
@@ -335,7 +335,23 @@ describe('adaptation lab, medicine lab and armor', () => {
     const t = new Town(load(f));
     t.state.buildings.tree = 2;
     expect(t.finishRun({ incursion: 'lungs', won: true, loot: {}, boss: 'spore_queen' }).blueprints).toEqual(['acid_spit']);
-    expect(t.finishRun({ incursion: 'lungs', won: true, loot: {}, boss: 'spore_queen' }).blueprints).toEqual([]); // none left
+  });
+
+  it('a tier boss falls back to a lower tier, then to an extra Stem Crystal', () => {
+    const f = files() as Record<string, any>;
+    f['bosses/spore_queen.json'] = { id: 'spore_queen', blueprintTier: 2 }; // no tier-2 blueprint exists
+    const t = new Town(load(f));
+    const tier1 = [...t.meta.blueprints.values()].filter((b) => !b.starter && b.tier === 1 && t.blueprintStatus(b.id) === 'hidden').map((b) => b.id);
+    for (let i = 0; i < tier1.length; i++) {
+      const w = t.finishRun({ incursion: 'lungs', won: true, loot: {}, boss: 'spore_queen' });
+      expect(w.blueprints.length).toBe(1);
+    }
+    const before = t.resource('stem_crystal');
+    const last = t.finishRun({ incursion: 'lungs', won: true, loot: {}, boss: 'spore_queen' });
+    expect(last.blueprints).toEqual([]);
+    const base = t.meta.incursions.get('lungs')!.bossLoot.stem_crystal ?? 0;
+    expect(last.boss.stem_crystal).toBe(base + 1);
+    expect(t.resource('stem_crystal')).toBe(before + base + 1 + (last.produced.stem_crystal ?? 0));
   });
 
   it('a saved boss that left the pool or is no longer unlocked is dropped on load', () => {

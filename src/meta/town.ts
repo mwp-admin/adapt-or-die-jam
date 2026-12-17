@@ -278,11 +278,20 @@ export class Town {
   rolledBoss(incursion: string): string | undefined {
     return this.bossFor(incursion) ?? undefined;
   }
-  /** The blueprint a win against `boss` drops: its own, or a rolled one of its tier. Null when it has nothing left to give. */
-  private bossDrop(boss: string, rng: Rng): string | null {
+  /**
+   * What a win against `boss` drops: its own blueprint, or one unfound blueprint of its tier. A tier boss falls back one tier
+   * at a time when its tier has nothing left (or nothing yet), and drops one extra Stem Crystal when no tier has.
+   */
+  private bossDrop(boss: string, rng: Rng): { blueprint: string | null; extra: CostDef } {
     const m = this.meta.bossMeta.get(boss);
-    if (!m) return null;
-    return m.blueprint ?? (m.blueprintTier ? this.rollBlueprint(rng, m.blueprintTier) : null);
+    if (!m) return { blueprint: null, extra: {} };
+    if (m.blueprint) return { blueprint: m.blueprint, extra: {} };
+    if (!m.blueprintTier) return { blueprint: null, extra: {} };
+    for (let tier = m.blueprintTier; tier >= 1; tier--) {
+      const found = this.rollBlueprint(rng, tier);
+      if (found) return { blueprint: found, extra: {} };
+    }
+    return { blueprint: null, extra: { stem_crystal: 1 } };
   }
 
   // ---- incursions --------------------------------------------------------------------------------------------
@@ -338,11 +347,12 @@ export class Town {
     }
     const boss = report.won ? { ...inc.bossLoot } : {};
     const produced = this.production();
+    const bossId = report.boss ?? this.bossFor(inc.id, rng);
+    const { blueprint: drop, extra } = report.won && bossId ? this.bossDrop(bossId, rng) : { blueprint: null, extra: {} };
+    for (const [r, n] of Object.entries(extra)) boss[r] = (boss[r] ?? 0) + n; // the no-blueprint fallback pays out with the boss loot
     const total: CostDef = {};
     for (const part of [kept, boss, produced]) for (const [r, n] of Object.entries(part)) total[r] = (total[r] ?? 0) + n;
     for (const [r, n] of Object.entries(total)) this.state.resources[r] = this.resource(r) + n;
-    const bossId = report.boss ?? this.bossFor(inc.id, rng);
-    const drop = report.won && bossId ? this.bossDrop(bossId, rng) : null;
     const blueprints = [...(report.blueprints ?? []), ...(drop ? [drop] : [])].filter((b, i, all) => all.indexOf(b) === i && this.findBlueprint(b));
     this.state.runs += 1;
     this.state.visits[inc.id] = (this.state.visits[inc.id] ?? 0) + 1;

@@ -130,7 +130,6 @@ export function loadMeta(files: Record<string, unknown>, opts: MetaLoadOptions =
     const f = at('bosses', b.id);
     if (b.requires) checkReq(b.requires, f, 'requires');
     if (b.blueprint && !maps.blueprints.has(b.blueprint)) err(f, 'blueprint', `unknown blueprint "${b.blueprint}"`);
-    if (b.blueprintTier && ![...maps.blueprints.values()].some((bp) => !bp.starter && bp.tier === b.blueprintTier)) err(f, 'blueprintTier', `no blueprint of tier ${b.blueprintTier} to drop`);
     if (chars && !chars.has(b.id)) err(f, '', `unknown character "${b.id}"`);
   }
   for (const u of maps.upgrades.values()) {
