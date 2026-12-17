@@ -330,6 +330,7 @@ describe('adaptation lab, medicine lab and armor', () => {
 
   it('a tier boss drops one unfound blueprint of that tier', () => {
     const f = files() as Record<string, any>;
+    f['blueprints/cytokine_storm.json'] = { ...f['blueprints/cytokine_storm.json'], tier: 3 }; // keep tier 2 to the test blueprint
     f['blueprints/acid_spit.json'] = { id: 'acid_spit', name: 'Acid Spit', tier: 2, adaptation: 'acid_grenade', cost: { glucose: 5 } };
     f['bosses/spore_queen.json'] = { id: 'spore_queen', blueprintTier: 2 };
     const t = new Town(load(f));
@@ -339,6 +340,7 @@ describe('adaptation lab, medicine lab and armor', () => {
 
   it('a tier boss falls back to a lower tier, then to an extra Stem Crystal', () => {
     const f = files() as Record<string, any>;
+    f['blueprints/cytokine_storm.json'] = { ...f['blueprints/cytokine_storm.json'], tier: 3 };
     f['bosses/spore_queen.json'] = { id: 'spore_queen', blueprintTier: 2 }; // no tier-2 blueprint exists
     const t = new Town(load(f));
     const tier1 = [...t.meta.blueprints.values()].filter((b) => !b.starter && b.tier === 1 && t.blueprintStatus(b.id) === 'hidden').map((b) => b.id);

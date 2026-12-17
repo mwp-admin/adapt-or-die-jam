@@ -1,0 +1,12 @@
+{
+  "id": "cytokine_storm",
+  "name": "Cytokine Storm",
+  "tier": 2,
+  "adaptation": "cytokine_storm",
+  "cost": {
+    "glucose": 10,
+    "calcium": 4
+  },
+  "requires": "adaptation_lab:2",
+  "text": "RISKY: procs fire twice as often, each costs 1 HP."
+}
