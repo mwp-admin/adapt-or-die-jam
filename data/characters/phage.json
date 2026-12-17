@@ -1,0 +1,11 @@
+{ "id": "phage",
+  "family": "virus", "tier": 2, "encounter": {"cost": 5, "weight": 1, "cap": 2},
+  "tags": ["germ", "virus", "stabber"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 2.6, "attackCooldown": 1.8, "hurlRange": 8, "hurlMinRange": 3.6, "hurlCooldown": 4 },
+  "model": { "shape": "capsule", "color": "#b65cff", "radius": 0.6, "body": { "kind": "sphere", "axes": [0.9, 1.1, 0.9] },
+    "parts": [ { "part": "plate", "size": 1.5, "color": "#7a2fd6" }, { "part": "spikes", "count": 4, "at": "front", "size": 0.12, "length": 1.4, "color": "#e3c4ff" } ] },
+  "stats": { "maxHp": 32, "moveSpeed": 3.2, "accel": 14, "gravity": 30, "size": 1, "poise": 6 },
+  "slots": { "primary": { "tap": ["phage_stab"] }, "secondary": { "tap": ["phage_pounce"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 3, "dnaTags": ["pierce", "leap"] }

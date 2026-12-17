@@ -1,0 +1,10 @@
+{ "id": "capsid_prime", "character": "capsid_prime", "name": "Capsid Prime",
+  "phases": [
+    { "id": "assemble", "hpBelow": 1, "speedMul": 1,
+      "patterns": [ { "slot": "primary", "weight": 3, "minRange": 5, "maxRange": 18, "gap": 1.6 },
+                    { "slot": "secondary", "weight": 3, "minRange": 0, "maxRange": 6, "gap": 1.8 },
+                    { "slot": "special", "weight": 2, "minRange": 6, "maxRange": 18, "gap": 1.8 } ] },
+    { "id": "replicate", "hpBelow": 0.5, "enter": "dash", "speedMul": 1.35,
+      "patterns": [ { "slot": "primary", "weight": 2, "minRange": 5, "maxRange": 18, "gap": 1.1 },
+                    { "slot": "secondary", "weight": 3, "minRange": 0, "maxRange": 6, "gap": 1.2 },
+                    { "slot": "special", "weight": 4, "minRange": 4, "maxRange": 18, "gap": 1.1 } ] } ] }

@@ -1,0 +1,11 @@
+{ "id": "replicator",
+  "family": "virus", "tier": 2, "encounter": {"cost": 6, "weight": 0.8, "cap": 1},
+  "tags": ["germ", "virus", "ranged", "summoner"],
+  "team": "germ",
+  "input": { "ai": "spitter", "minRange": 8, "maxRange": 12, "walkTime": 2.5, "leash": 15, "attackCooldown": 2.4, "burstEvery": 3 },
+  "model": { "shape": "capsule", "color": "#d49bff", "radius": 0.7, "body": { "kind": "sphere" },
+    "parts": [ { "part": "bumps", "count": 8, "size": 0.35, "color": "#b65cff" } ] },
+  "stats": { "maxHp": 26, "moveSpeed": 2.4, "accel": 12, "gravity": 30, "size": 1.1, "poise": 4 },
+  "slots": { "primary": { "tap": ["replicator_spit"] }, "secondary": { "tap": ["replicator_copy"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 4, "dnaTags": ["summon", "projectile"] }

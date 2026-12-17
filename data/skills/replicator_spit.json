@@ -1,0 +1,11 @@
+{ "id": "replicator_spit", "tags": ["germ_attack", "ranged"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 0.8, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 0.8 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 0.8 },
+                   { "type": "sfx", "sfx": "windup" } ] },
+    { "name": "shoot", "duration": 0.4, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "damage": 6, "speed": 6.5, "size": 0.35, "range": 14, "color": "#d49bff", "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit" } ] } ] }

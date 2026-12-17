@@ -1,0 +1,14 @@
+{ "id": "prime_fan", "tags": ["germ_attack", "ranged"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 1.0, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "swell", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "flash_red", "duration": 1.0 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.0, "radius": 15, "arc": 56, "color": "#b65cff" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.8 } ] },
+    { "name": "shoot", "duration": 0.5, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "damage": 8, "count": 5, "spread": 12, "speed": 7, "size": 0.45, "range": 16, "color": "#b65cff", "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.8 } ] },
+    { "name": "recover", "duration": 0.5, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }

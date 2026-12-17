@@ -1,0 +1,15 @@
+{ "id": "prime_lance", "tags": ["germ_attack", "ranged", "lance"], "priority": 0, "cooldown": 0,
+  "states": [
+    { "name": "tell", "duration": 0.8, "steer": 0, "face": "aim",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "vfx", "vfx": "flash_red", "duration": 1.2 },
+                   { "type": "vfx", "vfx": "telegraph", "duration": 1.2, "radius": 18, "width": 1.6, "color": "#ff3030" },
+                   { "type": "sfx", "sfx": "windup", "pitch": 0.9 } ] },
+    { "name": "lock", "duration": 0.4, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } } },
+    { "name": "fire", "duration": 0.3, "steer": 0, "face": "lock",
+      "tags": { "velocity": { "forward": 0, "hold": true } },
+      "effects": [ { "type": "projectile", "damage": 14, "speed": 18, "size": 0.6, "range": 18, "knockback": 6, "color": "#ffffff", "trailLife": 0.8, "trailWidth": 1.2, "impactSfx": "proj_impact" },
+                   { "type": "sfx", "sfx": "spit", "pitch": 0.6 } ] },
+    { "name": "recover", "duration": 0.9, "steer": 0,
+      "tags": { "velocity": { "forward": 0, "hold": true } } } ] }
