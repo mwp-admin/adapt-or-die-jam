@@ -3,6 +3,7 @@ import { RunRenderer, wantsLowFx } from '../game/render/RunRenderer';
 import { Emitter } from '../core/events';
 import type { Character, ContentStore, Registry } from '../core';
 import type { CombatWorld, FeelSink } from '../game/combat/CombatWorld';
+import { HealthComponent } from '../game/combat/HealthComponent';
 import { spawnGerm } from '../game/ai';
 import type { PhysicsWorld } from '../game/physics/World';
 import type { SceneParams } from '../app/SceneManager';
@@ -179,6 +180,19 @@ export class RunScene extends BlockoutScene {
     for (const c of germs) this.sim!.removeCharacter(c);
     this.ctx.ui.bossBar.detach();
     return germs.length;
+  }
+
+  /** Test/debug: kill every living germ for real (death reaction, drops, encounter counts it), unlike `killAllGerms`. Returns how many. */
+  slayAllGerms(): number {
+    const g = this.sim?.game;
+    if (!g) return 0;
+    let n = 0;
+    for (const c of [...g.combat.characters]) {
+      if (c === this.sim!.player.ch) continue;
+      const hp = c.find(HealthComponent);
+      if (hp?.alive && hp.damage(1e9, { source: null, dir: { x: 0, z: 0 }, tags: ['debug'], stagger: false }) > 0) n++;
+    }
+    return n;
   }
 
   /** Take a germ out of the world (the room ended with it alive). */
