@@ -1,0 +1,5 @@
+{ "id": "mitosis", "name": "Mitosis", "desc": "Your projectiles split: +1 per rank.",
+  "kind": "mod", "tags": ["projectile"], "risk": "safe", "maxRank": 3,
+  "look": { "part": "bumps", "color": "#aef0c0", "count": [2, 3, 4], "size": 1.5, "at": "top" },
+  "rules": [
+    { "mod": { "match": ["projectile"], "add": { "count": [1, 2, 3], "spread": 15 } } } ] }

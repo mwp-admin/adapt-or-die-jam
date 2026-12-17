@@ -1,0 +1,9 @@
+{ "id": "acid_grenade", "name": "Acid Grenade", "desc": "Combo finishers lob an acid grenade: a blast, then a puddle that burns and slows. It burns you too, less.",
+  "kind": "proc", "tags": ["finisher", "lob", "aoe"], "risk": "safe", "maxRank": 3,
+  "look": { "part": "orbs", "color": "#b6ff3a", "count": [2, 3, 4], "size": 0.8 },
+  "rules": [
+    { "proc": { "on": "finisher", "at": "self", "dir": "aim",
+        "spawn": { "type": "lob", "tags": ["acid"], "time": 0.9, "arc": 2.6, "range": 11, "size": 0.35, "color": "#b6ff3a", "impactSfx": "glob_splat", "vfx": "lob_trail",
+                   "onGround": [ { "type": "shockwave", "targets": "all", "tags": ["blast", "acid"], "radius": 2.2, "damage": [10, 14, 18], "knockback": 6, "playerDamageMul": 0.5, "vfx": "shockwave", "color": "#b6ff3a" },
+                                 { "type": "zone", "radius": 2.2, "duration": 4, "dps": [6, 9, 12], "slow": 0.55, "targets": "all", "playerDamageMul": 0.4, "status": "acid", "vfx": "splash", "sfx": "puddle_sizzle", "color": "#7fae1e" },
+                                 { "type": "shake", "amount": 0.2 }, { "type": "sfx", "sfx": "slam", "pitch": 1.1, "volume": 0.4 } ] } } } ] }

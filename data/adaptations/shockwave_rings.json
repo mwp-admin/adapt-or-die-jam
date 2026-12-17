@@ -1,0 +1,6 @@
+{ "id": "shockwave_rings", "name": "Shockwave Rings", "desc": "Dashing sends a damaging ring along the floor.",
+  "kind": "proc", "tags": ["dash", "shockwave"], "risk": "safe", "maxRank": 3,
+  "look": { "part": "halo", "color": "#4fc3ff", "size": 1, "grow": 0.3 },
+  "rules": [
+    { "proc": { "on": "dash", "cooldown": 0.5, "at": "self",
+        "spawn": { "type": "ring", "count": [1, 2, 3], "radius": 7, "speed": 12, "damage": [8, 8, 12], "color": "#4fc3ff" } } } ] }

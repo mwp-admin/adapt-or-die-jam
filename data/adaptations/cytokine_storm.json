@@ -1,0 +1,7 @@
+{ "id": "cytokine_storm", "name": "Cytokine Storm", "desc": "RISKY: all proc chances x2, but every proc costs you 1 HP.",
+  "kind": "mod", "tags": ["proc"], "risk": "risky", "maxRank": 1,
+  "look": [ { "part": "glow", "color": "#ff3355" }, { "part": "spikes", "color": "#ff3355", "count": 7, "size": 0.8, "at": "around" } ],
+  "rules": [
+    { "mod": { "match": ["proc"], "mul": { "chance": 2 } } },
+    { "proc": { "on": "proc", "match": ["!drawback"], "at": "self",
+        "spawn": { "type": "damageSelf", "tags": ["drawback"], "damage": 1 } } } ] }
