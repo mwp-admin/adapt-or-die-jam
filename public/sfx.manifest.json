@@ -481,6 +481,54 @@
     "ogg",
     "mp3"
    ]
+  },
+  "lungs": {
+   "file": "music_lungs",
+   "loop": true,
+   "volume": 0.45,
+   "bpm": 120,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "gut": {
+   "file": "music_gut",
+   "loop": true,
+   "volume": 0.45,
+   "bpm": 110,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "marrow": {
+   "file": "music_marrow",
+   "loop": true,
+   "volume": 0.45,
+   "bpm": 125,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "boss": {
+   "file": "music_boss",
+   "loop": true,
+   "volume": 0.5,
+   "bpm": 140,
+   "loopStart": 0.0,
+   "loopEnd": 19.5,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
   }
  },
  "ambience": {
