@@ -91,6 +91,9 @@ export class PoseSolver {
   private groundBlend = 1;
   /** which of `cfg.poses` is playing, for tests and the debug panel */
   poseName: string | null = null;
+  /** the playing pose's limb targets and how far in (0..1), for the Animator's limb springs */
+  limbDef: AnimPoseDef['limbs'] | null = null;
+  limbK = 0;
 
   /** `seed` 0..1 offsets the idle phases, so a crowd doesn't breathe in step */
   constructor(private seed = 0) {
@@ -125,6 +128,8 @@ export class PoseSolver {
     const def: AnimPoseDef | undefined = poseName ? cfg.poses[poseName] : undefined;
     this.poseName = def ? poseName : null;
     const k = def ? (def.build ? ease(f.state?.progress ?? 1) : 1) : 0;
+    this.limbDef = def?.limbs ?? null;
+    this.limbK = k;
     const spring = def?.spring ?? cfg.pose.spring;
     this.along.step(dt, (def?.stretch ?? 0) * k, spring);
     this.lift.step(dt, (def?.lift ?? 0) * k, spring);

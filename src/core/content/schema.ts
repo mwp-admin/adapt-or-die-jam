@@ -915,12 +915,14 @@ export const AnimPose = z.strictObject({
   build: z.boolean().default(false),
   /** how fast the springs chase this pose (defaults to `pose.spring`) */
   spring: Spring.optional(),
+  /** extra rotation (radians) for named limb nodes (`arm_R`: { x: -1.6 } swings the arm forward); eased in like the rest of the pose */
+  limbs: z.record(z.string(), z.strictObject({ x: z.number().default(0), y: z.number().default(0), z: z.number().default(0) })).default({}),
 });
 export type AnimPoseDef = z.infer<typeof AnimPose>;
 
 const AnimNode = z.strictObject({
   /** `sine` rotates about `axis`, `drift` wanders the node's position, `pulse` swells it */
-  kind: z.enum(['sine', 'drift', 'pulse']),
+  kind: z.enum(['sine', 'drift', 'pulse', 'stride', 'blink']),
   axis: z.enum(['x', 'y', 'z']).default('y'),
   /** radians (sine), radii (drift) or scale (pulse) */
   amount: z.number(),
@@ -929,6 +931,12 @@ const AnimNode = z.strictObject({
   phaseStep: z.number().default(0),
   /** moving speeds the wiggle up: hz and amount grow by this much at full speed */
   moveBoost: z.number().min(0).default(0),
+  /** `stride`: where in its cycle the limb starts (0..1; the opposite limb is 0.5). `blink`: the offset of this eye's blink. */
+  phase: z.number().default(0),
+  /** a standing rotation (radians) added to the node's own, e.g. arms hanging down */
+  rest: z.strictObject({ x: z.number().default(0), y: z.number().default(0), z: z.number().default(0) }).optional(),
+  /** `blink`: seconds the eye stays shut (`amount` is its closed scale on y, `hz` blinks per second) */
+  hold: z.number().positive().default(0.12),
 });
 
 /** data/tuning/anim.json: how every body moves (src/game/render/Animator.ts). A character's `model.anim` overrides it. */
@@ -968,7 +976,10 @@ export const Anim = z.strictObject({
   /** skill state name -> pose name (a state's own `anim` wins). Unlisted states settle to rest. */
   states: z.record(z.string(), z.string()),
   poses: z.record(z.string(), AnimPose),
-  /** wiggle for the named nodes of a body: `tail`, `cilia_0`, `cilia_1`, `tentacle_0`, `nucleus` */
+  /**
+   * wiggle for the named nodes of a body: `tail`, `cilia_0`, `cilia_1`, `tentacle_0`, `nucleus`; limbs by exact name:
+   * `arm_L`/`arm_R`/`leg_L`/`leg_R` (kind `stride`: swings with the speed), `eye_L`/`eye_R` (kind `blink`)
+   */
   nodes: z.record(z.string(), AnimNode),
 });
 export type AnimTuning = z.infer<typeof Anim>;

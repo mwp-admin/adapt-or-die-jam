@@ -3,7 +3,7 @@
 // just gets a body and a `model.anim` override if it needs one.
 import * as THREE from 'three';
 import type { AnimTuning } from '../../core/content/schema';
-import { PoseSolver, resolveAnim, type AnimFrame } from './animPose';
+import { PoseSolver, resolveAnim, Spring, type AnimFrame } from './animPose';
 
 /** The skill state of a body, as the animation needs it. */
 export interface AnimSource {
@@ -25,6 +25,8 @@ interface Wiggle {
   rot: THREE.Euler;
   pos: THREE.Vector3;
   scale: THREE.Vector3;
+  /** x, y, z springs chasing the playing pose's limb rotation (limbs only) */
+  sp: [Spring, Spring, Spring];
 }
 
 /** Nodes are found by name: `tail`, or `cilia_0`, `cilia_1`... (the suffix is the phase offset). */
@@ -40,6 +42,8 @@ export class Animator {
   private readonly solver: PoseSolver;
   private wiggles: Wiggle[] = [];
   private time = 0;
+  /** distance walked in strides: limbs swing by this, so they stop when the body does */
+  private odo = 0;
   private lastCfg: AnimTuning | null = null;
 
   /**
@@ -81,7 +85,7 @@ export class Animator {
     this.wiggles = [];
     this.body.traverse((o) => {
       const k = nodeKey(o.name, rules);
-      if (k) this.wiggles.push({ obj: o, ...k, rot: o.rotation.clone(), pos: o.position.clone(), scale: o.scale.clone() });
+      if (k) this.wiggles.push({ obj: o, ...k, rot: o.rotation.clone(), pos: o.position.clone(), scale: o.scale.clone(), sp: [new Spring(), new Spring(), new Spring()] });
     });
     this.lastCfg = rules ? this.cfg : null;
   }
@@ -112,13 +116,19 @@ export class Animator {
       this.root.rotation.set(0, 0, 0);
       this.root.position.set(0, 0, 0);
     }
-    this.wiggle(cfg, Math.min(1, Math.hypot(lx, lz)));
+    const speed = Math.min(1, Math.hypot(lx, lz));
+    this.odo += dt * speed;
+    this.wiggle(cfg, speed, dt);
   }
 
-  private wiggle(cfg: AnimTuning, speed: number): void {
+  private wiggle(cfg: AnimTuning, speed: number, dt: number): void {
     const tau = Math.PI * 2;
     for (const w of this.wiggles) {
       const r = cfg.nodes[w.rule]!;
+      if (r.kind === 'stride' || r.kind === 'blink') {
+        this.limb(cfg, w, r, speed, dt);
+        continue;
+      }
       const boost = 1 + r.moveBoost * speed;
       const a = r.amount * boost;
       const ph = tau * r.hz * boost * this.time + w.index * r.phaseStep;
@@ -135,6 +145,26 @@ export class Animator {
       } else {
         w.obj.scale.copy(w.scale).multiplyScalar(1 + a * Math.sin(ph));
       }
+    }
+  }
+
+  /** Limbs: `stride` swings about `axis` with the distance walked, `blink` shuts the eye now and then; the pose adds its own limb rotation. */
+  private limb(cfg: AnimTuning, w: Wiggle, r: AnimTuning['nodes'][string], speed: number, dt: number): void {
+    const tau = Math.PI * 2;
+    const rest = r.rest ?? { x: 0, y: 0, z: 0 };
+    const tgt = this.solver.limbDef?.[w.obj.name];
+    const k = this.solver.limbK;
+    const spring = this.solver.limbDef ? (cfg.poses[this.solver.poseName ?? '']?.spring ?? cfg.pose.spring) : cfg.pose.spring;
+    w.sp[0].step(dt, (tgt?.x ?? 0) * k, spring);
+    w.sp[1].step(dt, (tgt?.y ?? 0) * k, spring);
+    w.sp[2].step(dt, (tgt?.z ?? 0) * k, spring);
+    w.obj.rotation.set(w.rot.x + rest.x + w.sp[0].x, w.rot.y + rest.y + w.sp[1].x, w.rot.z + rest.z + w.sp[2].x);
+    if (r.kind === 'stride') {
+      w.obj.rotation[r.axis] += r.amount * speed * Math.sin(tau * (this.odo * r.hz + r.phase));
+    } else {
+      // shut for `hold` seconds at the start of each 1/hz period
+      const t = (this.time * r.hz + r.phase) % 1;
+      w.obj.scale.set(w.scale.x, w.scale.y * (t < r.hold * r.hz ? r.amount : 1), w.scale.z);
     }
   }
 }

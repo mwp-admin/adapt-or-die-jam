@@ -245,3 +245,63 @@ describe('real models', () => {
     }
   });
 });
+
+describe('limbs (a body with arm_L/R, leg_L/R, eye_L/R nodes)', () => {
+  const still = { facing: 0, vx: 0, vy: 0, vz: 0, grounded: true, state: null };
+  const makeBiped = () => {
+    const view = new THREE.Group();
+    const body = new THREE.Group();
+    const node = (name: string) => {
+      const o = new THREE.Group();
+      o.name = name;
+      body.add(o);
+      return o;
+    };
+    const n = { arm_L: node('arm_L'), arm_R: node('arm_R'), leg_L: node('leg_L'), leg_R: node('leg_R'), eye_L: node('eye_L') };
+    const a = new Animator(view, body, () => cfg, undefined, 0.5, 8, 0.5);
+    a.bindNodes();
+    return { a, ...n };
+  };
+  const swing = (vz: number, state?: AnimFrameState) => {
+    const b = makeBiped();
+    let lo = 9;
+    let hi = -9;
+    for (let i = 0; i < 240; i++) {
+      b.a.update(1 / 60, { ...still, vz, state: state ?? null });
+      lo = Math.min(lo, b.leg_L.rotation.x);
+      hi = Math.max(hi, b.leg_L.rotation.x);
+    }
+    return { ...b, range: hi - lo };
+  };
+  type AnimFrameState = NonNullable<AnimFrame['state']>;
+  it('binds all six named limb nodes', () => {
+    expect(makeBiped().a.wiggling).toBe(5);
+  });
+  it('legs stride only while moving, and opposite legs and arms are half a cycle apart', () => {
+    expect(swing(0).range).toBeLessThan(0.01);
+    const m = swing(8);
+    expect(m.range).toBeGreaterThan(0.6);
+    expect(m.leg_L.rotation.x).toBeCloseTo(-m.leg_R.rotation.x, 5);
+    expect(m.arm_L.rotation.x).toBeCloseTo(-m.arm_R.rotation.x, 5);
+  });
+  it('a strike swings the right arm forward and the arm settles back afterwards', () => {
+    const b = makeBiped();
+    for (let i = 0; i < 60; i++) b.a.update(1 / 60, { ...still, state: { name: 'strike', progress: 0.5 } });
+    expect(b.arm_R.rotation.x).toBeLessThan(-1.2);
+    for (let i = 0; i < 120; i++) b.a.update(1 / 60, still);
+    expect(Math.abs(b.arm_R.rotation.x)).toBeLessThan(0.05);
+  });
+  it('the eyes blink: shut for a moment, open otherwise', () => {
+    const b = makeBiped();
+    let shut = 0;
+    let open = 0;
+    for (let i = 0; i < 60 * 12; i++) {
+      b.a.update(1 / 60, still);
+      if (b.eye_L.scale.y < 0.5) shut++;
+      else open++;
+    }
+    expect(shut).toBeGreaterThan(5);
+    expect(open).toBeGreaterThan(shut * 5);
+    expect(Math.min(b.eye_L.scale.y, 1)).toBeGreaterThan(0.05);
+  });
+});
