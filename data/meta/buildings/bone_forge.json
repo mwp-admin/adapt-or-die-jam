@@ -10,8 +10,8 @@
     },
     {
       "cost": {
-        "oxygen": 10,
-        "iron": 3
+        "oxygen": 6,
+        "iron": 1
       },
       "unlocks": [
         "weapon:spear"
@@ -20,8 +20,8 @@
     },
     {
       "cost": {
-        "iron": 10,
-        "calcium": 8,
+        "iron": 8,
+        "calcium": 6,
         "stem_crystal": 1
       },
       "unlocks": [

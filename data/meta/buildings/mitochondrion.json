@@ -21,8 +21,8 @@
     },
     {
       "cost": {
-        "iron": 8,
-        "calcium": 6
+        "iron": 6,
+        "calcium": 4
       },
       "unlocks": [],
       "produces": {

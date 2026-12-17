@@ -10,8 +10,8 @@
     },
     {
       "cost": {
-        "oxygen": 12,
-        "iron": 4
+        "oxygen": 10,
+        "iron": 2
       },
       "unlocks": [
         "incursion:gut"
@@ -20,8 +20,8 @@
     },
     {
       "cost": {
-        "glucose": 20,
-        "calcium": 12,
+        "glucose": 16,
+        "calcium": 8,
         "stem_crystal": 1
       },
       "unlocks": [

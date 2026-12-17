@@ -10,16 +10,16 @@
     },
     {
       "cost": {
-        "iron": 6,
-        "calcium": 4
+        "iron": 4,
+        "calcium": 3
       },
       "unlocks": [],
       "text": "Membrane and Enzymes training."
     },
     {
       "cost": {
-        "iron": 12,
-        "calcium": 8
+        "iron": 8,
+        "calcium": 6
       },
       "unlocks": [],
       "text": "Cilia training."

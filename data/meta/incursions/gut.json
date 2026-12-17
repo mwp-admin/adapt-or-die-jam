@@ -11,12 +11,12 @@
   "boss": "gut_worm",
   "loot": {
     "glucose": [
-      6,
-      10
+      10,
+      14
     ],
     "calcium": [
-      1,
-      3
+      2,
+      4
     ]
   },
   "bossLoot": {

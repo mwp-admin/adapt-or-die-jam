@@ -36,4 +36,4 @@ town.debugGive(n); town.debugUnlockAll(); town.debugReset()             // kai's
 Saves live in `localStorage['adapt-or-die/save']`, versioned (`SAVE_VERSION`), sanitised against current data on load (removed ids dropped, levels clamped, locked loadout reset). A corrupt save is kept under `…save.bad` and a fresh town starts.
 
 ## Numbers are placeholders for Gale
-Costs, loot ranges and boss drops are a first pass. `src/meta/meta.test.ts` has a pacing check (a player who farms what the next building lacks has all five L1 buildings in <= 12 runs); re-run `npm test` after changing numbers.
+Costs, loot ranges and boss drops are a first pass. `src/meta/meta.test.ts` pins Gale's pacing targets (greedy player, every 2nd run a death, mid rolls): run 1 buys the Forge win or die; all five L1s within 5 runs; first L2 on run 6-8; no Stem Crystal on any L1. Re-run `npm test` after changing numbers.

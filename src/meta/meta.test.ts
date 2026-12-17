@@ -66,8 +66,8 @@ describe('town economy', () => {
 
   it('upgradeBuilding spends the cost, reports what is missing, and stops at max', () => {
     const t = new Town(load());
-    expect(t.upgradeBuilding('bone_forge')).toEqual({ ok: false, reason: 'cantAfford', missing: { oxygen: 10, iron: 3 } });
-    t.add({ oxygen: 12, iron: 3 });
+    expect(t.upgradeBuilding('bone_forge')).toEqual({ ok: false, reason: 'cantAfford', missing: { oxygen: 6, iron: 1 } });
+    t.add({ oxygen: 8, iron: 1 });
     expect(t.upgradeBuilding('bone_forge')).toEqual({ ok: true });
     expect(t.state.resources).toEqual({ oxygen: 2, iron: 0 });
     expect(t.unlockedIds('weapon').sort()).toEqual(['spear', 'sword']);
@@ -146,9 +146,9 @@ describe('town economy', () => {
     const meta = load();
     for (let i = 0; i < 50; i++) {
       const l = rollRunLoot(meta, 'lungs');
-      expect(l.oxygen).toBeGreaterThanOrEqual(6);
-      expect(l.oxygen).toBeLessThanOrEqual(10);
-      expect(l.iron ?? 0).toBeLessThanOrEqual(3);
+      expect(l.oxygen).toBeGreaterThanOrEqual(10);
+      expect(l.oxygen).toBeLessThanOrEqual(14);
+      expect(l.iron ?? 0).toBeLessThanOrEqual(4);
     }
     expect(rollRunLoot(meta, 'marrow', () => 0).stem_crystal).toBeUndefined();
     expect(rollRunLoot(meta, 'marrow', () => 0.999).stem_crystal).toBe(1);
@@ -168,23 +168,69 @@ describe('town economy', () => {
     expect(t.equip('weapon', 'spear')).toBe(true);
   });
 
-  it('pacing: a player who farms the incursion that pays what the next building lacks has every L1 within 12 runs', () => {
-    const meta = load();
-    const t = new Town(meta);
-    let runs = 0;
-    const order = ['bone_forge', 'tree', 'gene_lab', 'mitochondrion', 'marrow_gym'];
-    const next = () => order.find((b) => t.buildingLevel(b) === 0);
-    while (next() && runs < 30) {
-      const lack = Object.keys(t.missing(t.nextBuildingLevel(next()!)!.cost));
-      // "choose your fight": the open incursion whose loot table covers the most missing resources
+  // Gale's pacing targets: run 1 buys the Forge win or die; all five L1s in <= 5 runs (every 2nd run a death); first L2 at run 6-8.
+  const order = ['bone_forge', 'tree', 'gene_lab', 'mitochondrion', 'marrow_gym'];
+  /** Greedy player: farm the open incursion that pays what the next unbuilt building lacks; every 2nd run is a death. */
+  const play = (t: Town, meta: MetaContent, runs: number, goal: () => string | undefined, buy: () => void) => {
+    let n = 0;
+    while (n < runs && goal()) {
+      const want = goal()!;
+      const lack = Object.keys(t.missing(t.nextBuildingLevel(want)!.cost));
       const score = (id: string) => lack.filter((r) => r in meta.incursions.get(id)!.loot).length;
       const inc = t.openIncursions().sort((a, b) => score(b) - score(a))[0]!;
-      t.finishRun({ incursion: inc, won: true, loot: rollRunLoot(meta, inc, mid) });
-      runs++;
-      for (const b of order) if (t.buildingLevel(b) === 0) t.upgradeBuilding(b);
+      t.finishRun({ incursion: inc, won: (n + 1) % 2 === 1, loot: rollRunLoot(meta, inc, mid) });
+      n++;
+      buy();
     }
-    expect(next()).toBeUndefined();
-    expect(runs).toBeLessThanOrEqual(12);
+    return n;
+  };
+
+  it('pacing: run 1 buys the Forge, win or die', () => {
+    const meta = load();
+    for (const won of [true, false]) {
+      const t = new Town(meta);
+      t.finishRun({ incursion: 'lungs', won, loot: rollRunLoot(meta, 'lungs', mid) });
+      expect(t.upgradeBuilding('bone_forge')).toEqual({ ok: true });
+    }
+  });
+
+  it('pacing: all five L1s within 5 runs, every 2nd run a death', () => {
+    const meta = load();
+    const t = new Town(meta);
+    const goal = () => order.find((b) => t.buildingLevel(b) === 0);
+    const runs = play(t, meta, 30, goal, () => {
+      for (const b of order) if (t.buildingLevel(b) === 0) t.upgradeBuilding(b);
+    });
+    expect(goal()).toBeUndefined();
+    expect(runs).toBeLessThanOrEqual(5);
+  });
+
+  it('pacing: stem crystals gate L2, first L2 lands on run 6-8', () => {
+    const meta = load();
+    const t = new Town(meta);
+    for (const b of order) expect(JSON.stringify(t.nextBuildingLevel(b)!.cost)).not.toContain('stem_crystal');
+    const buy = () => {
+      for (const b of order) if (t.buildingLevel(b) === 0) t.upgradeBuilding(b);
+    };
+    let runs = 0;
+    const l2Run = (): number => {
+      while (runs < 30) {
+        // next target: an unbuilt L1, else the L2 that is closest to affordable
+        const total = (b: string) => Object.values(t.missing(t.nextBuildingLevel(b)!.cost)).reduce((x, y) => x + y, 0);
+        const want = order.find((b) => t.buildingLevel(b) === 0) ?? order.filter((b) => t.buildingLevel(b) === 1).sort((a, b) => total(a) - total(b))[0]!;
+        const lack = Object.keys(t.missing(t.nextBuildingLevel(want)!.cost));
+        const score = (id: string) => lack.filter((r) => r in meta.incursions.get(id)!.loot).length;
+        const inc = t.openIncursions().sort((a, b) => score(b) - score(a))[0]!;
+        t.finishRun({ incursion: inc, won: (runs + 1) % 2 === 1, loot: rollRunLoot(meta, inc, mid) });
+        runs++;
+        buy();
+        if (order.some((b) => t.buildingLevel(b) === 1 && t.upgradeBuilding(b).ok)) return runs;
+      }
+      return runs;
+    };
+    const at = l2Run();
+    expect(at).toBeGreaterThanOrEqual(6);
+    expect(at).toBeLessThanOrEqual(8);
   });
 });
 

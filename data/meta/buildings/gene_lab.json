@@ -10,8 +10,8 @@
     },
     {
       "cost": {
-        "glucose": 10,
-        "oxygen": 8
+        "oxygen": 8,
+        "glucose": 8
       },
       "unlocks": [
         "secondary:heavy_slam",
@@ -21,8 +21,8 @@
     },
     {
       "cost": {
-        "glucose": 20,
-        "calcium": 8
+        "glucose": 16,
+        "calcium": 6
       },
       "unlocks": [
         "secondary:pseudopod_hook",
