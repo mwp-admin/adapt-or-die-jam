@@ -4,6 +4,7 @@ import { buildingPanel } from './BuildingPanel';
 import { incursionCard } from './IncursionCard';
 import { Modal } from './Modal';
 import { ResourceHud } from './ResourceHud';
+import { SlotHud } from './SlotHud';
 import { runSummaryPanel } from './RunSummary';
 import { testTown } from './testTown';
 
@@ -49,6 +50,74 @@ describe('building panel', () => {
 
   it('says so for an unknown building instead of throwing', () => {
     expect(buildingPanel(testTown(), 'nope', () => {}).textContent).toContain('No building "nope"');
+  });
+});
+
+describe('armory armor', () => {
+  it('lists armor, locked until the level, then equips and takes off', () => {
+    const t = testTown();
+    let p = buildingPanel(t, 'armory', () => {});
+    const armorId = [...t.meta.armor.keys()][0]!;
+    expect(p.textContent).toContain('Armor');
+    expect(btn(p, `[data-key="equip:armor:${armorId}"]`).disabled).toBe(true);
+    t.debugUnlockAll();
+    p = buildingPanel(t, 'armory', () => {});
+    click(p, `[data-key="equip:armor:${armorId}"]`);
+    expect(t.loadout.armor).toBe(armorId);
+    p = buildingPanel(t, 'armory', () => {});
+    click(p, `[data-key="equip:armor:${armorId}"]`);
+    expect(t.loadout.armor).toBeUndefined();
+  });
+});
+
+describe('adaptation lab', () => {
+  it('shows starters as built, a found blueprint as buildable, and Build adds it to the DNA pool', () => {
+    const fresh = testTown();
+    let p = buildingPanel(fresh, 'adaptation_lab', () => {});
+    expect(p.textContent).toContain('In your DNA pool');
+    expect(p.textContent).toContain('None waiting');
+    const hidden = [...fresh.meta.blueprints.values()].find((b) => !b.starter)!;
+    fresh.findBlueprint(hidden.id);
+    do {
+      fresh.debugGive(100);
+      fresh.upgradeBuilding('adaptation_lab');
+    } while (!fresh.meets(hidden.requires));
+    p = buildingPanel(fresh, 'adaptation_lab', () => {});
+    expect(btn(p, `[data-key="blueprint:${hidden.id}"]`).disabled).toBe(false);
+    click(p, `[data-key="blueprint:${hidden.id}"]`);
+    expect(fresh.blueprintStatus(hidden.id)).toBe('built');
+  });
+});
+
+describe('medicine lab', () => {
+  it('lists substances, researched ones show duration with the lab boost', () => {
+    const t = testTown();
+    let p = buildingPanel(t, 'medicine_lab', () => {});
+    expect(p.textContent).toContain('Substances');
+    expect(p.textContent).toContain('Locked');
+    t.debugUnlockAll();
+    p = buildingPanel(t, 'medicine_lab', () => {});
+    expect(p.textContent).toContain('Researched');
+    const id = t.researchedMedicines()[0]!;
+    expect(p.textContent).toContain(`${Math.round(t.medicineDuration(id) * 10) / 10}s`);
+  });
+});
+
+describe('slot HUD', () => {
+  it('hidden until a run, shows Q and R, fills', () => {
+    const host = document.createElement('div');
+    const slots = new SlotHud(host);
+    expect((host.querySelector('#slot-hud') as HTMLElement).style.display).toBe('none');
+    slots.show(true);
+    expect(host.querySelectorAll('.slot.empty').length).toBe(2);
+    slots.set('medicine', { name: 'Adrenaline', color: '#ff8a1f' });
+    slots.fill('medicine', 0.5);
+    const r = host.querySelector('[data-slot="medicine"]')!;
+    expect(r.textContent).toContain('R');
+    expect(r.textContent).toContain('Adrenaline');
+    expect((r.querySelector('.slot-fill') as HTMLElement).style.height).toBe('50%');
+    slots.set('medicine', null);
+    expect(r.classList.contains('empty')).toBe(true);
   });
 });
 
@@ -98,6 +167,14 @@ describe('run summary', () => {
     const l = runSummaryPanel(t, { won: false, incursionName: 'Lung Infection', collected: { oxygen: 6 }, reward: lose }, () => {});
     expect(l.textContent).toContain('You died');
     expect(lose.kept).toEqual({ oxygen: 3 });
+  });
+  it('lists blueprints found, by name', () => {
+    const t = testTown();
+    const r = t.finishRun({ incursion: 'lungs', won: true, loot: {} });
+    expect(r.blueprints.length).toBeGreaterThan(0);
+    const w = runSummaryPanel(t, { won: true, incursionName: 'Lungs', collected: {}, reward: r }, () => {});
+    expect(w.textContent).toContain('Blueprints found');
+    expect(w.textContent).toContain(t.meta.blueprints.get(r.blueprints[0]!)!.name);
   });
 });
 

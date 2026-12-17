@@ -50,7 +50,11 @@ export function unlockInfo(town: TownView, token: string): { kind: string; id: s
       ? town.meta.weapons.get(id)?.name
       : kind === 'incursion'
         ? town.meta.incursions.get(id)?.name
-        : undefined;
+        : kind === 'armor'
+          ? town.meta.armor.get(id)?.name
+          : kind === 'medicine'
+            ? town.meta.medicines.get(id)?.name
+            : undefined;
   return { kind, id, name: name ?? prettyId(id) };
 }
 
@@ -80,3 +84,15 @@ export function incursionLock(town: TownView, id: string): string | null {
   }
   return 'something not built yet';
 }
+
+/** Armor effect line: "-15% damage taken, reflects 3". */
+export function armorText(a: { damageTaken: number; thorns?: number }): string {
+  const parts: string[] = [];
+  const cut = Math.round((1 - a.damageTaken) * 100);
+  if (cut !== 0) parts.push(`${cut > 0 ? '-' : '+'}${Math.abs(cut)}% damage taken`);
+  if (a.thorns) parts.push(`reflects ${a.thorns}`);
+  return parts.join(', ') || 'No effect';
+}
+
+/** "10s" or "15s" for medicine durations. */
+export const secondsText = (s: number): string => `${Math.round(s * 10) / 10}s`;

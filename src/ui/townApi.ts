@@ -43,6 +43,33 @@ export interface WeaponDef {
   starter: boolean;
   craft?: { building: string; level: number };
 }
+export interface ArmorDef {
+  id: string;
+  name: string;
+  tier: number;
+  /** multiplier on incoming damage: 0.85 = -15% */
+  damageTaken: number;
+  thorns?: number;
+  text?: string;
+}
+export interface BlueprintDef {
+  id: string;
+  name: string;
+  tier: number;
+  adaptation?: string;
+  special?: string;
+  cost: Cost;
+  requires?: string;
+  starter: boolean;
+  text?: string;
+}
+export interface MedicineDef {
+  id: string;
+  name: string;
+  duration: number;
+  color?: string;
+  text?: string;
+}
 export interface UpgradeDef {
   id: string;
   name: string;
@@ -75,6 +102,9 @@ export interface TownView {
     incursions: ReadonlyMap<string, IncursionDef>;
     weapons: ReadonlyMap<string, WeaponDef>;
     upgrades: ReadonlyMap<string, UpgradeDef>;
+    armor: ReadonlyMap<string, ArmorDef>;
+    blueprints: ReadonlyMap<string, BlueprintDef>;
+    medicines: ReadonlyMap<string, MedicineDef>;
   };
   resource(id: string): number;
   missing(cost: Cost): Cost;
@@ -90,6 +120,10 @@ export interface TownView {
   readonly loadout: Readonly<{ weapon: string; armor?: string }>;
   equip(slot: SlotKind, id: string | null): boolean;
   production(): Cost;
+  blueprintList(): { def: BlueprintDef; status: 'found' | 'built'; locked: boolean }[];
+  buildBlueprint(id: string): BuyResult;
+  medicineDuration(id: string): number;
+  boost(name: string): number;
   finishRun(report: RunReport): RunReward;
   flag(name: string): boolean;
   setFlag(name: string, value?: boolean): void;

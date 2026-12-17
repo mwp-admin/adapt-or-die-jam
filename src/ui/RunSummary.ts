@@ -20,7 +20,9 @@ export function runSummaryPanel(town: TownView, s: SummaryInput, onContinue: () 
     line(s.won ? 'Kept (100%)' : 'Kept (death: half, rounded down)', costText(town, s.reward.kept)),
   ];
   if (Object.keys(s.reward.boss).length) lines.push(line('Boss loot', costText(town, s.reward.boss)));
-  if (Object.keys(s.reward.produced).length) lines.push(line('Mitochondrion', costText(town, s.reward.produced)));
+  if (Object.keys(s.reward.produced).length) lines.push(line('Produced at home', costText(town, s.reward.produced)));
+  const found = (s.reward.blueprints ?? []).map((id) => town.meta.blueprints.get(id)?.name ?? prettyId(id));
+  if (found.length) lines.push(line('Blueprints found', found.join(', ')));
   const total = Object.entries(s.reward.total);
   lines.push(el('div', { className: 'line' }, el('b', { text: 'Added to your stash' }), el('b', { className: 'good', text: total.length ? total.map(([id, n]) => `+${n} ${resourceName(town, id)}`).join('  ') : 'Nothing' })));
 

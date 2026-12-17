@@ -8,6 +8,8 @@ export class ResourceHud {
   private chips = new Map<string, { chip: HTMLElement; num: HTMLElement }>();
   private shown = new Map<string, number>();
   private run: Record<string, number> | null = null;
+  /** UiRoot hooks run-only widgets (slots) here, so scenes only ever call setRun. */
+  onRunChange: (active: boolean) => void = () => {};
 
   constructor(private town: TownView, parent: HTMLElement = document.body) {
     parent.appendChild(this.root);
@@ -27,6 +29,7 @@ export class ResourceHud {
   setRun(active: boolean): void {
     this.run = active ? {} : null;
     this.root.classList.toggle('in-run', active);
+    this.onRunChange(active);
     this.sync(true);
   }
 

@@ -113,3 +113,11 @@
 #boss-bar[data-phase]:not([data-phase="0"]) .boss-fill { background: #ff8a3d; }
 #boss-bar.flash .boss-track { animation: boss-flash 0.6s ease-out; }
 @keyframes boss-flash { 0% { box-shadow: 0 0 0 0 #fff; } 100% { box-shadow: 0 0 0 10px #fff0; } }
+
+/* Run slots: Q special, R medicine. */
+#slot-hud { position: fixed; right: 14px; bottom: 34px; display: flex; gap: 10px; pointer-events: none; z-index: 20; }
+#slot-hud .slot { position: relative; width: 84px; height: 56px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 4px 8px; box-sizing: border-box; background: var(--ui-bg); border: 1px solid var(--ui-line); border-radius: 6px; }
+#slot-hud .slot.empty { opacity: 0.55; }
+#slot-hud .slot-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; opacity: 0.35; transition: height 0.1s linear; }
+#slot-hud .slot-key { position: absolute; left: 6px; top: 3px; font-weight: 700; color: var(--ui-accent); }
+#slot-hud .slot-name { position: relative; font-size: 12px; font-weight: 600; text-align: right; }

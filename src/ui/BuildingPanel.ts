@@ -2,7 +2,7 @@
 // the items that name it (weapons crafted here, upgrades gated by it, skills its levels unlock).
 // A new building or weapon in JSON shows up here without touching this file.
 import { skillName } from '../meta';
-import { costText, prettyId, requirementText, statText, unlockInfo } from './format';
+import { armorText, costText, requirementText, secondsText, statText, unlockInfo } from './format';
 import { el } from './Hud';
 import { panelFrame } from './Modal';
 import type { TownView } from './townApi';
@@ -59,7 +59,14 @@ export function buildingPanel(town: TownView, buildingId: string, close: () => v
   }
 
   // Sections found by scanning the data, not by building id.
-  body.push(...weaponSection(town, b.id, hooks), ...upgradeSection(town, b.id, hooks), ...productionSection(town, b.id));
+  body.push(
+    ...weaponSection(town, b.id, hooks),
+    ...armorSection(town, b.id, hooks),
+    ...upgradeSection(town, b.id, hooks),
+    ...blueprintSection(town, b.id, hooks),
+    ...medicineSection(town, b.id),
+    ...productionSection(town, b.id),
+  );
 
   return panelFrame(b.name, `Level ${level}/${max}`, body, close);
 }
@@ -85,6 +92,80 @@ function weaponSection(town: TownView, bid: string, hooks: PanelHooks): HTMLElem
     );
   }
   return [heading('Weapons'), items];
+}
+
+/** Ids of `kind` that a building's levels unlock, with the level that does it. */
+function unlockedBy(town: TownView, bid: string, kind: string): { id: string; level: number }[] {
+  const b = town.meta.buildings.get(bid)!;
+  const out: { id: string; level: number }[] = [];
+  b.levels.forEach((l, level) => {
+    for (const u of l.unlocks) if (u.startsWith(`${kind}:`)) out.push({ id: u.slice(kind.length + 1), level });
+  });
+  return out;
+}
+
+/** Armor this building unlocks (Armory): one slot, equip or take off. */
+function armorSection(town: TownView, bid: string, hooks: PanelHooks): HTMLElement[] {
+  const list = unlockedBy(town, bid, 'armor');
+  if (!list.length) return [];
+  const b = town.meta.buildings.get(bid)!;
+  const items = el('div', { className: 'items' });
+  for (const { id, level } of list) {
+    const a = town.meta.armor.get(id);
+    if (!a) continue;
+    const owned = town.isUnlocked('armor', id);
+    const equipped = town.loadout.armor === id;
+    const sub = owned ? [armorText(a), a.text].filter(Boolean).join(' · ') : `Unlocks at ${b.name} level ${level}`;
+    items.append(
+      itemRow(a.name, sub, owned, [
+        button(equipped ? 'Take off' : 'Equip', () => act(hooks, town.equip('armor', equipped ? null : id) ? 'equip' : 'denied'), { disabled: !owned, on: equipped, key: `equip:armor:${id}` }),
+      ]),
+    );
+  }
+  return [heading('Armor'), items];
+}
+
+/** Blueprints this building builds (Adaptation Lab): found ones to build, built ones in the DNA pool. */
+function blueprintSection(town: TownView, bid: string, hooks: PanelHooks): HTMLElement[] {
+  // A blueprint belongs to the building its `requires` names; starters have none, so they go to the first building that others name.
+  const owner = (d: { requires?: string }, fallback: string) => d.requires?.split(':')[0] ?? fallback;
+  const defs = [...town.meta.blueprints.values()];
+  const home = defs.find((d) => d.requires)?.requires?.split(':')[0];
+  if (!home || !defs.some((d) => owner(d, home) === bid)) return [];
+  const mine = town.blueprintList().filter((e) => owner(e.def, home) === bid);
+  const found = mine.filter((e) => e.status === 'found');
+  const built = mine.filter((e) => e.status === 'built');
+  const what = (d: { adaptation?: string; special?: string; tier: number; text?: string }) =>
+    [`Tier ${d.tier}`, d.special ? 'Special (Q)' : 'Adaptation', d.text].filter(Boolean).join(' · ');
+
+  const foundBox = el('div', { className: 'items' });
+  if (!found.length) foundBox.append(el('p', { className: 'dim', text: 'None waiting. Bosses, elites and nodes drop blueprints in runs.' }));
+  for (const { def, locked } of found) {
+    const can = !locked && Object.keys(town.missing(def.cost)).length === 0;
+    const sub = locked && def.requires ? `Needs ${requirementText(town, def.requires)}` : what(def);
+    foundBox.append(
+      itemRow(def.name, sub, !locked, [costChips(town, def.cost), button('Build', () => act(hooks, town.buildBlueprint(def.id).ok ? 'build' : 'denied'), { primary: true, disabled: !can, key: `blueprint:${def.id}` })]),
+    );
+  }
+  const builtBox = el('div', { className: 'items' });
+  for (const { def } of built) builtBox.append(itemRow(def.name, what(def), true, [el('span', { className: 'good', text: '✓ Built' })]));
+  return [heading('Blueprints found'), foundBox, heading(`In your DNA pool (${built.length})`), builtBox];
+}
+
+/** Medicines this building researches (Medicine Lab), with duration including the lab's boost. */
+function medicineSection(town: TownView, bid: string): HTMLElement[] {
+  const list = unlockedBy(town, bid, 'medicine');
+  if (!list.length) return [];
+  const b = town.meta.buildings.get(bid)!;
+  const items = el('div', { className: 'items' });
+  for (const { id, level } of list) {
+    const m = town.meta.medicines.get(id);
+    if (!m) continue;
+    const owned = town.isUnlocked('medicine', id);
+    const sub = owned ? [secondsText(town.medicineDuration(id)), m.text].filter(Boolean).join(' · ') : `Researched at ${b.name} level ${level}`;
+    items.append(itemRow(m.name, sub, owned, [el('span', owned ? { className: 'good', text: '✓ Researched' } : { className: 'dim', text: 'Locked' })]));
+  }
+  return [heading('Substances'), items];
 }
 
 /** Character upgrades gated by this building (Marrow Gym). */

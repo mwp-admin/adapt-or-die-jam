@@ -27,7 +27,7 @@ describe('format', () => {
 });
 
 describe('quest line', () => {
-  it('walks intro -> map -> forge, then ends', () => {
+  it('walks intro -> map -> armory, then ends', () => {
     const t = testTown();
     expect(currentQuest(t)?.target).toBe('npc');
     t.setFlag('introSeen');
