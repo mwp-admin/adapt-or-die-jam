@@ -55,6 +55,8 @@ export const Biome = z.strictObject({
   obstacle: color,
   door: z.strictObject({ locked: color, open: color }),
   node: color,
+  /** scarce-crystal node colour */
+  rareNode: color,
   background: color,
   fog: z.strictObject({ color, near: n.positive(), far: n.positive() }),
   ambient: z.strictObject({ color, intensity: n.min(0) }),

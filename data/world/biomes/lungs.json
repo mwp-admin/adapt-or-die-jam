@@ -1,15 +1,38 @@
 {
   "id": "lungs",
   "name": "Lungs",
-  "floor": "#a9cde8",
-  "wall": "#7ea6cf",
-  "obstacle": "#e3f1fb",
-  "door": { "locked": "#d9534f", "open": "#5cd68a" },
-  "node": "#6fe3ff",
-  "background": "#bcd9ee",
-  "fog": { "color": "#bcd9ee", "near": 60, "far": 130 },
-  "ambient": { "color": "#e6f2ff", "intensity": 1.3 },
-  "sun": { "color": "#ffffff", "intensity": 1.5, "position": [-12, 24, 10] },
-  "rooms": ["open_pillars", "cross_walls", "split_hall"],
+  "floor": "#b9d4e6",
+  "wall": "#7f9db3",
+  "obstacle": "#e8f4fc",
+  "door": {
+    "locked": "#e5484d",
+    "open": "#4fe08a"
+  },
+  "node": "#6fc3ff",
+  "rareNode": "#c45cff",
+  "background": "#cfe6f5",
+  "fog": {
+    "color": "#cfe6f5",
+    "near": 60,
+    "far": 130
+  },
+  "ambient": {
+    "color": "#d6ecff",
+    "intensity": 1.3
+  },
+  "sun": {
+    "color": "#ffffff",
+    "intensity": 1.5,
+    "position": [
+      -12,
+      24,
+      10
+    ]
+  },
+  "rooms": [
+    "open_pillars",
+    "cross_walls",
+    "split_hall"
+  ],
   "bossRoom": "boss_arena"
 }

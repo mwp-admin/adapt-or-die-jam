@@ -1,15 +1,38 @@
 {
   "id": "marrow",
   "name": "Bone Marrow",
-  "floor": "#ddd4bb",
-  "wall": "#f0ebdc",
-  "obstacle": "#faf8f0",
-  "door": { "locked": "#d9534f", "open": "#5cd68a" },
-  "node": "#ffb3c1",
-  "background": "#d9d2bd",
-  "fog": { "color": "#d9d2bd", "near": 55, "far": 120 },
-  "ambient": { "color": "#fff8ec", "intensity": 1.2 },
-  "sun": { "color": "#fff4e0", "intensity": 1.5, "position": [-12, 24, 10] },
-  "rooms": ["cross_walls", "split_hall", "open_pillars"],
+  "floor": "#d6d0c0",
+  "wall": "#8f887a",
+  "obstacle": "#f6f2e6",
+  "door": {
+    "locked": "#e5484d",
+    "open": "#4fe08a"
+  },
+  "node": "#c0583a",
+  "rareNode": "#c45cff",
+  "background": "#e4dfd2",
+  "fog": {
+    "color": "#e4dfd2",
+    "near": 55,
+    "far": 120
+  },
+  "ambient": {
+    "color": "#fff6e0",
+    "intensity": 1.2
+  },
+  "sun": {
+    "color": "#fff4e0",
+    "intensity": 1.5,
+    "position": [
+      -12,
+      24,
+      10
+    ]
+  },
+  "rooms": [
+    "cross_walls",
+    "split_hall",
+    "open_pillars"
+  ],
   "bossRoom": "boss_arena"
 }

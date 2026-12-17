@@ -45,9 +45,10 @@ export class RoomView {
     }
 
     const nodeMat = mat(biome.node, biome.node, 0.8);
+    const rareMat = mat(biome.rareNode, biome.rareNode, 0.9);
     for (const n of room.nodes) {
       const r = n.rare ? 0.85 : 0.6;
-      const crystal = new Mesh(new OctahedronGeometry(r), nodeMat);
+      const crystal = new Mesh(new OctahedronGeometry(r), n.rare ? rareMat : nodeMat);
       crystal.scale.y = 1.5;
       crystal.position.set(n.x, r * 1.5, n.z);
       this.group.add(crystal);
