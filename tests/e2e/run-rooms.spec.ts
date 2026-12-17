@@ -50,6 +50,7 @@ test('lungs run: rooms in order, doors lock until cleared, boss exit returns to 
   await page.screenshot({ path: 'test-results/rooms/lungs_boss.png' });
 
   await walkTo(0, -12.5);
+  await page.locator('[data-action="continue"]').click();
   await page.waitForFunction(() => window.__game!.scene() === 'town');
   expect(errors).toEqual([]);
 });
