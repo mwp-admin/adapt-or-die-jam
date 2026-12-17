@@ -1,0 +1,10 @@
+{
+  "id": "gut",
+  "name": "Gut",
+  "biome": "gut",
+  "room": "cross_walls",
+  "hazards": [],
+  "germs": [],
+  "boss": "gut_worm",
+  "music": { "file": "music/music_gut", "volume": 0.5 }
+}

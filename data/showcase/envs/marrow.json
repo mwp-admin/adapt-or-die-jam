@@ -1,0 +1,10 @@
+{
+  "id": "marrow",
+  "name": "Marrow",
+  "biome": "marrow",
+  "room": "split_hall",
+  "hazards": [],
+  "germs": [],
+  "boss": "capsid_prime",
+  "music": { "file": "music/music_marrow", "volume": 0.5 }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "lungs",
+  "name": "Lungs",
+  "biome": "lungs",
+  "room": "open_pillars",
+  "hazards": ["pool"],
+  "germs": [
+    { "id": "coccus", "count": 4 },
+    { "id": "bacillus", "count": 2 },
+    { "id": "toxin_bloater", "count": 2 }
+  ],
+  "boss": "colony_colossus",
+  "music": { "file": "music/music_lungs", "volume": 0.5 },
+  "ambient": { "heartbeat": { "preset": "bed_beat", "bpm": 56, "volume": 0.3 }, "flow": { "preset": "bed_flow", "every": 4, "volume": 0.4 } }
+}
