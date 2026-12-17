@@ -4,9 +4,9 @@
       "tags": { "velocity": { "forward": 0, "hold": true } } },
     { "name": "strike", "duration": 0.08, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 3, "hold": true } },
-      "effects": [ { "type": "swing", "damage": 12, "radius": 3.4, "arc": 36, "knockback": 4, "vfx": "arc_right", "color": "#ffe27a",
+      "effects": [ { "type": "swing", "damage": 13, "radius": 3.4, "arc": 44, "knockback": 6, "vfx": "arc_right", "color": "#ffe27a",
                      "onHit": [ { "type": "hitstop", "time": 0.05 }, { "type": "shake", "amount": 0.07 }, { "type": "sfx", "sfx": "hit" } ] },
                    { "type": "sfx", "sfx": "swing" } ] },
-    { "name": "recover", "duration": 0.18, "steer": 0,
+    { "name": "recover", "duration": 0.16, "steer": 0,
       "tags": { "velocity": { "forward": 0, "hold": true } } },
     { "name": "follow", "duration": 0.20, "steer": 1, "interruptible": true } ] }

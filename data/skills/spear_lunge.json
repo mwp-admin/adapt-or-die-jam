@@ -9,6 +9,6 @@
       "effects": [ { "type": "swing", "damage": 24, "radius": 3.6, "arc": 50, "knockback": 10, "vfx": "arc_big", "color": "#ffffff",
                      "onHit": [ { "type": "hitstop", "time": 0.09 }, { "type": "shake", "amount": 0.22 }, { "type": "sfx", "sfx": "hit_heavy" } ] },
                    { "type": "sfx", "sfx": "swing_heavy" } ] },
-    { "name": "recover", "duration": 0.32, "steer": 0,
+    { "name": "recover", "duration": 0.26, "steer": 0,
       "tags": { "velocity": { "forward": 0, "hold": true } } },
     { "name": "follow", "duration": 0.15, "steer": 1, "interruptible": true } ] }

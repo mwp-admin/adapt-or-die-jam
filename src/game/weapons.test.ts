@@ -68,7 +68,7 @@ describe('spear', () => {
     const a = arena([[0, 3.0], [1.9, 1.5]]);
     a.cast('spear_thrust_1');
     a.run(0.3);
-    expect(hp(a.targets[0]!)).toBe(18);
+    expect(hp(a.targets[0]!)).toBe(17);
     expect(hp(a.targets[1]!)).toBe(30);
   });
   it('lunge closes the gap to a germ 5 m away and hits it', () => {
