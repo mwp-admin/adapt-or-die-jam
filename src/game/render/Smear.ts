@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import type { SmearTuning } from '../../core/content/schema';
+import type { EmitOpts } from './ParticleSim';
+
+/** rows in public/vfx/slash_ribbons.png (one ribbon texture per row, tail on the left, head on the right) */
+const RIBBON_ROWS = 3;
 
 interface Live {
   holder: THREE.Group;
@@ -12,6 +16,13 @@ interface Live {
   age: number;
   look: SmearTuning['base'];
   dir: 1 | -1;
+  uv: Float32Array | null;
+  /** where the swing is, for the edge sparks */
+  at: { x: number; y: number; z: number };
+  radius: number;
+  half: number;
+  yaw: number;
+  tint: string;
 }
 
 /**
@@ -21,11 +32,23 @@ interface Live {
  */
 export class Smear {
   private live: Live[] = [];
+  private ribbons: THREE.Texture | null = null;
 
+  /** `opts.textureUrl` is the ribbon sheet (styles with a `tex` row draw plain bands until it arrives); `opts.particles` takes the edge sparks. */
   constructor(
     private scene: THREE.Scene,
     private tuning: () => SmearTuning,
-  ) {}
+    private opts: { textureUrl?: string; texture?: THREE.Texture; particles?: { emit(recipe: string, at: { x: number; y: number; z: number }, o?: EmitOpts): void } } = {},
+  ) {
+    if (opts.texture) this.ribbons = opts.texture;
+    else if (opts.textureUrl) {
+      new THREE.TextureLoader().load(opts.textureUrl, (tex) => {
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.anisotropy = 4;
+        this.ribbons = tex;
+      });
+    }
+  }
 
   /** Does data/tuning/smear.json have a look for this `vfx` name? */
   has(name: string): boolean {
@@ -45,7 +68,8 @@ export class Smear {
       const s = -half + (2 * half * i) / segments;
       const sx = Math.sin(s);
       const cz = Math.cos(s);
-      pos.set([sx * radius, 0, cz * radius], i * 6);
+      const out = radius * (look.outer ?? 1);
+      pos.set([sx * out, 0, cz * out], i * 6);
       pos.set([sx * radius * look.inner, 0, cz * radius * look.inner], i * 6 + 3);
     }
     const index: number[] = [];
@@ -57,6 +81,9 @@ export class Smear {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const colors = new Float32Array((segments + 1) * 2 * 3);
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    // Textured ribbon: u runs tail to head along the arc (set every frame), v across the band; outer edge is the top of the row.
+    const uv = look.tex === undefined ? null : new Float32Array((segments + 1) * 2 * 2);
+    if (uv) geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(index);
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
@@ -68,7 +95,7 @@ export class Smear {
     this.scene.add(holder);
     const rgb = new THREE.Color(color ?? '#ffffff');
     const hot = new THREE.Color(style.hot ?? '#ffffff');
-    const live: Live = { holder, mesh, mat, colors, rgb, hot, age: 0, look, dir: style.dir ?? 1 };
+    const live: Live = { holder, mesh, mat, colors, rgb, hot, age: 0, look, dir: style.dir ?? 1, uv, at, radius, half, yaw, tint: color ?? '#ffffff' };
     this.live.push(live);
     this.paint(live);
   }
@@ -85,7 +112,27 @@ export class Smear {
         continue;
       }
       this.paint(l);
+      this.sparks(l);
     }
+  }
+
+  /** The head's edge sparks: thrown off the outer edge of the band as the head crosses the arc, flying the way the blade goes. */
+  private sparks(l: Live): void {
+    const { look } = l;
+    if (!look.edge || !this.opts.particles) return;
+    const head = l.age / look.sweep;
+    if (head > 1) return;
+    const along = l.dir === 1 ? head : 1 - head;
+    const s = -l.half + 2 * l.half * along;
+    const r = l.radius * (look.outer ?? 1) * 0.92;
+    const lx = Math.sin(s) * r;
+    const lz = Math.cos(s) * r;
+    const c = Math.cos(l.yaw);
+    const sn = Math.sin(l.yaw);
+    // tangent of the sweep in the swing's own frame (d/ds of (sin s, cos s) = (cos s, -sin s)), rotated by yaw
+    const tx = Math.cos(s) * l.dir;
+    const tz = -Math.sin(s) * l.dir;
+    this.opts.particles.emit(look.edge, { x: l.at.x + lx * c + lz * sn, y: l.at.y + look.lift + 0.5, z: l.at.z - lx * sn + lz * c }, { dir: { x: tx * c + tz * sn, z: -tx * sn + tz * c }, color: l.tint, scale: Math.max(0.7, l.radius / 2) * 0.8 });
   }
 
   /** Brightness at each step: 0 ahead of the head, 1 at the head, tapering to 0 `tail` behind it. The head stops at the far edge and the band fades out over the last stretch of life. */
@@ -95,9 +142,21 @@ export class Smear {
     const head = Math.min(1, l.age / look.sweep);
     const fadeFrom = Math.max(look.sweep, look.life * 0.45);
     const fade = l.age < fadeFrom ? 1 : Math.max(0, 1 - (l.age - fadeFrom) / (look.life - fadeFrom));
+    if (l.uv && this.ribbons && !l.mat.map) {
+      l.mat.map = this.ribbons;
+      l.mat.needsUpdate = true;
+    }
+    // a half-texel inset keeps the bilinear filter from bleeding the neighbouring ribbon into the edge
+    const row = look.tex ?? 0;
+    const v0 = (RIBBON_ROWS - 1 - row) / RIBBON_ROWS + 1.5 / 384;
+    const v1 = (RIBBON_ROWS - row) / RIBBON_ROWS - 1.5 / 384;
     for (let i = 0; i <= segments; i++) {
       const u = l.dir === 1 ? i / segments : 1 - i / segments;
       const behind = head - u;
+      if (l.uv) {
+        const tu = THREE.MathUtils.clamp(1 - behind / look.tail, 0, 1);
+        l.uv.set([tu, v1, tu, v0], i * 4);
+      }
       const lit = behind < 0 ? 0 : Math.max(0, 1 - behind / look.tail);
       const k = lit * lit * fade * look.peak;
       // the head blends to the hot colour: a bright leading edge on a body in the skill's colour
@@ -115,5 +174,6 @@ export class Smear {
       colors[o + 5] = b * kin;
     }
     (l.mesh.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
+    if (l.uv) (l.mesh.geometry.attributes.uv as THREE.BufferAttribute).needsUpdate = true;
   }
 }

@@ -109,7 +109,7 @@ export class RunRenderer {
       hitFlash: () => tuning().readability.hitFlash,
       light: !lowfx,
     });
-    this.smear = new Smear(this.scene, () => tuning().smear);
+    this.smear = new Smear(this.scene, () => tuning().smear, { particles: this.particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
     this.trails = new Trails(this.scene, () => tuning().trails);
     this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
     // resource drops reuse the orb at a smaller size; the colour is the resource's

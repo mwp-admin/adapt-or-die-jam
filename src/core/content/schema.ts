@@ -1270,6 +1270,12 @@ const SmearLook = z.strictObject({
   lift: z.number().min(0),
   /** arc steps: more is smoother */
   segments: z.number().int().min(4).max(64),
+  /** row (0-2) of public/vfx/slash_ribbons.png the band is painted with; left out = the plain gradient band */
+  tex: z.number().int().min(0).max(2).optional(),
+  /** outer edge as a share of the radius (default 1): the textured ribbon is centred between `inner` and this */
+  outer: z.number().positive().max(1.5).optional(),
+  /** particle recipe thrown off the bright head every frame while it sweeps (the blade's edge sparks) */
+  edge: z.string().optional(),
 });
 export const Smear = z.strictObject({
   id: z.literal('smear'),

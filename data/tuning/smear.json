@@ -1,9 +1,50 @@
 {
   "id": "smear",
-  "base": { "life": 0.22, "sweep": 0.09, "tail": 0.55, "inner": 0.3, "innerDim": 0.3, "peak": 1, "lift": 0.1, "segments": 28 },
+  "base": {
+    "life": 0.26,
+    "sweep": 0.1,
+    "tail": 1.25,
+    "inner": 0.3,
+    "innerDim": 0.3,
+    "peak": 1.6,
+    "lift": 0.35,
+    "segments": 32
+  },
   "styles": {
-    "arc_right": { "dir": 1, "life": 0.18, "hot": "#ffffff" },
-    "arc_left": { "dir": -1, "life": 0.18, "hot": "#ffffff" },
-    "arc_big": { "dir": 1, "life": 0.34, "sweep": 0.13, "tail": 0.8, "inner": 0.15, "peak": 1.7, "hot": "#fff2c0" }
+    "arc_right": {
+      "dir": 1,
+      "life": 0.26,
+      "hot": "#ffffff",
+      "tex": 0,
+      "inner": 0.28,
+      "outer": 1.1,
+      "edge": "slash_edge",
+      "innerDim": 1,
+      "peak": 1.7
+    },
+    "arc_left": {
+      "dir": -1,
+      "life": 0.26,
+      "hot": "#ffffff",
+      "tex": 1,
+      "inner": 0.45,
+      "outer": 1.1,
+      "edge": "slash_edge",
+      "innerDim": 1,
+      "peak": 1.9
+    },
+    "arc_big": {
+      "dir": 1,
+      "life": 0.4,
+      "sweep": 0.14,
+      "tail": 1.6,
+      "inner": 0.15,
+      "outer": 1.15,
+      "peak": 2.1,
+      "hot": "#fff2c0",
+      "tex": 2,
+      "edge": "slash_edge",
+      "innerDim": 1
+    }
   }
 }

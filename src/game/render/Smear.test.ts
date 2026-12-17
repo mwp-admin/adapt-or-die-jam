@@ -47,4 +47,38 @@ describe('Smear', () => {
     smear.update(1);
     expect(scene.children).toHaveLength(0);
   });
+
+  it('a textured style writes ribbon UVs from its sheet row: head on the right edge of the texture, tail trailing to 0', () => {
+    const scene = new THREE.Scene();
+    const smear = new Smear(scene, () => tuning, { texture: new THREE.Texture() });
+    smear.spawn('arc_right', at, 2, 110, 0, '#ffffff');
+    smear.update(tuning.base.sweep * 0.5);
+    const geo = ((scene.children[0] as THREE.Group).children[0] as THREE.Mesh).geometry;
+    const uv = geo.attributes.uv!;
+    const col = geo.attributes.color!;
+    const row = tuning.styles.arc_right!.tex!;
+    const vTop = (3 - row) / 3;
+    // outer vertices sit at the top of the row, inner at the bottom; both inside the row
+    expect(uv.getY(0)).toBeLessThanOrEqual(vTop);
+    expect(uv.getY(0)).toBeGreaterThan(uv.getY(1));
+    expect(uv.getY(1)).toBeGreaterThanOrEqual((2 - row) / 3);
+    // the lit step nearest the head carries the highest u
+    let lit = 0;
+    for (let i = 0; i <= tuning.base.segments; i++) if (col.getX(i * 2) > 0 && uv.getX(i * 2) >= uv.getX(lit * 2)) lit = i;
+    expect(uv.getX(lit * 2)).toBeGreaterThan(0.5);
+  });
+
+  it('edge sparks leave the head while it sweeps and stop once it has crossed', () => {
+    const scene = new THREE.Scene();
+    const emits: string[] = [];
+    const smear = new Smear(scene, () => tuning, { particles: { emit: (r) => void emits.push(r) } });
+    smear.spawn('arc_right', at, 2, 110, 0);
+    smear.update(0.02);
+    smear.update(0.02);
+    expect(emits).toEqual(['slash_edge', 'slash_edge']);
+    smear.update(tuning.base.sweep);
+    emits.length = 0;
+    smear.update(0.02);
+    expect(emits).toEqual([]);
+  });
 });

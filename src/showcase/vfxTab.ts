@@ -85,7 +85,7 @@ export const vfxTab: Tab = {
     player.rotation.y = yaw; // the cell faces screen-right, where the germ stands
 
     const particles = new Particles(scene, particlesTuning as unknown as ParticlesTuning);
-    const smear = new Smear(scene, () => smearTuning as unknown as SmearTuning);
+    const smear = new Smear(scene, () => smearTuning as unknown as SmearTuning, { particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
     const fx = new Fx(scene, {
       particles,
       killPop: () => killpop as never,
