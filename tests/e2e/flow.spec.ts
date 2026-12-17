@@ -32,14 +32,15 @@ test('scene flow: town -> Tree -> map -> run (room 1 -> room 2) -> summary -> to
   await page.waitForFunction(() => window.__game?.scene() === 'run');
   await expect(page.locator('#scene-label')).toContainText('Lung Infection');
 
-  // Room 1 holds real germs now: open it by hand, then walk straight up through its north door into room 2.
+  // Room 1 holds real germs now: open it by hand, then step into its exit zone (walking there takes
+  // wall-clock time that a loaded CI/dev machine doesn't have; the walk itself is covered by run-rooms).
   await page.evaluate(() => {
     window.__game!.run.scene.dnaOffers = false; // the DNA offer has its own spec
     window.__game!.run.scene.debugClear();
+    const at = window.__game!.run.scene.debugExitPoint()!;
+    window.__game!.run.scene.teleport(at.x, at.z);
   });
-  await page.keyboard.down('KeyW');
-  await page.waitForFunction(() => window.__game?.run.state()?.index === 1, undefined, { timeout: 10_000 });
-  await page.keyboard.up('KeyW');
+  await page.waitForFunction(() => window.__game?.run.state()?.index === 1, undefined, { timeout: 30_000 });
 
   // Boss exit / death end the run: the summary shows, Continue goes home.
   await page.evaluate(() => window.__game!.run.scene.finish(true));

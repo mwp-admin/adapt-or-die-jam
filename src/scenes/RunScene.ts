@@ -12,7 +12,7 @@ import { DnaSystem, dropOnDeath } from '../game/dna/DnaSystem';
 import { RunLoot } from '../game/run/RunLoot';
 import { RigidbodyComponent } from '../game/RigidbodyComponent';
 import {
-  RoomRuntime, RoomView, RunFlow, applyBiome, formatWorldError, loadWorld, pickSpawns, planRun, resolveRoom, roomCamera, worldFiles,
+  RoomRuntime, RoomView, RunFlow, applyBiome, exitZone, formatWorldError, loadWorld, pickSpawns, planRun, resolveRoom, roomCamera, worldFiles,
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
 } from '../world/rooms';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
@@ -268,6 +268,15 @@ export class RunScene extends BlockoutScene {
   /** Test/debug: open the current room's doors as if every germ were dead. */
   debugClear(): void {
     this.runtime?.clear();
+  }
+
+  /** Test/debug: the middle of the current room's exit zone, to teleport into instead of walking there. */
+  debugExitPoint(): { x: number; z: number } | null {
+    const rt = this.runtime;
+    const door = rt?.room.doors.find((d) => d.role === 'exit');
+    if (!rt || !door) return null;
+    const { x, z } = exitZone(rt.room, door);
+    return { x, z };
   }
 
   /**
