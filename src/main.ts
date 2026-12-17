@@ -9,6 +9,7 @@ import { Prompt } from './ui/Hud';
 import { MapScene } from './scenes/MapScene';
 import { RunScene } from './scenes/RunScene';
 import { TownScene } from './scenes/TownScene';
+import { StaticLevels } from './world/levels';
 
 declare global {
   interface Window {
@@ -21,6 +22,8 @@ declare global {
       frames: () => number;
       /** Switch scene (debug panel, tests). */
       go: (id: SceneId, params?: SceneParams) => void;
+      /** Debug/tests: set a building's level (0 ruined .. 3) until the real Town drives it. */
+      setBuildingLevel: (id: string, level: number) => void;
     };
   }
 }
@@ -32,7 +35,8 @@ host.appendChild(renderer.domElement);
 
 const input = new Input(renderer.domElement);
 const scenes = new SceneManager({ input, renderer, prompt: new Prompt() });
-const town = new TownScene();
+const levels = new StaticLevels({ tree: 1 });
+const town = new TownScene(levels);
 const run = new RunScene();
 scenes.register(town);
 scenes.register(new MapScene());
@@ -97,5 +101,6 @@ window.__game = {
     return { x: m.x, z: m.z };
   },
   go: (id, params) => scenes.go(id, params),
+  setBuildingLevel: (id, level) => levels.set(id, level),
   frames: () => frames,
 };

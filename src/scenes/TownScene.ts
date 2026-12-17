@@ -1,104 +1,78 @@
-import { BoxGeometry, CircleGeometry, CylinderGeometry, DodecahedronGeometry, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
-import { BlockoutScene, type CameraRig, PLAYER_HEIGHT, capsule } from './BlockoutScene';
-import type { Box, Circle } from './collide';
+import { Emitter } from '../core/events';
+import { BuildingVisual } from '../world/buildingVisual';
+import { type LevelSource, StaticLevels } from '../world/levels';
+import { type TownModel, buildTownModel } from '../world/townModel';
+import { TreeVisual, buildGround, buildNpc, buildRubble } from '../world/townBuilder';
+import { BlockoutScene, type CameraRig } from './BlockoutScene';
 import { type Interactable, nearestInteractable } from './interactables';
 import layout from './town.layout.json';
 
-/** Fixed, pulled-back camera framing the whole town (pix: pull back ~25% from the first cut so it all fits). */
+/** Fixed, pulled-back camera framing the whole town (pix's numbers: the 38x29 ground fits at 16:9). */
 const CAMERA: CameraRig = { x: 0, y: 37, z: 32, lookAt: { x: 0, y: 0, z: 1 }, fov: 38 };
-/** Town building level until rex's save/economy lands: everything starts ruined. */
-const RUINED = 0;
 
-const mat = (color: string) => new MeshStandardMaterial({ color });
-
-/** Block-out hub built from town.layout.json (pix): ground + plaza, Tree, ruined buildings, rubble, NPC. */
+/** Block-out hub built from town.layout.json; building looks follow the level source (L0 rubble -> L3). */
 export class TownScene extends BlockoutScene {
   readonly id = 'town' as const;
   label = 'Town';
-  private boxes: Box[] = [];
-  private circles: Circle[] = [];
+  /** Fires on E at an interactable: 'tree', 'npc' or a building id. The Tree opens the map by default. */
+  readonly interact = new Emitter<{ interact: string }>();
+
+  private model: TownModel = buildTownModel();
   private interactables: Interactable[] = [];
+  private visuals = new Map<string, BuildingVisual>();
+  private tree: TreeVisual | null = null;
+  private unsubscribe: (() => void) | null = null;
+
+  constructor(private levels: LevelSource = new StaticLevels({ tree: 1 })) {
+    super();
+  }
 
   protected background = () => layout.ground.void;
   protected rig = () => CAMERA;
 
+  /** Swap in the real Town (or a test source). Takes effect immediately if the scene is live. */
+  setLevels(source: LevelSource): void {
+    this.levels = source;
+    this.refreshLevels();
+    if (this.unsubscribe) this.bind();
+  }
+
+  private bind(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = this.levels.onChange(() => this.refreshLevels());
+  }
+
+  private refreshLevels(): void {
+    for (const [id, v] of this.visuals) v.setLevel(this.levels.levelOf(id));
+    this.tree?.setLevel(this.levels.levelOf('tree'));
+  }
+
   protected build(): void {
     const t = this.three;
-    this.boxes = [];
-    this.circles = [{ x: layout.tree.x, z: layout.tree.z, r: layout.tree.radius }];
-    this.interactables = [];
-
-    const ground = new Mesh(new PlaneGeometry(layout.ground.halfX * 2, layout.ground.halfZ * 2), mat(layout.ground.color));
-    ground.rotation.x = -Math.PI / 2;
-    t.add(ground);
-
-    const plaza = new Mesh(new CircleGeometry(layout.plaza.radius, 40), mat(layout.plaza.color));
-    plaza.rotation.x = -Math.PI / 2;
-    plaza.position.set(layout.plaza.x, 0.02, layout.plaza.z);
-    t.add(plaza);
-
-    const tree = new Mesh(new CylinderGeometry(layout.tree.radius, layout.tree.radius, layout.tree.height, 20), mat(layout.tree.color));
-    tree.position.set(layout.tree.x, layout.tree.height / 2, layout.tree.z);
-    t.add(tree);
-    this.interactables.push({
-      id: 'tree',
-      label: 'open the Tree (body map)',
-      x: layout.tree.x,
-      z: layout.tree.z,
-      radius: layout.tree.interactRadius,
-      onInteract: () => this.ctx.go('map'),
-    });
-
-    const heightMul = layout.levels.heightMul[RUINED] ?? 1;
+    t.add(buildGround(), buildRubble(), buildNpc());
+    this.tree = new TreeVisual();
+    t.add(this.tree.group);
+    this.visuals.clear();
     for (const b of layout.buildings) {
-      const h = b.h * heightMul;
-      const m = new Mesh(new BoxGeometry(b.w, h, b.d), mat(layout.levels.ruinedColor));
-      m.position.set(b.x, h / 2, b.z);
-      m.name = b.id;
-      t.add(m);
-      // Collide at full footprint: same at every level, so collision never changes.
-      this.boxes.push({ x: b.x, z: b.z, hx: b.w / 2, hz: b.d / 2 });
-      this.interactables.push({
-        id: b.id,
-        label: `${b.name} (ruined)`,
-        x: b.door.x,
-        z: b.door.z,
-        radius: b.interactRadius,
-        onInteract: () => {},
-      });
+      const v = new BuildingVisual(b);
+      this.visuals.set(b.id, v);
+      t.add(v.group);
     }
-
-    for (const r of layout.rubble) {
-      if (r.kind === 'wall') {
-        const m = new Mesh(new BoxGeometry(r.w, r.h, r.d), mat(layout.levels.ruinedColor));
-        m.position.set(r.x, (r.h ?? 1) / 2, r.z);
-        m.rotation.y = r.rotY ?? 0;
-        t.add(m);
-        this.boxes.push({ x: r.x, z: r.z, hx: (r.w ?? 1) / 2, hz: (r.d ?? 1) / 2 });
-      } else {
-        const rock = new Mesh(new DodecahedronGeometry(r.r), mat('#7d786e'));
-        rock.position.set(r.x, (r.r ?? 1) * 0.7, r.z);
-        t.add(rock);
-        this.circles.push({ x: r.x, z: r.z, r: (r.r ?? 1) * 0.9 });
-      }
-    }
-
-    const npc = capsule(layout.npc.color);
-    npc.position.set(layout.npc.x, PLAYER_HEIGHT / 2, layout.npc.z);
-    t.add(npc);
-    this.interactables.push({
-      id: 'npc',
-      label: 'talk',
-      x: layout.npc.x,
-      z: layout.npc.z,
-      radius: layout.npc.interactRadius,
-      onInteract: () => {},
-    });
-
+    this.interactables = this.model.spots.map((s) => ({
+      ...s,
+      onInteract: () => {
+        this.interact.emit('interact', s.id);
+        if (s.id === 'tree') this.ctx.go('map');
+      },
+    }));
+    this.refreshLevels();
+    this.bind();
     this.mover.reset(layout.playerStart.x, layout.playerStart.z);
   }
 
   override exit(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = null;
     this.ctx.prompt.show(null);
     super.exit();
   }
@@ -106,14 +80,26 @@ export class TownScene extends BlockoutScene {
   update(dt: number): void {
     const input = this.ctx.input;
     this.mover.step(dt, input.moveAxis(), {
-      boxes: this.boxes,
-      circles: this.circles,
+      boxes: this.model.boxes,
+      circles: this.model.circles,
       halfX: layout.bounds.halfX,
       halfZ: layout.bounds.halfZ,
     });
 
     const near = nearestInteractable(this.interactables, this.mover.x, this.mover.z);
-    this.ctx.prompt.show(near ? `E: ${near.label}` : null);
+    this.ctx.prompt.show(near ? this.promptFor(near.id, near.label) : null);
     if (near && input.justPressed('KeyE')) near.onInteract();
+  }
+
+  private promptFor(id: string, label: string): string {
+    if (id === 'tree') return 'E: open the Tree (body map)';
+    if (id === 'npc') return 'E: talk';
+    const lv = this.levels.levelOf(id);
+    return lv === 0 ? `E: ${label} (ruined)` : `E: ${label} (L${lv})`;
+  }
+
+  /** Test/debug: current visual level of a building. */
+  visualLevel(id: string): number | undefined {
+    return this.visuals.get(id)?.level;
   }
 }
