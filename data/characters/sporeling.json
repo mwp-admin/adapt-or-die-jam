@@ -1,0 +1,11 @@
+{ "id": "sporeling",
+  "tags": ["germ", "fungus", "sporeling"],
+  "team": "germ",
+  "input": { "ai": "chaser", "attackRange": 4, "attackCooldown": 1.6 },
+  "model": { "shape": "blob", "color": "#ff9f6e", "radius": 0.3,
+    "body": { "kind": "sphere", "material": { "kind": "matte", "roughness": 0.7 } },
+    "parts": [ { "part": "cap", "size": 1.2, "color": "#e0507a" } ] },
+  "stats": { "maxHp": 6, "moveSpeed": 4.2, "accel": 22, "gravity": 30, "size": 1 },
+  "slots": { "primary": { "tap": ["sporeling_hop"] } },
+  "reactions": { "damaged": "stagger", "death": "die" },
+  "dna": 1, "dnaTags": ["spore"] }
