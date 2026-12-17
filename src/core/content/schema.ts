@@ -96,6 +96,10 @@ function effectSchema(n: NumSchema): z.ZodType<EffectDef> {
       onHit: z.array(schema).optional(),
       onExpire: z.array(schema).optional(),
       onGround: z.array(schema).optional(),
+      /** zones: a puddle left open `hatchAfter` s spawns `hatchCount` germs with this character id (the Puffball's spores) */
+      hatch: id.optional(),
+      hatchAfter: z.number().positive().optional(),
+      hatchCount: z.number().int().min(1).optional(),
       ...stats,
     }),
   ) as z.ZodType<EffectDef>;

@@ -3,7 +3,7 @@ import type { Character } from '../../core';
 import { HealthComponent } from '../combat/HealthComponent';
 import type { AIInput } from '../input/AIInput';
 import { StatusComponent } from '../effects/status';
-import { arena, germ } from './aitestkit';
+import { arena, DATA, germ } from './aitestkit';
 
 const hp = (b: { ch: Character }) => b.ch.get(HealthComponent).hp;
 const hit = (b: { ch: Character }, n = 1) => b.ch.get(HealthComponent).damage(n, { source: null, dir: { x: 0, z: 1 }, tags: ['swing'] });
@@ -138,5 +138,18 @@ describe('leech', () => {
     hit(l, 1);
     a.run(0.1);
     expect(latchedTo(a)).toBe(false);
+  });
+});
+
+describe('puffball spore puddle', () => {
+  it('puffball_lob lands a puddle that hatches a sporeling that exists', () => {
+    const skill = DATA.skills.get('puffball_lob')!;
+    const zone = skill.states
+      .flatMap((st) => st.effects ?? [])
+      .flatMap((e) => e.onGround ?? [])
+      .find((e) => e.type === 'zone');
+    expect(zone?.hatch).toBe('sporeling');
+    expect(DATA.characters.has(zone!.hatch as string)).toBe(true);
+    expect(zone!.hatchAfter as number).toBeLessThan(zone!.duration as number);
   });
 });

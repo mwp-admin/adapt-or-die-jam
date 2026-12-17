@@ -77,6 +77,20 @@ describe('lob', () => {
     expect(lobs[0]!.to.x).toBeGreaterThan(5);
   });
 
+  it('a puddle with `hatch` spawns its germs once, hatchCount of them, after hatchAfter s', () => {
+    const { p, fx, run, fire } = arena([]);
+    const hatched: [string, number, number][] = [];
+    fx.combat.transients.hatcher = (who, x, z) => hatched.push([who, x, z]);
+    fire(p, { type: 'zone', radius: 2, duration: 6, hatch: 'sporeling', hatchAfter: 3, hatchCount: 3 }, { pos: { x: 4, y: 0, z: 4 } });
+    run(2.9);
+    expect(hatched).toHaveLength(0);
+    run(0.3);
+    expect(hatched.map((h) => h[0])).toEqual(['sporeling', 'sporeling', 'sporeling']);
+    expect(hatched.every(([, x, z]) => Math.hypot(x - 4, z - 4) <= 2)).toBe(true);
+    run(3);
+    expect(hatched).toHaveLength(3); // only once
+  });
+
   it('room restart drops lobs and zones', () => {
     const { p, fire, fx } = arena([]);
     fire(p, { type: 'lob', onGround: [{ type: 'zone' }] });

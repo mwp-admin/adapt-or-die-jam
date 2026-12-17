@@ -114,6 +114,8 @@ export interface Zone {
   /** a sound (preset) played when it opens and again every ZONE_SFX_EVERY s: the sizzle of a puddle */
   sfx?: string;
   sfxIn: number;
+  /** a puddle left too long hatches: `count` of germ `who` after `in` s (set once, then `done`) */
+  hatch?: { who: string; in: number; count: number };
   color?: string;
 }
 
@@ -148,6 +150,8 @@ export class Transients {
   readonly rings: Ring[] = [];
   readonly lobs: Lob[] = [];
   readonly zones: Zone[] = [];
+  /** Spawns germ `who` at a point: the scene sets it (the combat world has no way to build a character). Used by hatching puddles. */
+  hatcher?: (who: string, x: number, z: number) => void;
 
   constructor(
     private readonly enemiesOf: (owner: Character) => Character[],
@@ -196,6 +200,14 @@ export class Transients {
       if (z.sfx && (z.sfxIn -= dt) <= 0) {
         z.sfxIn = ZONE_SFX_EVERY;
         this.sound(z.sfx);
+      }
+      if (z.hatch && (z.hatch.in -= dt) <= 0) {
+        const { who, count } = z.hatch;
+        z.hatch = undefined;
+        for (let k = 0; k < count; k++) {
+          const a = (k / count) * Math.PI * 2 + z.x;
+          this.hatcher?.(who, z.x + Math.cos(a) * z.radius * 0.4, z.z + Math.sin(a) * z.radius * 0.4);
+        }
       }
       const owner = z.ctx.ch;
       const inside = z.targets === 'all' ? this.everyone() : this.enemiesOf(owner);

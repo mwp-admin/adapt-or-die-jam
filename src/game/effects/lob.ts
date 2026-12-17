@@ -71,6 +71,7 @@ export function registerLob(reg: Registry, combat: CombatWorld): void {
 /**
  * `zone`: a puddle on the floor at the spawn point (a lob's landing, else the owner's feet) for `duration` s.
  * Whoever stands in it gets `status` (default `acid`: a tag) with `dps` damage per second and `slow` x move speed.
+ * With `hatch` (a character id) the puddle hatches `hatchCount` of them after `hatchAfter` s if it is still open (the Puffball's spores).
  * `sfx` sizzles while it lasts, `vfx` is the splash recipe where it opens. `targets: "all"` makes it work on everyone alive, the owner too; `playerDamageMul` softens it for the player's team.
  */
 export function registerZone(reg: Registry, combat: CombatWorld): void {
@@ -95,6 +96,7 @@ export function registerZone(reg: Registry, combat: CombatWorld): void {
         playerMul: def.playerDamageMul ?? 1,
         sfx: def.sfx,
         sfxIn: 0,
+        ...(typeof def.hatch === 'string' ? { hatch: { who: def.hatch, in: stat(def, ctx, 'hatchAfter', duration), count: Math.max(1, Math.round(stat(def, ctx, 'hatchCount', 2))) } } : {}),
         color: def.color as string | undefined,
       });
     },

@@ -126,6 +126,11 @@ export class RunScene extends BlockoutScene {
       new RunRenderer(this.three, { lowfx: wantsLowFx(location.search, this.ctx.renderer), ...(this.feel ? { sfx: this.feel.sfx } : {}) }),
     );
     this.ctx.ui.slots.set('special', null);
+    // Puddles that hatch (a zone with `hatch`): the hatchlings join the fight and the room is not clear until they are dead.
+    this.hatchlings.clear();
+    this.sim.game.combat.transients.hatcher = (who, x, z) => {
+      if ((this.encounter?.alive() ?? 0) > 0) this.hatchlings.add(this.spawnGerm(who, x, z));
+    };
     this.addDevKeys();
     this.sim.player.ch.events.on('death', () => (this.deathTimer = DEATH_DELAY));
     this.sim.player.ch.events.on('strike', (st) => {
@@ -152,6 +157,9 @@ export class RunScene extends BlockoutScene {
     const { hp, maxHp } = this.sim.hp;
     return { ch: this.sim.player.ch, ...this.sim.position(), hp, maxHp };
   }
+
+  /** Germs hatched from puddles this room (the encounter does not count them). */
+  private hatchlings = new Set<Character>();
 
   /** Spawn the germ `id` (a characters/ file) at (x, z), registered in the combat world. */
   spawnGerm(id: string, x: number, z: number): Character {
@@ -404,7 +412,9 @@ export class RunScene extends BlockoutScene {
     }
 
     this.encounter?.update(dt);
-    if (rt.locked && (this.encounter?.alive() ?? 0) + (this.hooks.enemiesAlive?.() ?? 0) <= 0) rt.clear();
+    let hatched = 0;
+    for (const h of this.hatchlings) if (h.find(HealthComponent)?.alive) hatched++;
+    if (rt.locked && (this.encounter?.alive() ?? 0) + hatched + (this.hooks.enemiesAlive?.() ?? 0) <= 0) rt.clear();
 
     const door = rt.exitAt(x, z);
     if (!door) return;
