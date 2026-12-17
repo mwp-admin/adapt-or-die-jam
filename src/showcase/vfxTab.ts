@@ -8,6 +8,7 @@ import particlesTuning from '../../data/tuning/particles.json';
 import readability from '../../data/tuning/readability.json';
 import smearTuning from '../../data/tuning/smear.json';
 import telegraph from '../../data/tuning/telegraph.json';
+import { ActionController, type Action } from '../core/actions';
 import { Character } from '../core/character';
 import type { ParticlesTuning, ReadabilityTuning, SmearTuning } from '../core/content/schema';
 import { Fx } from '../game/render/Fx';
@@ -102,6 +103,9 @@ export const vfxTab: Tab = {
     germ.add(squash);
     scene.add(germ);
     const germCh = new Character('germ');
+    // a telegraph vanishes when its character's action changes: a stand-in action lets a new effect cut a wind-up still running
+    const germAc = germCh.add(new ActionController());
+    const windup = (): Action => ({ id: 'showcase_windup', priority: 1, interruptible: false, done: false, start() {}, update() {}, end() {} });
     const playerCh = new Character('player');
     fx.bind(germCh, germ);
     fx.bind(playerCh, player);
@@ -169,6 +173,7 @@ export const vfxTab: Tab = {
           fx.hit(playerCh, { amount: s.amount ?? 8, dir: { x: -right.x, z: -right.z }, onPlayer: true, quiet: false });
           break;
         case 'fx':
+          if (s.name === 'telegraph' && s.who !== 'player') germAc.tryStart(windup(), { force: true });
           fx.play(s.name!, target, { duration: s.time, color: s.color, radius: s.radius, arc: s.arc });
           break;
         case 'kill':
@@ -196,6 +201,7 @@ export const vfxTab: Tab = {
       lobs.length = 0;
       puddles.length = 0;
       dashing = null;
+      germAc.forceEnd();
       place(e);
     };
 
