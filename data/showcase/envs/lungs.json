@@ -5,9 +5,11 @@
   "room": "showcase_lungs",
   "hazards": ["gust"],
   "germs": [
-    { "id": "coccus", "count": 4 },
-    { "id": "bacillus", "count": 2 },
-    { "id": "toxin_bloater", "count": 2 }
+    { "id": "coccus", "count": 3 },
+    { "id": "bacillus", "count": 1 },
+    { "id": "toxin_bloater", "count": 1 },
+    { "id": "puffball", "count": 2 },
+    { "id": "sporeling", "count": 1 }
   ],
   "boss": "colony_colossus",
   "music": { "file": "music/music_lungs", "volume": 0.5 },

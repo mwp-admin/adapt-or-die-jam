@@ -4,7 +4,14 @@
   "biome": "gut",
   "room": "showcase_gut",
   "hazards": ["pool", "slime"],
-  "germs": [],
+  "germs": [
+    { "id": "leech", "count": 2 },
+    { "id": "fluke", "count": 1 },
+    { "id": "burrower", "count": 1 },
+    { "id": "coccus", "count": 2 },
+    { "id": "toxin_bloater", "count": 1 },
+    { "id": "bacillus", "count": 1 }
+  ],
   "boss": "gut_worm",
   "music": { "file": "music/music_gut", "volume": 0.5 }
 }

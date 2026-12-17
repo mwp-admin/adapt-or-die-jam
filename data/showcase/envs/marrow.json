@@ -4,7 +4,12 @@
   "biome": "marrow",
   "room": "showcase_marrow",
   "hazards": ["spikes"],
-  "germs": [],
+  "germs": [
+    { "id": "capsid", "count": 3 },
+    { "id": "phage", "count": 2 },
+    { "id": "replicator", "count": 1 },
+    { "id": "hypha", "count": 2 }
+  ],
   "boss": "capsid_prime",
   "music": { "file": "music/music_marrow", "volume": 0.5 }
 }
