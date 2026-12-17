@@ -1,4 +1,4 @@
-{ "id": "heavy_slam_charged", "tags": ["secondary", "melee", "sword", "slam", "charged"], "priority": 0, "cooldown": 4,
+{ "id": "heavy_slam_charged", "tags": ["secondary", "melee", "sword", "slam", "charged"], "priority": 1, "cooldown": 4,
   "states": [
     { "name": "gather", "duration": 1.2, "exitOn": ["release"], "steer": 0.3, "face": "aim",
       "tags": { "charge": { "fill": 0.9, "min": 0.25 } },

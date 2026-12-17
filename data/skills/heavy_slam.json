@@ -1,4 +1,4 @@
-{ "id": "heavy_slam", "tags": ["secondary", "melee", "sword", "slam"], "priority": 0, "cooldown": 2.5,
+{ "id": "heavy_slam", "tags": ["secondary", "melee", "sword", "slam"], "priority": 1, "cooldown": 2.5,
   "states": [
     { "name": "windup", "duration": 0.25, "steer": 0, "face": "aim",
       "tags": { "velocity": { "forward": 0, "hold": true } },
