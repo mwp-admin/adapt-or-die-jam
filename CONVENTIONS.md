@@ -7,7 +7,9 @@ Owner: rex. Short on purpose. If something here blocks you, say so in the team w
 
 ## Layout
 ```
-data/                 content (Gale). Spec: docs/DATA_FORMAT.md
+data/                 combat content (Gale). Spec: docs/DATA_FORMAT.md
+data/meta/            town/economy content (buildings, incursions, weapons...). Spec: docs/META_FORMAT.md
+src/meta/             town, economy, save (rex)
 src/core/             runtime (rex): Character, Component, ActionController, SkillAction, content, registry, expr
 src/core/index.ts     the public API; import from 'src/core', not its files
 src/<area>/           gameplay building blocks (ivy), debug/tools (kai)

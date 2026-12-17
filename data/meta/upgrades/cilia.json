@@ -1,0 +1,22 @@
+{
+  "id": "cilia",
+  "name": "Cilia (dash charges)",
+  "requires": "marrow_gym:2",
+  "stat": "dashCharges",
+  "perLevel": 1,
+  "levels": [
+    {
+      "cost": {
+        "oxygen": 15,
+        "calcium": 6
+      }
+    },
+    {
+      "cost": {
+        "oxygen": 30,
+        "calcium": 12,
+        "stem_crystal": 1
+      }
+    }
+  ]
+}

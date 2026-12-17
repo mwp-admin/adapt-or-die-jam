@@ -1,0 +1,43 @@
+{
+  "id": "gene_lab",
+  "name": "Gene Lab",
+  "text": "Unlock and equip secondary and special skills.",
+  "levels": [
+    {
+      "cost": {},
+      "unlocks": [],
+      "text": "Ruined."
+    },
+    {
+      "cost": {
+        "glucose": 10,
+        "oxygen": 8
+      },
+      "unlocks": [
+        "secondary:heavy_slam",
+        "special:cytokine_burst"
+      ],
+      "text": "First secondary and special."
+    },
+    {
+      "cost": {
+        "glucose": 20,
+        "calcium": 8
+      },
+      "unlocks": [
+        "secondary:pseudopod_hook",
+        "special:engulf"
+      ],
+      "text": "Second secondary and special."
+    },
+    {
+      "cost": {
+        "iron": 15,
+        "glucose": 30,
+        "stem_crystal": 2
+      },
+      "unlocks": [],
+      "text": "Rare adaptations join the run pool."
+    }
+  ]
+}

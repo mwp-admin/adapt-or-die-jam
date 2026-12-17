@@ -1,0 +1,34 @@
+{
+  "id": "marrow",
+  "name": "Marrow Siege",
+  "biome": "marrow",
+  "rooms": 4,
+  "enemies": [
+    "brute",
+    "shelled",
+    "spitter",
+    "lobber"
+  ],
+  "boss": "marrow_colossus",
+  "loot": {
+    "iron": [
+      3,
+      5
+    ],
+    "calcium": [
+      3,
+      5
+    ],
+    "stem_crystal": [
+      0,
+      1
+    ]
+  },
+  "bossLoot": {
+    "iron": 3,
+    "calcium": 3,
+    "stem_crystal": 2
+  },
+  "difficulty": 3,
+  "text": "Bone white and hard. Pays Iron, Calcium, Stem Crystal."
+}

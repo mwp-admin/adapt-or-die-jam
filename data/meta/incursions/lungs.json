@@ -1,0 +1,29 @@
+{
+  "id": "lungs",
+  "name": "Lung Infection",
+  "biome": "lungs",
+  "rooms": 3,
+  "enemies": [
+    "chaser",
+    "spitter",
+    "bloater"
+  ],
+  "boss": "spore_queen",
+  "loot": {
+    "oxygen": [
+      6,
+      10
+    ],
+    "iron": [
+      1,
+      3
+    ]
+  },
+  "bossLoot": {
+    "oxygen": 4,
+    "iron": 2,
+    "stem_crystal": 1
+  },
+  "difficulty": 1,
+  "text": "Airy, pale blue. Pays Oxygen and Iron."
+}

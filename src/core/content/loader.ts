@@ -44,6 +44,7 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
   };
   for (const [fullPath, data] of Object.entries(files)) {
     const rel = fullPath.replace(/^.*?data\//, '');
+    if (rel.startsWith('meta/')) continue; // town/economy data: src/meta loads it
     const file = `data/${rel}`;
     const m = /^(?:(characters|skills|adaptations|rooms|tuning)\/)?([^/]+)\.json$/.exec(rel);
     const folder = (m?.[1] ?? (m?.[2] === 'config' ? 'config' : undefined)) as Folder | undefined;

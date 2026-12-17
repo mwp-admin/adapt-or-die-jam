@@ -1,0 +1,37 @@
+{
+  "id": "marrow_gym",
+  "name": "Marrow Gym",
+  "text": "Permanent character upgrades.",
+  "levels": [
+    {
+      "cost": {},
+      "unlocks": [],
+      "text": "Ruined."
+    },
+    {
+      "cost": {
+        "iron": 6,
+        "calcium": 4
+      },
+      "unlocks": [],
+      "text": "Membrane and Enzymes training."
+    },
+    {
+      "cost": {
+        "iron": 12,
+        "calcium": 8
+      },
+      "unlocks": [],
+      "text": "Cilia training."
+    },
+    {
+      "cost": {
+        "iron": 20,
+        "calcium": 15,
+        "stem_crystal": 1
+      },
+      "unlocks": [],
+      "text": "Metabolism training."
+    }
+  ]
+}

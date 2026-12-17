@@ -1,0 +1,28 @@
+{
+  "id": "metabolism",
+  "name": "Metabolism (DNA gain)",
+  "requires": "marrow_gym:3",
+  "stat": "dnaGain",
+  "perLevel": 0.15,
+  "levels": [
+    {
+      "cost": {
+        "glucose": 15,
+        "calcium": 6
+      }
+    },
+    {
+      "cost": {
+        "glucose": 30,
+        "calcium": 12
+      }
+    },
+    {
+      "cost": {
+        "glucose": 45,
+        "calcium": 18,
+        "stem_crystal": 1
+      }
+    }
+  ]
+}

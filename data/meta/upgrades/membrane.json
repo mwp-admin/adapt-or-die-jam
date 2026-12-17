@@ -1,0 +1,28 @@
+{
+  "id": "membrane",
+  "name": "Membrane (max HP)",
+  "requires": "marrow_gym:1",
+  "stat": "maxHp",
+  "perLevel": 20,
+  "levels": [
+    {
+      "cost": {
+        "oxygen": 10,
+        "iron": 3
+      }
+    },
+    {
+      "cost": {
+        "oxygen": 20,
+        "iron": 6
+      }
+    },
+    {
+      "cost": {
+        "oxygen": 30,
+        "iron": 10,
+        "calcium": 4
+      }
+    }
+  ]
+}

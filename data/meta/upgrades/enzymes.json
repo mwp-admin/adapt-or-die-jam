@@ -1,0 +1,28 @@
+{
+  "id": "enzymes",
+  "name": "Enzymes (damage)",
+  "requires": "marrow_gym:1",
+  "stat": "damage",
+  "perLevel": 0.1,
+  "levels": [
+    {
+      "cost": {
+        "glucose": 10,
+        "iron": 3
+      }
+    },
+    {
+      "cost": {
+        "glucose": 20,
+        "iron": 6
+      }
+    },
+    {
+      "cost": {
+        "glucose": 30,
+        "iron": 10,
+        "calcium": 4
+      }
+    }
+  ]
+}

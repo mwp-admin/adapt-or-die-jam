@@ -1,0 +1,11 @@
+{
+  "id": "sword",
+  "name": "Sword",
+  "combo": [
+    "sword_1",
+    "sword_2",
+    "sword_3"
+  ],
+  "hold": "sword_spin",
+  "starter": true
+}

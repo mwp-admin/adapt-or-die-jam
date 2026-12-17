@@ -1,0 +1,12 @@
+{
+  "id": "bow",
+  "name": "Bow",
+  "combo": [
+    "bow_shot"
+  ],
+  "hold": "bow_charged_arrow",
+  "craft": {
+    "building": "bone_forge",
+    "level": 2
+  }
+}

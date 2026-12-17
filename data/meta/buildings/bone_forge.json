@@ -1,0 +1,42 @@
+{
+  "id": "bone_forge",
+  "name": "Bone Forge",
+  "text": "Craft and upgrade weapons.",
+  "levels": [
+    {
+      "cost": {},
+      "unlocks": [],
+      "text": "Ruined. Only the starter sword."
+    },
+    {
+      "cost": {
+        "oxygen": 10,
+        "iron": 3
+      },
+      "unlocks": [
+        "weapon:spear"
+      ],
+      "text": "Craft the Spear."
+    },
+    {
+      "cost": {
+        "iron": 10,
+        "calcium": 8,
+        "stem_crystal": 1
+      },
+      "unlocks": [
+        "weapon:bow"
+      ],
+      "text": "Craft the Bow."
+    },
+    {
+      "cost": {
+        "iron": 20,
+        "calcium": 15,
+        "stem_crystal": 2
+      },
+      "unlocks": [],
+      "text": "Weapon tier 2."
+    }
+  ]
+}

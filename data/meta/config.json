@@ -1,0 +1,11 @@
+{
+  "id": "config",
+  "keepOnDeath": 0.5,
+  "startResources": {},
+  "startUnlocks": [
+    "weapon:sword"
+  ],
+  "startLoadout": {
+    "weapon": "sword"
+  }
+}
