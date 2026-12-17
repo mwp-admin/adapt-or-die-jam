@@ -126,7 +126,8 @@ describe('incursion card', () => {
     const t = testTown();
     let went = 0;
     const c = incursionCard(t, t.meta.incursions.get('lungs')!, '#4aa8e8', () => went++);
-    expect(c.textContent).toContain('Spore Queen');
+    const boss = t.rolledBoss('lungs')!;
+    expect(c.textContent).toContain(boss.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
     expect(c.textContent).toContain('Oxygen');
     click(c, '[data-action="go"]');
     expect(went).toBe(1);
