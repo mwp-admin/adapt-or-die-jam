@@ -18,7 +18,7 @@ describe('loadContent: real data/', () => {
     expect(errors.map(formatError)).toEqual([]);
     // lower bounds: every new skill/germ/adaptation would otherwise break this count for whoever adds it
     expect(content!.skills.size).toBeGreaterThanOrEqual(18);
-    expect(content!.characters.size).toBeGreaterThanOrEqual(7);
+    expect(content!.characters.size).toBeGreaterThanOrEqual(6);
     expect(content!.adaptations.size).toBeGreaterThanOrEqual(9);
     expect(content!.config.inputBuffer).toBe(0.12);
     expect(content!.tuning.waves.list.length).toBeGreaterThan(0);

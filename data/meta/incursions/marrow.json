@@ -5,7 +5,7 @@
   "rooms": 4,
   "enemies": [
     "brute",
-    "shelled",
+    "chaser",
     "spitter",
     "lobber"
   ],

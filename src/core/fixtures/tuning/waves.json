@@ -11,14 +11,12 @@
     },
     {
       "chaser": 4,
-      "spitter": 1,
-      "shelled": 1
+      "spitter": 1
     },
     {
       "chaser": 2,
       "spitter": 2,
       "brute": 1,
-      "shelled": 1,
       "bloater": 1,
       "lobber": 1
     },
@@ -26,7 +24,6 @@
       "chaser": 5,
       "spitter": 3,
       "brute": 1,
-      "shelled": 2,
       "bloater": 2,
       "lobber": 2
     }

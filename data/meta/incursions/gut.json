@@ -6,7 +6,7 @@
   "enemies": [
     "chaser",
     "lobber",
-    "shelled"
+    "bloater"
   ],
   "boss": "gut_worm",
   "loot": {
