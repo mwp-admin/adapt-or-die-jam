@@ -29,7 +29,17 @@
         "part": "mitts",
         "color": "#8a3ff0"
       }
-    ]
+    ],
+    "glb": {
+      "file": "models/player_final.glb",
+      "scale": 1,
+      "yaw": 0,
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
   },
   "stats": {
     "maxHp": 100,
