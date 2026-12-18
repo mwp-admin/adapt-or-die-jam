@@ -485,7 +485,7 @@
   "lungs": {
    "file": "music_lungs",
    "loop": true,
-   "volume": 0.45,
+   "volume": 0.5,
    "bpm": 120,
    "loopStart": 0.0,
    "loopEnd": 19.5,
@@ -497,7 +497,7 @@
   "gut": {
    "file": "music_gut",
    "loop": true,
-   "volume": 0.45,
+   "volume": 0.5,
    "bpm": 110,
    "loopStart": 0.0,
    "loopEnd": 19.5,
@@ -509,7 +509,7 @@
   "marrow": {
    "file": "music_marrow",
    "loop": true,
-   "volume": 0.45,
+   "volume": 0.5,
    "bpm": 125,
    "loopStart": 0.0,
    "loopEnd": 19.5,
