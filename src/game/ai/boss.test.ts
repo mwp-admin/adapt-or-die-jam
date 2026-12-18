@@ -173,6 +173,8 @@ describe.each(['gut_worm', 'colony_colossus'])('%s', (id) => {
   });
 
   it('uses more than one attack over a long fight (the player stands still where two patterns overlap)', () => {
+    let seed = 12345; // a fixed roll sequence: the pick is random in the game, never in the test
+    vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
     const { a, seen } = setup2(id, 5.2);
     const me = a.player.ch.get(HealthComponent);
     a.run(40, () => { me.hp = 100; }); // the player eats every hit so the fight never ends
