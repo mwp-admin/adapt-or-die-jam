@@ -1,0 +1,14 @@
+{
+  "note": "Painted FX sprites. 512 px RGBA, straight (un-premultiplied) alpha, alpha = intensity cut from black. Use additive blending; multiply colour >1 for HDR bloom.",
+  "sprites": {
+    "fx_slash_arc.png":   { "use": "slash swing ribbon/decal. Cyan crescent, ~140deg, white-hot core. Arc centre is at image centre-right; open side faces +x", "tint": "cyan" },
+    "fx_impact_star.png": { "use": "hit impact burst, billboard or floor decal. White-hot core, 14 pale-yellow spikes, orange ring, shards", "tint": "yellow/orange" },
+    "fx_slam_rim.png":    { "use": "slam shockwave rim, lay flat on floor, scale radius ~1.5-2x hit radius. White ring edge + flame spikes outward, centre empty", "tint": "orange" },
+    "fx_sparks_sheet.png":{ "use": "particle atlas, 4x4 cells of 128 px, row 0 = top. See cells", "cells": [
+      "orb_white","streak_white","flame_tail_orange","dots_white",
+      "orb_orange","sparkle_white","chunks_white","dots_orange",
+      "orb_orange_soft","flame_tail_orange_2","orb_orange_2","dots_orange_2",
+      "sparkle_white_2","chunks_white_2","streak_white_2","orb_orange_3"
+    ] }
+  }
+}
