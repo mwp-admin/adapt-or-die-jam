@@ -150,5 +150,70 @@
       "player": { "x": -4, "z": 0 },
       "targets": [ { "who": "colony_colossus", "x": 3, "z": 0, "hp": 2000 } ],
       "script": [ { "t": 0.4, "actor": "g0", "press": "primary", "aim": "player" } ] }
-  ]
+  ],
+  "scene": {
+    "loop": 18, "weapon": "sword",
+    "player": { "x": -7, "z": 4 },
+    "slots": [
+      { "x": 0.5, "z": -0.5 },
+      { "x": 2.2, "z": 0.8 },
+      { "x": 2.6, "z": -2.0 },
+      { "x": -0.8, "z": 1.9 },
+      { "x": 4.4, "z": -0.2 },
+      { "x": 1.0, "z": -3.6 },
+      { "x": 5.0, "z": 2.2 },
+      { "x": 7.0, "z": -4.6 }
+    ],
+    "script": [
+      { "t": 0.3, "chase": 1.1 },
+      { "t": 1.4, "press": "primary" },
+      { "t": 1.85, "press": "primary" },
+      { "t": 2.3, "press": "primary" },
+      { "t": 2.9, "chase": 0.7 },
+      { "t": 3.6, "press": "secondary", "hold": 0.6 },
+      { "t": 4.5, "spawn": { "who": "pack:0", "x": 3.6, "z": -2.6 } },
+      { "t": 4.6, "spawn": { "who": "pack:1", "x": -2.4, "z": -1.2 } },
+      { "t": 5.3, "actor": "s0", "press": "primary", "aim": "player" },
+      { "t": 5.5, "actor": "s1", "press": "primary", "aim": "player" },
+      { "t": 5.9, "press": "dash", "aim": [0.3, 1] },
+      { "t": 6.5, "chase": 0.9 },
+      { "t": 7.4, "press": "primary" },
+      { "t": 7.85, "press": "primary" },
+      { "t": 8.3, "press": "primary" },
+      { "t": 8.7, "spawn": { "who": "pack:3", "x": 6.5, "z": -4.0 } },
+      { "t": 8.8, "spawn": { "who": "pack:2", "x": 5.5, "z": 3.5 } },
+      { "t": 9.0, "chase": 0.9 },
+      { "t": 10.0, "press": "primary", "hold": 1.0 },
+      { "t": 10.2, "actor": "g7", "press": "primary", "aim": "player" },
+      { "t": 11.3, "chase": 1.0 },
+      { "t": 12.2, "actor": "s2", "press": "primary", "aim": "player" },
+      { "t": 12.4, "actor": "s3", "press": "primary", "aim": "player" },
+      { "t": 12.9, "press": "primary" },
+      { "t": 13.35, "press": "primary" },
+      { "t": 13.8, "press": "primary" },
+      { "t": 14.3, "cue": "pick" }
+    ],
+    "pick": ["mitosis", "lunge", "synapse"],
+    "boss": { "loop": 14, "hp": 900, "player": { "x": -6, "z": 3 }, "at": { "x": 4, "z": -1 },
+      "script": [
+        { "t": 0.4, "move": [1, -0.3], "moveFor": 0.5 },
+        { "t": 1.0, "actor": "g0", "press": "primary", "aim": "player" },
+        { "t": 2.0, "press": "dash", "aim": [0, 1] },
+        { "t": 3.0, "press": "primary" },
+        { "t": 3.45, "press": "primary" },
+        { "t": 3.9, "press": "primary" },
+        { "t": 5.5, "actor": "g0", "press": "secondary", "aim": "player" },
+        { "t": 6.4, "press": "dash", "aim": [-1, 0.3] },
+        { "t": 7.6, "press": "secondary", "hold": 0.6 },
+        { "t": 9.5, "actor": "g0", "press": "primary", "aim": "player" },
+        { "t": 10.4, "press": "dash", "aim": [0, -1] },
+        { "t": 11.3, "press": "primary" },
+        { "t": 11.75, "press": "primary" }
+      ] },
+    "envs": [
+    { "id": "lungs", "name": "Lungs", "biome": "lungs", "music": "lungs", "ambient": [{ "sfx": "heartbeat", "every": 1.1, "volume": 0.5 }], "pack": ["coccus", "coccus", "capsid", "coccus", "phage", "capsid", "coccus", "puffball"], "boss": "colony_colossus" },
+    { "id": "gut", "name": "Gut", "biome": "gut", "music": "gut", "ambient": [{ "sfx": "heartbeat", "every": 1.3, "volume": 0.45 }], "pack": ["leech", "leech", "fluke", "leech", "burrower", "coccus", "leech", "puffball"], "boss": "gut_worm" },
+    { "id": "brain", "name": "Brain", "biome": "brain", "music": "marrow", "ambient": [{ "sfx": "heartbeat", "every": 1.5, "volume": 0.4 }], "pack": ["sporeling", "sporeling", "hypha", "sporeling", "puffball", "hypha", "sporeling", "puffball"], "boss": "spore_queen" }
+    ]
+  }
 }

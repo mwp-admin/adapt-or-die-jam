@@ -33,6 +33,10 @@ export interface Stage {
   iso: IsoCamera;
   /** The block-out player (feet at its origin), standing at the world origin. */
   player: Group;
+  /** The 80 x 80 tissue floor; the Scene tab hides it behind its own room. */
+  floor: Mesh;
+  /** The two lights an environment grade tints (`applyBiome(scene, biome, lights.ambient, lights.sun)`). */
+  lights: { ambient: HemisphereLight; sun: DirectionalLight };
   /** Called every frame with dt in seconds; returns the unsubscribe. */
   onFrame(fn: (dt: number) => void): () => void;
   /** Where the camera looks (world XZ + height) and how close: `game` is the game's pulled-back view. */
@@ -57,7 +61,8 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
   scene.fog = new Fog(sceneTuning.fog.color, sceneTuning.fog.near, sceneTuning.fog.far);
 
   const L = sceneTuning.lights;
-  scene.add(new HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.intensity));
+  const hemi = new HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.intensity);
+  scene.add(hemi);
   const key = new DirectionalLight(L.key.color, L.key.intensity);
   key.position.set(...(L.key.position as [number, number, number]));
   key.castShadow = true;
@@ -125,6 +130,8 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
     renderer,
     iso,
     player,
+    floor,
+    lights: { ambient: hemi, sun: key },
     right: new Vector3(Math.cos(iso.yaw), 0, -Math.sin(iso.yaw)),
     onFrame(fn) {
       frameFns.add(fn);

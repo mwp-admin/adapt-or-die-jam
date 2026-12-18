@@ -31,3 +31,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14161a; col
   #panel { width: auto; flex: 1; min-height: 0; border-left: 0; border-top: 1px solid #2a2f38; }
   .sc-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Scene tab: the run HUD and the adapt card sit on the stage, not the page */
+#stage #dna-meter { position: absolute; }
+.sc-pick { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 28px; pointer-events: none; z-index: 30; }
+.sc-pick .panel { transform: scale(0.8); background: var(--ui-bg); border: 1px solid var(--ui-line); border-radius: 10px; padding: 12px; }
+.sc-pick .head { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; }
+.sc-pick .head h2 { margin: 0; font-size: 18px; }
+.sc-pick .hint { display: none; }
+.sc-pick .dna-card.picked { border-color: #fff; box-shadow: 0 0 14px var(--ui-accent); }

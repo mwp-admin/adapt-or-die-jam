@@ -4,12 +4,13 @@ import { loadShowcaseData } from './data';
 import { modelsTab } from './modelsTab';
 import { momentsTab } from './momentsTab';
 import { musicTab } from './musicTab';
+import { sceneTab } from './sceneTab';
 import { sfxTab } from './sfxTab';
 import { createStage } from './stage';
 import type { Tab } from './tabs';
 import { vfxTab } from './vfxTab';
 
-const TABS: Tab[] = [momentsTab, modelsTab, vfxTab, sfxTab, musicTab];
+const TABS: Tab[] = [sceneTab, momentsTab, modelsTab, vfxTab, sfxTab, musicTab];
 
 async function main(): Promise<void> {
   const stage = createStage(document.getElementById('stage')!);

@@ -23,11 +23,13 @@ export interface ShowcaseData {
   music: unknown[];
   /** kai: scripted fights played by the real game (momentsTab.ts) */
   moments: unknown[];
+  /** kai: the Scene tab's timeline and environments (sceneData.ts) */
+  scene: unknown;
 }
 
 export async function loadShowcaseData(base = import.meta.env.BASE_URL): Promise<ShowcaseData> {
   const res = await fetch(`${base}samples/showcase.json`);
   if (!res.ok) throw new Error(`samples/showcase.json: ${res.status}`);
   const j = (await res.json()) as Partial<ShowcaseData>;
-  return { models: j.models ?? [], vfx: j.vfx ?? [], sfx: j.sfx ?? [], music: j.music ?? [], moments: j.moments ?? [] };
+  return { models: j.models ?? [], vfx: j.vfx ?? [], sfx: j.sfx ?? [], music: j.music ?? [], moments: j.moments ?? [], scene: j.scene ?? null };
 }
