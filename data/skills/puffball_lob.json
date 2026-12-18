@@ -8,7 +8,7 @@
       "tags": { "velocity": { "forward": 0, "hold": true } },
       "effects": [ { "type": "lob", "time": 1.1, "arc": 3.2, "range": 14, "size": 0.85, "wobble": 0.2, "wobbleHz": 4, "color": "#ffb25c", "impactSfx": "glob_splat", "vfx": "lob_trail",
                      "onGround": [ { "type": "shockwave", "targets": "enemies", "tags": ["blast", "spore"], "radius": 2.2, "damage": 8, "knockback": 5, "vfx": "shockwave", "color": "#ffb25c" },
-                                   { "type": "zone", "radius": 2.2, "duration": 7, "dps": 5, "slow": 0.6, "targets": "enemies", "status": "spore", "hatch": "sporeling", "hatchAfter": 4.5, "hatchCount": 2, "vfx": "splash", "sfx": "puddle_sizzle", "color": "#e0507a" },
+                                   { "type": "zone", "radius": 2.2, "duration": 7, "dps": 5, "slow": 0.6, "targets": "enemies", "status": "spore", "hatch": "sporeling", "hatchAfter": 4.5, "hatchCount": 2, "vfx": "splash", "sfx": "puddle_sizzle", "color": "#7fae1e" },
                                    { "type": "shake", "amount": 0.15 }, { "type": "sfx", "sfx": "slam", "pitch": 1.1, "volume": 0.4 } ] },
                    { "type": "sfx", "sfx": "lob" } ] },
     { "name": "recover", "duration": 0.7, "steer": 0,

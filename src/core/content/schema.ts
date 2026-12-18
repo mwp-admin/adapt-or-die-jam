@@ -1562,6 +1562,10 @@ const GroundAoeLook = z.strictObject({
   crack: z.strictObject({
     /** main cracks running out from the centre */
     rays: z.number().int().min(3).max(20),
+    /** kinks per main crack: 1 is two straight runs (lightning), unset is the many-kinked jagged crack */
+    bends: z.number().int().min(0).max(6).optional(),
+    /** only main cracks at least this share of the full reach may fork; shorter ones stay clean (default 0: all may fork) */
+    forkMin: z.number().min(0).max(1).optional(),
     /** crack width at the centre in texture pixels (of 512): they taper to a point */
     width: z.number().positive(),
     /** decal size as a share of the strike's radius */

@@ -2,8 +2,10 @@
   "id": "groundaoe",
   "base": {
     "crack": {
-      "rays": 6,
-      "width": 16,
+      "rays": 5,
+      "bends": 1,
+      "forkMin": 0.88,
+      "width": 26,
       "reach": 0.97,
       "minRadius": 2.8,
       "grow": 0.12,

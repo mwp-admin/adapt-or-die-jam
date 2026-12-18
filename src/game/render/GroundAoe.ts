@@ -48,13 +48,16 @@ export function crackTexture(look: GroundAoeLookDef['crack'], glow: string, seed
   // every crack is a jagged run of points (short straight runs, sharp kinks) with the width at its start; a main crack may fork once
   type Pt = [number, number];
   const cracks: { pts: Pt[]; w: number }[] = [];
+  const bent = look.bends !== undefined;
   const run = (x: number, y: number, angle: number, length: number, w: number, fork: boolean): void => {
     const pts: Pt[] = [[x, y]];
-    const steps = Math.max(4, Math.round(length / 20));
-    const forkAt = fork ? 2 + Math.floor(rnd() * Math.max(1, steps - 4)) : -1;
+    // `bends` set: that many kinks, each a clear turn between straight runs; unset: many small kinks
+    const steps = bent ? look.bends! + 1 : Math.max(4, Math.round(length / 20));
+    const forkAt = !fork ? -1 : bent ? 1 + Math.floor(rnd() * Math.max(1, steps - 1)) : 2 + Math.floor(rnd() * Math.max(1, steps - 4));
     let a = angle;
     for (let i = 1; i <= steps; i++) {
-      a += (rnd() - 0.5) * 0.6;
+      if (!bent) a += (rnd() - 0.5) * 0.6;
+      else if (i > 1) a += (rnd() < 0.5 ? -1 : 1) * (0.25 + rnd() * 0.3);
       x += Math.cos(a) * (length / steps);
       y += Math.sin(a) * (length / steps);
       pts.push([x, y]);
@@ -65,7 +68,8 @@ export function crackTexture(look: GroundAoeLookDef['crack'], glow: string, seed
   const jitter = rnd() * Math.PI * 2;
   for (let i = 0; i < look.rays; i++) {
     const a = jitter + ((i + (rnd() - 0.5) * 0.5) / look.rays) * Math.PI * 2;
-    run(mid, mid, a, reach * (0.7 + rnd() * 0.3), look.width, true);
+    const share = 0.7 + rnd() * 0.3;
+    run(mid, mid, a, reach * share, look.width, share >= (look.forkMin ?? 0));
   }
 
   // each crack is one filled shape: wide at the start, narrowing to a point at the tip
