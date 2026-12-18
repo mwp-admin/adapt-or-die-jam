@@ -84,7 +84,7 @@ export class ParticleSim {
     this.gravity = new Float32Array(n);
     this.drag = new Float32Array(n);
     this.layerOf = new Int32Array(n);
-    const { grid, cells } = cfg.atlas;
+    const { grid, cells, spans = {} } = cfg.atlas;
     for (const [name, r] of Object.entries(cfg.recipes)) {
       const compiled = r.layers.map((def, i) => {
         const names = Array.isArray(def.frame) ? def.frame : [def.frame];
@@ -93,7 +93,8 @@ export class ParticleSim {
           if (idx < 0) throw new Error(`particles.json › recipes.${name}.layers[${i}].frame: unknown cell "${f}"`);
           const col = idx % grid;
           const row = Math.floor(idx / grid);
-          return [col / grid, 1 - (row + 1) / grid, (col + 1) / grid, 1 - row / grid];
+          const span = spans[f] ?? 1;
+          return [col / grid, 1 - (row + span) / grid, (col + span) / grid, 1 - row / grid];
         });
         const layer: Layer = { def, frames, colors: def.color.map((c) => (c === '$' ? null : hex(c))) };
         this.layers.push(layer);
@@ -149,8 +150,8 @@ export class ParticleSim {
         this.layerOf[i] = this.layers.indexOf(layer);
         const f = layer.frames[Math.floor(Math.random() * layer.frames.length)]!;
         this.uv.set(f, i * 4);
-        this.shape[i * 4 + 1] = roll(d.rot ?? 0) * DEG;
-        this.shape[i * 4 + 2] = (d.flat ? 1 : 0) + (d.solid ? 2 : 0); // bit 0 = lies flat, bit 1 = alpha-blended goo
+        this.shape[i * 4 + 1] = roll(d.rot ?? 0) * DEG + (d.aim !== undefined && aim !== null ? Math.PI / 2 - aim - d.aim * DEG : 0);
+        this.shape[i * 4 + 2] = (d.flat ? 1 : 0) + (d.solid ? 2 : 0) + (d.paint ? 4 : 0); // bit 0 = lies flat, bit 1 = alpha-blended goo, bit 2 = painted colours
         this.shape[i * 4 + 3] = d.stretch ?? 0;
         this.write(i, 0);
         if (this.age[i]! < 0) this.shape[i * 4] = 0;

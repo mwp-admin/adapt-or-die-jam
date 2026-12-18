@@ -125,6 +125,7 @@ export class Smear {
     }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
+    if (look.band === false) mesh.visible = false;
     if (look.full) mesh.renderOrder = 3;
     const holder = new THREE.Group();
     holder.position.set(at.x, at.y + look.lift, at.z);
@@ -136,6 +137,7 @@ export class Smear {
     const live: Live = { holder, mesh, mat, colors, rgb, hot, age: 0, look, dir: style.dir ?? 1, uv, at, radius, half, yaw, tint: color ?? '#ffffff', tipped: false, tippedStart: false };
     this.live.push(live);
     this.paint(live);
+    if (look.decal && !line) this.opts.particles?.emit(look.decal, { x: at.x, y: at.y, z: at.z }, { dir: { x: Math.sin(yaw), z: Math.cos(yaw) }, color: color ?? '#ffffff', scale: radius / 2.5 });
   }
 
   update(dt: number): void {
