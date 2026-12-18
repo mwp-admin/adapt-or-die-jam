@@ -28,7 +28,13 @@ export class TownScene extends BlockoutScene {
   }
 
   protected background = () => layout.ground.void;
-  protected bounds = () => ({ x0: -layout.bounds.halfX, x1: layout.bounds.halfX, z0: -layout.bounds.halfZ, z1: layout.bounds.halfZ });
+  /** Camera focus bounds: pulled in at north/south so the tilted view does not show the void past the ground. */
+  protected bounds = () => ({
+    x0: -layout.bounds.halfX,
+    x1: layout.bounds.halfX,
+    z0: -layout.bounds.halfZ + layout.cameraInset.north,
+    z1: layout.bounds.halfZ - layout.cameraInset.south,
+  });
 
   /** Point the quest arrow at an interactable id ('tree', 'armory', ...), or null to hide it (nova's UI). */
   setQuestTarget(id: string | null): void {
