@@ -3,15 +3,15 @@
   "renderer": { "exposure": 1.0, "shadowMap": 2048 },
   "fog": { "color": "#2a0d1c", "near": 18, "far": 58 },
   "lights": {
-    "key": { "color": "#ffd9b0", "intensity": 2.6, "position": [8, 20, 6], "shadowRadius": 4, "shadowBias": -0.0004 },
-    "hemi": { "sky": "#ffc4d8", "ground": "#5a1a28", "intensity": 0.85 },
-    "rim": { "color": "#ff4f9a", "intensity": 1.1, "position": [-10, 9, -12] },
+    "key": { "color": "#ffe6cc", "intensity": 1.95, "position": [8, 20, 6], "shadowRadius": 4, "shadowBias": -0.0004 },
+    "hemi": { "sky": "#8fa8ff", "ground": "#1a1c46", "intensity": 0.58 },
+    "rim": { "color": "#6f86ff", "intensity": 1.1, "position": [-10, 9, -12] },
     "back": { "color": "#4fd6ff", "intensity": 1.3, "position": [12, 8, -10] }
   },
   "post": {
     "bloom": { "strength": 0.55, "radius": 0.6, "threshold": 0.95 },
-    "vignette": { "strength": 0.6, "softness": 0.6, "color": "#12040f" },
-    "grade": { "saturation": 1.12, "contrast": 1.12, "shadows": "#3a2c8a", "highlights": "#ffe2d0", "tint": 0.35 }
+    "vignette": { "strength": 0.6, "softness": 0.6, "color": "#06061a" },
+    "grade": { "saturation": 1.12, "contrast": 1.12, "shadows": "#3a2c8a", "highlights": "#f2eaff", "tint": 0.35 }
   },
   "floor": {
     "seed": 7,
