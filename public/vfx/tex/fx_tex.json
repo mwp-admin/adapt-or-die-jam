@@ -4,6 +4,7 @@
     "fx_slash_arc.png":   { "use": "slash swing ribbon/decal. Cyan crescent, ~140deg, white-hot core. Arc centre is at image centre-right; open side faces +x", "tint": "cyan" },
     "fx_impact_star.png": { "use": "hit impact burst, billboard or floor decal. White-hot core, 14 pale-yellow spikes, orange ring, shards", "tint": "yellow/orange" },
     "fx_slam_rim.png":    { "use": "slam shockwave rim, lay flat on floor, scale radius ~1.5-2x hit radius. White ring edge + flame spikes outward, centre empty", "tint": "orange" },
+    "fx_crack.png":      { "use": "ground-crack decal, lay flat on floor inside the slam ring; also germ/boss shockwave. 7 tapering branches from centre, white-hot core, gold edges, empty edges (fits a quad scaled to the ring diameter)", "tint": "white/gold" },
     "fx_sparks_sheet.png":{ "use": "particle atlas, 4x4 cells of 128 px, row 0 = top. See cells", "cells": [
       "orb_white","streak_white","flame_tail_orange","dots_white",
       "orb_orange","sparkle_white","chunks_white","dots_orange",
