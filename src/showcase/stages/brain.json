@@ -72,21 +72,21 @@
     "y": 6.2,
     "color": "#5ab8ff",
     "hz": 12,
-    "segments": 56,
-    "jitter": 0.34,
-    "arch": -0.35,
-    "glow": 0.4,
-    "core": 0.09,
+    "segments": 96,
+    "jitter": 0.5,
+    "arch": -0.3,
+    "glow": 0.28,
+    "core": 0.058,
     "intensity": 1.6,
-    "forks": 5,
+    "forks": 6,
     "sparks": 22,
     "forkLen": [
-      0.06,
-      0.11
+      0.8,
+      1.3
     ],
-    "forkDroop": 1.6,
-    "strands": 2,
-    "strandGap": 0.55,
+    "forkDroop": 0,
+    "strands": 1,
+    "strandGap": 0.4,
     "light": {
       "color": "#5ab8ff",
       "crown": 110,
@@ -98,6 +98,10 @@
       "range": 9,
       "height": 4.5,
       "flicker": 0.7
-    }
+    },
+    "forkAngle": [
+      30,
+      60
+    ]
   }
 }
