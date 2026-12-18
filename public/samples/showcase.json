@@ -107,6 +107,7 @@
     { "id": "boss", "name": "Boss", "file": "music/music_boss", "volume": 0.5, "loopStart": 0.0, "loopEnd": 19.5, "note": "boss fight" }
   ],
   "moments": [
+    {"id":"brain_ring","name":"Brain ring","group":"Environments","note":"Brain arena germ mix (owner lock brain9 #4): 7 coccus + 5 capsid in a ring around the cell, standing still","loop":8,"player":{"x":0,"z":0},"targets":[{"who":"coccus","x":5.2,"z":0.0},{"who":"coccus","x":5.05,"z":3.93},{"who":"capsid","x":3.63,"z":4.26},{"who":"coccus","x":-0.72,"z":6.76},{"who":"capsid","x":-2.67,"z":4.22},{"who":"coccus","x":-4.81,"z":3.92},{"who":"coccus","x":-5.71,"z":-1.0},{"who":"capsid","x":-5.93,"z":-2.89},{"who":"coccus","x":-3.01,"z":-4.36},{"who":"capsid","x":1.05,"z":-5.91},{"who":"coccus","x":2.05,"z":-5.32},{"who":"capsid","x":5.73,"z":-3.08}],"script":[]},
     { "id": "sword_combo", "name": "Sword combo", "group": "Player", "note": "3-hit combo on a small pack", "loop": 3.2, "weapon": "sword",
       "player": { "x": -0.6, "z": 0 },
       "targets": [ { "who": "coccus", "x": 1.2, "z": 0.2, "hp": 200 }, { "who": "coccus", "x": 1.6, "z": -1.6, "hp": 200 }, { "who": "coccus", "x": 1.4, "z": 1.8, "hp": 200 } ],
