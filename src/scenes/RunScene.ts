@@ -492,7 +492,7 @@ export class RunScene extends BlockoutScene {
     const def = content.encounters.get(this.incursionId);
     const specs = rollPacks(content.characters, content.tuning.packs, { threat: inc?.threat ?? 1, packs: level.spec.packs ?? chambers, difficulty: inc?.threat ?? 1, ...(def ? { def } : {}) });
     const ok = floorOk(level);
-    const placed = placePacks(level, specs, Math.random).map((p) => ({ ...p, germs: layoutPack(p.spec, p.at, content.tuning.packs, Math.random, ok) }));
+    const placed = placePacks(level, specs, Math.random, def?.finale).map((p) => ({ ...p, germs: layoutPack(p.spec, p.at, content.tuning.packs, Math.random, ok) }));
     this.encounter.startPacks(placed);
     this.loot.startRoom(this.encounter.packGerms);
   }

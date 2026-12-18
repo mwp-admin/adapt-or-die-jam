@@ -27,6 +27,29 @@ describe('placePacks', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  const chamberOf = (p: { at: { x: number; z: number } }) => level.chambers.find((c) => c.id === level.slots.find((s) => s.x === p.at.x && s.z === p.at.z)!.chamber)!;
+
+  it('the last (biggest) pack stands in the last path chamber; branches get at most one pack each', () => {
+    const pathLast = level.chambers.filter((c) => c.kind === 'combat' && c.onPath).sort((a, b) => a.section - b.section).at(-1)!;
+    for (const n of [1, 3, 6, 9]) {
+      const placed = placePacks(level, Array.from({ length: n }, (_, i) => spec(i)), () => 0.5);
+      expect(chamberOf(placed.at(-1)!).id).toBe(pathLast.id);
+      const perBranch = new Map<string, number>();
+      for (const p of placed) {
+        const c = chamberOf(p);
+        if (c.kind === 'branch') perBranch.set(c.id, (perBranch.get(c.id) ?? 0) + 1);
+      }
+      expect(Math.max(0, ...perBranch.values())).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('the finale germ is forced into the last pack, once, and nowhere else', () => {
+    const placed = placePacks(level, specs, () => 0.5, { germ: 'bacillus', count: 1 });
+    expect(placed.map((p) => p.spec.germs.filter((g) => g === 'bacillus').length)).toEqual([0, 0, 0, 0, 0, 0, 1]);
+    const again = placePacks(level, [{ ...spec(0), germs: ['bacillus', 'coccus'] }], () => 0.5, { germ: 'bacillus', count: 1 });
+    expect(again[0]!.spec.germs).toEqual(['bacillus', 'coccus']);
+  });
+
   it('is deterministic for a seed and empty without homes', () => {
     expect(placePacks(level, specs, () => 0.2)).toEqual(placePacks(level, specs, () => 0.2));
     expect(placePacks({ ...level, chambers: level.chambers.filter((c) => c.kind === 'start' || c.kind === 'boss') }, specs, () => 0.2)).toEqual([]);
