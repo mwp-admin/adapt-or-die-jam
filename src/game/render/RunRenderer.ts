@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ActionController, type Character, type SkillAction } from '../../core';
+import { ActionController, type Character, type GameEvent, type SkillAction } from '../../core';
 import type { Game } from '../boot';
 import { CameraShake } from '../camera/CameraShake';
 import type { FeelSink } from '../combat/CombatWorld';
@@ -15,6 +15,7 @@ import { DnaOrbs } from './DnaOrbs';
 import { FALLBACK_MODEL, buildBody, disposeBody, primaryMaterial } from './Model';
 import { Particles } from './Particles';
 import { Smear } from './Smear';
+import { CuePlayer, type Cue, weightTag } from '../cues/CueMap';
 import { Trails } from './Trails';
 
 /** A character's body in the scene and what animates it. */
@@ -67,6 +68,7 @@ export class RunRenderer {
   private world!: PhysicsWorld;
   private particles!: Particles;
   private fx!: Fx;
+  private cues!: CuePlayer;
   private smear!: Smear;
   private trails!: Trails;
   private dnaOrbs!: DnaOrbs;
@@ -90,6 +92,7 @@ export class RunRenderer {
       fx: (name, ch, info) => this.fx?.play(name, ch, info),
       sfx: (name, info) => opts.sfx?.(name, info),
       vfx: (name, at, info) => this.strikeVfx(name, at, info),
+      cue: (cue) => void this.cues?.play(cue),
     };
   }
 
@@ -112,6 +115,14 @@ export class RunRenderer {
       light: !lowfx,
     });
     this.smear = new Smear(this.scene, () => tuning().smear, { particles: this.particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
+    this.cues = new CuePlayer(() => tuning().cues.rules, {
+      smear: (style, at, info) => this.strikeVfx(style, at, info),
+      emit: (recipe, at, o) => this.particles.emit(recipe, at, o),
+      fx: (name, ch, info) => this.fx.play(name, ch, info),
+      sfx: (name, info) => this.opts.sfx?.(name, info),
+      shake: (amount) => this.shake.add(amount),
+      where: (ch) => this.views.get(ch)?.group.position ?? null,
+    });
     this.trails = new Trails(this.scene, () => tuning().trails);
     this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
     // resource drops reuse the orb at a smaller size; the colour is the resource's
@@ -243,8 +254,29 @@ export class RunRenderer {
     const off = ch.events.on('damaged', (e) => {
       if (e.tags.includes('silent')) return;
       const quiet = e.tags.some((t) => t === 'dot' || t === 'self');
-      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : undefined });
+      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : weightTag(e.tags) });
       if (!quiet) anim.hit(e.dir, mover.facingAngle, Math.min(1.6, 0.6 + e.amount / 25));
+    });
+    // What this character's attacks did, as cues: a hit on a germ is `hit`, on the cell `hurt` (data/tuning/cues.json says how each looks and sounds).
+    const cueOn = (event: 'hit' | 'kill') => (payload: unknown) => {
+      const e = payload as GameEvent;
+      const target = e.target;
+      if (!target) return;
+      const victim = store.content.characters.get(target.defId);
+      const onPlayer = victim?.team === 'player';
+      const boss = (onPlayer ? def : victim)?.tags?.includes('boss');
+      const kind = event === 'hit' && onPlayer ? 'hurt' : event;
+      if (kind === 'kill' && onPlayer) return; // the cell's death is its own cue
+      const weight = boss ? 'boss' : weightTag(e.tags);
+      const at = e.pos ?? this.views.get(target)?.group.position ?? { x: 0, y: 0, z: 0 };
+      this.cues.play({ event: kind, tags: e.tags, weight, at, dir: e.dir ? { x: e.dir.x, z: e.dir.z } : undefined, source: ch, target } satisfies Cue);
+    };
+    const offHit = ch.events.on('hit', cueOn('hit'));
+    const offKill = ch.events.on('kill', cueOn('kill'));
+    const offDeath = ch.events.on('death', () => {
+      const boss = def?.tags?.includes('boss');
+      // germs and the cell: the cell's death sounds here; a germ's kill already played on its killer's bus
+      if (def?.team === 'player' || boss) this.cues.play({ event: 'death', weight: boss ? 'boss' : undefined, at: { x: group.position.x, y: group.position.y, z: group.position.z }, source: ch });
     });
     return {
       group,
@@ -261,7 +293,9 @@ export class RunRenderer {
             },
           }
         : {}),
-      off: typeof off === 'function' ? off : () => {},
+      off: () => {
+        for (const f of [off, offHit, offKill, offDeath]) if (typeof f === 'function') f();
+      },
     };
   }
 

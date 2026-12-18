@@ -1429,5 +1429,41 @@ export const Impact = z.strictObject({
 export type ImpactTuning = z.infer<typeof Impact>;
 export type ImpactWeight = keyof ImpactTuning['tiers'];
 
-export const TUNING = { encounter: EncounterTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact } as const;
+/**
+ * data/tuning/cues.json: the cue map (src/game/cues/CueMap.ts). A skill or the engine emits a cue (event + tags + weight + shape);
+ * the most specific rule that matches decides the whole feel: look (smear/emit/fx), sound and camera. A new skill is data only.
+ */
+export const CueEvent = z.enum(['windup', 'swing', 'hit', 'kill', 'hurt', 'land', 'dash', 'adapt', 'zone', 'death', 'shot']);
+export const CueWeight = z.enum(['light', 'heavy', 'finisher', 'boss']);
+export type CueEventName = z.infer<typeof CueEvent>;
+export type CueWeightName = z.infer<typeof CueWeight>;
+const CueAction = z.union([
+  /** a strike look from smear.json (a skill's own `vfx` still overrides it); the cue's shape sets radius and arc */
+  z.strictObject({ smear: id }),
+  /** a particle recipe (particles.json) at the cue's point, on the victim, or on the floor under it */
+  z.strictObject({ emit: id, at: z.enum(['at', 'target', 'source']).optional(), scale: z.number().positive().optional(), aim: z.boolean().optional() }),
+  /** a named Fx look on the source or the target (flash_white, pop, gibs, dash, telegraph...) */
+  z.strictObject({ fx: id, on: z.enum(['source', 'target']).optional(), duration: z.number().positive().optional() }),
+  z.strictObject({ sfx: id, pitch: z.number().positive().optional(), volume: z.number().min(0).max(2).optional() }),
+  /** camera shake amount; scaled by the cue's power */
+  z.strictObject({ shake: z.number().min(0).max(2) }),
+  /** freeze source and target for this long (s); scaled by the cue's power */
+  z.strictObject({ hitstop: z.number().min(0).max(0.5) }),
+]);
+export type CueActionDef = z.infer<typeof CueAction>;
+export const Cues = z.strictObject({
+  id: z.literal('cues'),
+  rules: z
+    .array(
+      z.strictObject({
+        when: z.strictObject({ event: CueEvent, tags: z.array(typeName).optional(), weight: CueWeight.optional() }),
+        do: z.array(CueAction),
+      }),
+    )
+    .min(1),
+});
+export type CuesTuning = z.infer<typeof Cues>;
+export type CueRuleDef = CuesTuning['rules'][number];
+
+export const TUNING = { encounter: EncounterTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact, cues: Cues } as const;
 export type Tuning = { [K in keyof typeof TUNING]: z.infer<(typeof TUNING)[K]> };

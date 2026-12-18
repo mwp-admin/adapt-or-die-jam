@@ -1,0 +1,6 @@
+{
+  "id": "cues",
+  "rules": [
+    { "when": { "event": "hit" }, "do": [{ "shake": 0.05 }] }
+  ]
+}

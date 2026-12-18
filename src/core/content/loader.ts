@@ -185,6 +185,18 @@ export function loadContent(files: Record<string, unknown>, opts: LoadOptions = 
   }
 
   // Sounds: every `sfx` named by an effect or an event must be a preset or a recording.
+  // Cue map: every sound and particle recipe a rule names must exist, so a typo fails at boot, not on the first hit.
+  if (tuning.cues) {
+    const sfx = tuning.sfx;
+    const recipes = tuning.particles?.recipes;
+    tuning.cues.rules.forEach((rule, i) =>
+      rule.do.forEach((a, j) => {
+        const at = `rules[${i}].do[${j}]`;
+        if ('sfx' in a && sfx && !(a.sfx in sfx.presets) && !(a.sfx in sfx.samples)) err('data/tuning/cues.json', `${at}.sfx`, `unknown sfx "${a.sfx}" (data/tuning/sfx.json presets or samples)`);
+        if ('emit' in a && recipes && !(a.emit in recipes)) err('data/tuning/cues.json', `${at}.emit`, `unknown particle recipe "${a.emit}" (data/tuning/particles.json)`);
+      }),
+    );
+  }
   if (tuning.sfx) {
     const { presets, samples } = tuning.sfx;
     const sfxRef = (file: string, path: string, name: string | undefined) => {

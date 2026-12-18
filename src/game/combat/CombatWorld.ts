@@ -1,4 +1,5 @@
 import type { Character, Vec3, WorldQueries } from '../../core';
+import type { Cue } from '../cues/CueMap';
 import { InputComponent } from '../input/Input';
 import { MoverComponent } from '../MoverComponent';
 import { RigidbodyComponent } from '../RigidbodyComponent';
@@ -14,6 +15,8 @@ export interface FeelSink {
   fx(name: string, ch: Character, info: { duration?: number; color?: string; radius?: number; arc?: number; width?: number; length?: number; inner?: number; outer?: number; shape?: string }): void;
   /** A sound preset from tuning/sfx.json; `pitch` and `volume` scale it. */
   sfx(name: string, info: { pitch?: number; volume?: number }): void;
+  /** Something happened (data/tuning/cues.json decides the look, sound and camera). Sinks without it get swings through `vfx` and nothing else. */
+  cue?(cue: Cue): void;
 }
 
 /** Who is in the fight, plus the feel sinks effects write to. */

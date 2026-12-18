@@ -27,7 +27,7 @@ export function landHit(ctx: EffectContext, def: EffectDef, target: Character, d
 }
 
 /** Hit every enemy (or everyone, with `targets: "all"`) once in the sector in front of the owner: damage, knockback, `hitTarget`, then `onHit`. */
-export function strike(combat: CombatWorld, ctx: EffectContext, def: EffectDef, defaults: StrikeDefaults, at?: { x: number; y: number; z: number }): void {
+export function strike(combat: CombatWorld, ctx: EffectContext, def: EffectDef, defaults: StrikeDefaults, at?: { x: number; y: number; z: number }, event: 'swing' | 'land' = 'swing'): void {
   const owner = ctx.ch;
   const rb = owner.get(RigidbodyComponent);
   const mover = owner.get(MoverComponent);
@@ -36,7 +36,8 @@ export function strike(combat: CombatWorld, ctx: EffectContext, def: EffectDef, 
   const [damage, radius, arc, knockback] = [stat('damage'), stat('radius'), stat('arc'), stat('knockback')];
   const origin = at ?? rb.position;
   owner.events.emit('strike', { pos: { x: origin.x, y: origin.y, z: origin.z }, dir: { x: facing.x, z: facing.y }, radius, arc });
-  combat.feel.vfx(def.vfx ?? defaults.vfx, origin, { radius, arc, yaw: mover.facingAngle, color: def.color });
+  if (combat.feel.cue) combat.feel.cue({ event, tags: ctx.tags, shape: { radius, arc }, at: origin, yaw: mover.facingAngle, dir: { x: facing.x, z: facing.y }, color: def.color, look: def.vfx, source: owner });
+  else combat.feel.vfx(def.vfx ?? defaults.vfx, origin, { radius, arc, yaw: mover.facingAngle, color: def.color });
 
   for (const target of def.targets === 'all' ? combat.othersOf(owner) : combat.enemiesOf(owner)) {
     const trb = target.get(RigidbodyComponent);
@@ -65,6 +66,6 @@ export function registerSwing(reg: Registry, combat: CombatWorld): void {
 export function registerShockwave(reg: Registry, combat: CombatWorld): void {
   reg.registerEffect('shockwave', {
     // A proc's shockwave goes off where the proc says (on the hit germ); a skill's at the owner.
-    spawn: (ctx, def) => strike(combat, ctx, def, { damage: 1, radius: 3, arc: 360, knockback: 0, vfx: 'shockwave' }, ctx.origin?.pos),
+    spawn: (ctx, def) => strike(combat, ctx, def, { damage: 1, radius: 3, arc: 360, knockback: 0, vfx: 'shockwave' }, ctx.origin?.pos, 'land'),
   });
 }
