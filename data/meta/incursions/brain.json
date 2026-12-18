@@ -1,7 +1,7 @@
 {
   "id": "brain",
   "name": "Brain Siege",
-  "biome": "marrow",
+  "biome": "brain",
   "rooms": 4,
   "level": {
     "chambers": [

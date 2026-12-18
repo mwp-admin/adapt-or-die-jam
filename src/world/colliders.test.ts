@@ -29,7 +29,7 @@ function save(name: string, svg: string): void {
 }
 
 describe('colliders match meshes: generated levels', () => {
-  const cases = [['lungs', 11], ['lungs', 4242], ['gut', 7], ['marrow', 3]] as const;
+  const cases = [['lungs', 11], ['lungs', 4242], ['gut', 7], ['brain', 3]] as const;
   for (const [biomeId, seed] of cases) {
     it(`${biomeId} seed ${seed}, gate open and sealed`, () => {
       const level = generateLevel(W, biomeId, SPEC, ['acid_pool', 'bone_spike', 'pillar_lanes', 'alveoli_pillar'], seed);

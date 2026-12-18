@@ -7,7 +7,7 @@ import { buildWalls, inRect } from './walls';
 
 const W = loadWorld(worldFiles).world!;
 const SPEC: LevelSpec = { chambers: [3, 5], branches: [1, 2] };
-const BIOMES = ['lungs', 'gut', 'marrow'];
+const BIOMES = ['lungs', 'gut', 'brain'];
 
 describe('generateLevel', () => {
   it('is the same level for the same seed', () => {

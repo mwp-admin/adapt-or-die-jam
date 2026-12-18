@@ -1,34 +1,34 @@
 {
-  "id": "marrow",
-  "name": "Bone Marrow",
-  "floor": "#241c3a",
-  "wall": "#6b665c",
-  "obstacle": "#b9b6ac",
+  "id": "brain",
+  "name": "Brain",
+  "floor": "#2a1f4a",
+  "wall": "#9a8cc8",
+  "obstacle": "#c4b8ec",
   "door": {
     "locked": "#e5484d",
     "open": "#4fe08a"
   },
-  "node": "#c0583a",
+  "node": "#38d6e8",
   "rareNode": "#c45cff",
   "hazard": {
     "acid": "#8fbf9a",
-    "spikes": "#5a4a52",
+    "spikes": "#38d6e8",
     "gust": "#ffffff",
-    "mucus": "#d9d2b8"
+    "mucus": "#b8a8e0"
   },
   "chest": "#b99a6a",
-  "background": "#e4dfd2",
+  "background": "#cfc6ea",
   "fog": {
-    "color": "#e4dfd2",
+    "color": "#cfc6ea",
     "near": 55,
     "far": 120
   },
   "ambient": {
-    "color": "#fff6e0",
+    "color": "#e8e0ff",
     "intensity": 1.2
   },
   "sun": {
-    "color": "#fff4e0",
+    "color": "#f0eaff",
     "intensity": 1.5,
     "position": [
       -12,
@@ -44,11 +44,11 @@
   "bossRoom": "boss_arena",
   "decor": [
     {
-      "id": "bone_knobs",
+      "id": "fold_domes",
       "shape": "sphere",
       "zone": "behind",
       "count": 18,
-      "color": "#f6f2e6",
+      "color": "#b8a8e8",
       "glow": 0,
       "size": [
         1.0,
@@ -60,11 +60,11 @@
       ]
     },
     {
-      "id": "bone_shafts",
+      "id": "fold_columns",
       "shape": "cylinder",
       "zone": "behind",
       "count": 12,
-      "color": "#e4dcc6",
+      "color": "#a898d8",
       "glow": 0,
       "size": [
         0.5,
@@ -76,12 +76,12 @@
       ]
     },
     {
-      "id": "marrow_pools",
+      "id": "synapse_pads",
       "shape": "cylinder",
       "zone": "floor",
       "count": 6,
-      "color": "#c0583a",
-      "glow": 0.4,
+      "color": "#38d6e8",
+      "glow": 0.5,
       "size": [
         0.6,
         1.2
@@ -92,11 +92,11 @@
       ]
     },
     {
-      "id": "shards",
+      "id": "cyan_shards",
       "shape": "cone",
       "zone": "floor",
       "count": 10,
-      "color": "#fffaf0",
+      "color": "#7ae8f4",
       "glow": 0,
       "size": [
         0.2,
@@ -109,7 +109,7 @@
     }
   ],
   "showcase": {
-    "room": "showcase_marrow",
+    "room": "showcase_brain",
     "boss": "boss_arena",
     "features": [
       "bone_spike",

@@ -35,14 +35,14 @@ same rule, different look). A chest is solid until `hp` hits land, then drops `l
 Not solid or blocking: hazards.
 **Features (GDD 0.5):** the incursion lists `features`; a room visit keeps only the hazards/obstacles of those features (`resolveRoom`, src/world/rooms/features.ts).
 Hazard kind decides its feature: `acid`=acid_pool, `spikes`=bone_spike, `gust`=air_gust, `mucus`=mucus_floor. Obstacles carry `feature` (`alveoli_pillar`, `pillar_lanes`) or none (base layout, always on).
-Lungs = air_gust + alveoli_pillar, Gut = acid_pool + mucus_floor, Marrow = bone_spike + pillar_lanes. Gust shoves the player each tick (RunSim.nudge, stops at walls); `rt.floorAt(x, z)` returns `{pushX, pushZ, grip}`. Mucus grip is reported but not applied to movement yet. Checked on load: inside bounds, not on the player spawn, chests not on obstacles/spawns/nodes/hazards.
+Lungs = air_gust + alveoli_pillar, Gut = acid_pool + mucus_floor, Brain = bone_spike + pillar_lanes. Gust shoves the player each tick (RunSim.nudge, stops at walls); `rt.floorAt(x, z)` returns `{pushX, pushZ, grip}`. Mucus grip is reported but not applied to movement yet. Checked on load: inside bounds, not on the player spawn, chests not on obstacles/spawns/nodes/hazards.
 Rules (checked on load, errors read `file › path: why`): nothing spawns outside bounds or inside an obstacle,
 exactly one `entry` door and at least one `exit`, doors fit their wall, the player starts within 5 m of the entry door,
 boss rooms need `spawns.boss` (their `enemies` are where its adds appear).
 
 ## Biome (`data/world/biomes/*.json`)
 `floor, wall, obstacle, door{locked,open}, node, rareNode, hazard{acid,spikes,gust,mucus}, chest, background, fog{color,near,far}, ambient{color,intensity}, sun{color,intensity,position}`,
-`rooms` (combat templates, used in order, cycled), `bossRoom`. Biome id = `biome` in `data/meta/incursions/*.json` (lungs, gut, marrow).
+`rooms` (combat templates, used in order, cycled), `bossRoom`. Biome id = `biome` in `data/meta/incursions/*.json` (lungs, gut, brain).
 
 **Scenery + showcase (`decor`, `showcase`)**: a biome may list `decor` entries `{id, shape: sphere|cone|cylinder|box|octahedron, zone: behind|floor, count, color, glow, size:[min,max], height:[min,max]}`.
 Each is ONE InstancedMesh (one draw call), placed by a seeded RNG (same room, same look). `behind` = outside the N/E/W walls, tall enough to show over them (alveoli, villi, bone knobs);
@@ -50,7 +50,7 @@ Each is ONE InstancedMesh (one draw call), placed by a seeded RNG (same room, sa
 1-2 hazards) and the arena used for the Boss button, with the hazard features that switch on.
 ```ts
 import { buildEnvRoom, loadWorld, worldFiles } from 'src/world/rooms';
-const env = buildEnvRoom(world, 'gut' /* | 'lungs' | 'marrow' */, 'room' /* | 'boss' */);
+const env = buildEnvRoom(world, 'gut' /* | 'lungs' | 'brain' */, 'room' /* | 'boss' */);
 scene.add(env.view.group);            // floor, walls, obstacles, hazards, nodes, crate, decor; doors already open
 env.grade(scene, hemiOrAmbient, sun); // background, fog, ambient/hemi, sun from the biome
 env.room.spawns.player / .enemies / .boss   // where to put the player and germs (room coords, centred on 0,0)

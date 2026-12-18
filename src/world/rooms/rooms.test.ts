@@ -262,7 +262,7 @@ describe('environment looks (showcase Scene)', () => {
   });
 
   it('showcase rooms show only that biome\'s hazards, at most two kinds', () => {
-    const want: Record<string, string[]> = { lungs: ['gust'], gut: ['acid', 'mucus'], marrow: ['spikes'] };
+    const want: Record<string, string[]> = { lungs: ['gust'], gut: ['acid', 'mucus'], brain: ['spikes'] };
     for (const [id, kinds] of Object.entries(want)) {
       const env = buildEnvRoom(W, id);
       expect(env.room.hazards.map((h) => h.kind).sort()).toEqual([...kinds].sort());
@@ -298,9 +298,9 @@ describe('environment looks (showcase Scene)', () => {
   });
 
   it('decor is one draw call per entry', () => {
-    const env = buildEnvRoom(W, 'marrow');
+    const env = buildEnvRoom(W, 'brain');
     const decor = env.view.group.getObjectByName('decor')!;
-    expect(decor.children).toHaveLength(W.biomes.get('marrow')!.decor.length);
+    expect(decor.children).toHaveLength(W.biomes.get('brain')!.decor.length);
     env.dispose();
   });
 
