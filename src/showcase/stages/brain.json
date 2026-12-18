@@ -1,28 +1,103 @@
 {
   "id": "brain",
   "note": "Brain arena, brain10/a.png (Team/jam/concepts/brain9/LOCK.md). World axes: camera yaw 0, +x is screen-right. The arena is a square turned 45 deg so it reads as a diamond.",
-  "camera": { "pitchDeg": 48, "distance": 27, "fov": 40, "focus": [0, 0, 0] },
+  "camera": {
+    "pitchDeg": 48,
+    "distance": 27,
+    "fov": 40,
+    "focus": [
+      0,
+      0,
+      0
+    ]
+  },
   "arena": {
     "half": 12.5,
     "turnDeg": 45,
     "floorColor": "#3a3346",
-    "grooveColors": ["#5ab8ff", "#9a5cff"],
+    "grooveColors": [
+      "#5ab8ff",
+      "#9a5cff"
+    ],
     "grooveVioletShare": 0.35,
-    "rim": { "color": "#2a2a34", "block": 1.4, "height": 0.9 },
+    "rim": {
+      "color": "#2a2a34",
+      "block": 1.4,
+      "height": 0.9
+    },
     "voidColor": "#0a0c18"
   },
   "trees": [
-    { "x": -14.5, "z": 0, "height": 7, "color": "#bfe6ff", "glow": "#5ab8ff" },
-    { "x": 14.5, "z": 0, "height": 7, "color": "#bfe6ff", "glow": "#5ab8ff" }
+    {
+      "x": -14.5,
+      "z": 0,
+      "height": 7,
+      "color": "#bfe6ff",
+      "glow": "#5ab8ff"
+    },
+    {
+      "x": 14.5,
+      "z": 0,
+      "height": 7,
+      "color": "#bfe6ff",
+      "glow": "#5ab8ff"
+    }
   ],
   "light": {
     "background": "#0a0c18",
-    "fog": { "color": "#0a0c18", "near": 38, "far": 80 },
-    "ambient": { "sky": "#3a4a8c", "ground": "#10142e", "intensity": 0.95 },
-    "directional": 0.7,
+    "fog": {
+      "color": "#0a0c18",
+      "near": 38,
+      "far": 80
+    },
+    "ambient": {
+      "sky": "#3a4a8c",
+      "ground": "#10142e",
+      "intensity": 0.57
+    },
+    "directional": 0.42,
     "directionalColor": "#e4ebff",
-    "rim": { "color": "#8a5cff", "intensity": 0.7 },
-    "back": { "color": "#3fb8ff", "intensity": 0.8 }
+    "rim": {
+      "color": "#8a5cff",
+      "intensity": 0.45
+    },
+    "back": {
+      "color": "#3fb8ff",
+      "intensity": 0.5
+    }
   },
-  "bolt": { "from": 0, "to": 1, "y": 6.2, "color": "#5ab8ff", "hz": 12, "segments": 56, "jitter": 0.34, "arch": -0.35, "glow": 0.2, "core": 0.045, "intensity": 1.6, "forks": 5, "sparks": 22 }
+  "bolt": {
+    "from": 0,
+    "to": 1,
+    "y": 6.2,
+    "color": "#5ab8ff",
+    "hz": 12,
+    "segments": 56,
+    "jitter": 0.34,
+    "arch": -0.35,
+    "glow": 0.4,
+    "core": 0.09,
+    "intensity": 1.6,
+    "forks": 5,
+    "sparks": 22,
+    "forkLen": [
+      0.06,
+      0.11
+    ],
+    "forkDroop": 1.6,
+    "strands": 2,
+    "strandGap": 0.55,
+    "light": {
+      "color": "#5ab8ff",
+      "crown": 110,
+      "along": [
+        0.35,
+        0.65
+      ],
+      "alongIntensity": 90,
+      "range": 9,
+      "height": 4.5,
+      "flicker": 0.7
+    }
+  }
 }
