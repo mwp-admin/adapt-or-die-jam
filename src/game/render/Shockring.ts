@@ -20,7 +20,7 @@ export class Shockring {
   constructor(private scene: THREE.Scene) {}
 
   spawn(at: { x: number; y: number; z: number }, radius: number, tint?: string): void {
-    const half = radius * 1.35;
+    const half = radius * 1.8;
     const mat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -97,7 +97,7 @@ void main() {
   float hgt = 0.25 + 0.75 * pow(hash(cell), 1.5);
   float saw = 1.0 - abs(f * 2.0 - 1.0);
   float flick = 0.75 + 0.25 * sin(t * 70.0 + hash(cell + 7.0) * 6.28);
-  float spike = (0.06 + 0.4 * hgt * pow(saw, 1.2)) * flick * (1.0 - smoothstep(0.35, 0.95, t));
+  float spike = (0.09 + 0.6 * hgt * pow(saw, 1.2)) * flick * (1.0 - smoothstep(0.35, 0.95, t));
   float d = q - ringQ;
   // flame body: from just inside the rim out to the spike tip; hotter at the base
   float outer = spike * smoothstep(0.0, 0.06, grow);
