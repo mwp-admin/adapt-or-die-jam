@@ -1,9 +1,9 @@
 {
   "id": "gut",
   "name": "Gut",
-  "floor": "#905b46",
-  "wall": "#9c6f2e",
-  "obstacle": "#f6e2a6",
+  "floor": "#3a1e2a",
+  "wall": "#755323",
+  "obstacle": "#b9aa7d",
   "door": {
     "locked": "#e5484d",
     "open": "#4fe08a"

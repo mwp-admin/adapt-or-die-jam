@@ -1,9 +1,9 @@
 {
   "id": "lungs",
   "name": "Lungs",
-  "floor": "#7580ae",
-  "wall": "#7f9db3",
-  "obstacle": "#e8f4fc",
+  "floor": "#2a2a48",
+  "wall": "#5f7686",
+  "obstacle": "#aeb7bd",
   "door": {
     "locked": "#e5484d",
     "open": "#4fe08a"
