@@ -12,10 +12,12 @@ varying vec2 vUv;
 varying vec4 vColor;
 varying vec4 vRect;
 varying float vSolid;
+varying float vPaint;
 varying float vRot;
 void main() {
   vUv = position.xy + 0.5;
-  vSolid = aShape.z > 1.5 ? 1.0 : 0.0;
+  vSolid = mod(floor(aShape.z / 2.0), 2.0);
+  vPaint = floor(aShape.z / 4.0);
   vColor = aColor;
   vRect = aUv;
   float size = aShape.x;
@@ -49,6 +51,7 @@ varying vec2 vUv;
 varying vec4 vColor;
 varying vec4 vRect;
 varying float vSolid;
+varying float vPaint;
 varying float vRot;
 void main() {
   vec4 t = texture2D(map, mix(vRect.xy, vRect.zw, vUv));
@@ -66,7 +69,8 @@ void main() {
     return;
   }
   // additive: the sprite's alpha is its shape, the recipe's alpha its brightness over life (alpha 0 = adds, never covers)
-  gl_FragColor = vec4(vColor.rgb * t.a * vColor.a, 0.0);
+  vec3 tex = vPaint > 0.5 ? t.rgb : vec3(1.0);
+  gl_FragColor = vec4(vColor.rgb * tex * t.a * vColor.a, 0.0);
 }`;
 
 /** A soft round dot per cell, for when the atlas image can't load: effects stay visible instead of vanishing. */
