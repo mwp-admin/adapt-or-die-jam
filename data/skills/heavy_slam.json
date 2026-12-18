@@ -6,7 +6,7 @@
                    { "type": "sfx", "sfx": "windup", "pitch": 0.7 } ] },
     { "name": "slam", "duration": 0.12, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },
-      "effects": [ { "type": "shockwave", "damage": 28, "radius": 3.2, "knockback": 9, "vfx": "shockwave", "color": "#c69bff",
+      "effects": [ { "type": "shockwave", "damage": 28, "radius": 3.2, "knockback": 9, "vfx": "slam", "color": "#c69bff",
                      "onHit": [ { "type": "hitstop", "time": 0.07 }, { "type": "sfx", "sfx": "hit", "pitch": 0.8 } ] },
                    { "type": "shake", "amount": 0.3 }, { "type": "sfx", "sfx": "slam" } ] },
     { "name": "recover", "duration": 0.35, "steer": 0,

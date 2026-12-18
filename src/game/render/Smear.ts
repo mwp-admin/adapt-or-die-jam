@@ -95,6 +95,28 @@ export class Smear {
     if (uv) geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(index);
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    // Textured ribbons are alpha-blended, not additive: additive cyan on the pink floor adds up to pale pink. The skill's colour stays
+    // saturated on the soft edge, the texture's brightest part burns to the hot colour (cyan edge, white core), and bloom does the glow.
+    if (look.tex !== undefined) {
+      mat.blending = THREE.NormalBlending;
+      const hotU = { value: new THREE.Color(style.hot ?? '#ffffff') };
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uHot = hotU;
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec3 uHot;')
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+            #ifdef USE_MAP
+              float kk = max(max(vColor.r, vColor.g), vColor.b);
+              float lum = texture2D(map, vMapUv).r;
+              vec3 edge = vColor.rgb / max(kk, 0.001);
+              diffuseColor.rgb = mix(edge, uHot, smoothstep(0.8, 1.0, lum) * min(1.0, kk));
+              diffuseColor.a = clamp(kk * 1.1, 0.0, 1.0) * clamp(lum * 1.8, 0.0, 1.0);
+            #endif`,
+          );
+      };
+    }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
     const holder = new THREE.Group();
@@ -179,9 +201,11 @@ export class Smear {
         l.uv.set([tu, v1, tu, v0], i * 4);
       }
       const lit = behind < 0 ? 0 : Math.max(0, 1 - behind / look.tail);
-      const k = lit * lit * fade * look.peak;
+      // a textured ribbon thins out over the last tenth of the arc at both ends instead of ending in a hard cut
+      const ends = l.uv ? 0.12 + 0.88 * THREE.MathUtils.clamp(Math.min(u, 1 - u) / 0.1, 0, 1) : 1;
+      const k = lit * lit * fade * look.peak * ends;
       // the head blends to the hot colour: a bright leading edge on a body in the skill's colour
-      const h = behind >= 0 && behind < look.tail * 0.25 ? 1 - behind / (look.tail * 0.25) : 0;
+      const h = !l.uv && behind >= 0 && behind < look.tail * 0.25 ? 1 - behind / (look.tail * 0.25) : 0;
       const r = THREE.MathUtils.lerp(l.rgb.r, l.hot.r, h);
       const g = THREE.MathUtils.lerp(l.rgb.g, l.hot.g, h);
       const b = THREE.MathUtils.lerp(l.rgb.b, l.hot.b, h);

@@ -58,6 +58,8 @@ export interface VfxEntry {
   id: string;
   name: string;
   group?: string;
+  /** the concept frame this effect is judged against (path under the site base), shown next to the playing effect */
+  concept?: string;
   note?: string;
   /** how long one play lasts (s); loop restarts after it */
   dur: number;
@@ -299,7 +301,16 @@ export const vfxTab: Tab = {
     const info = document.createElement('div');
     info.className = 'sc-note';
     info.textContent = 'Tap an effect. It plays between the cell and a germ stand-in, at game size.';
-    bar.append(row, info);
+    // the concept frame to match, beside the live effect (hidden for effects without one)
+    const ref = document.createElement('div');
+    ref.className = 'fx-ref';
+    ref.hidden = true;
+    const refImg = document.createElement('img');
+    refImg.alt = 'concept';
+    const refCap = document.createElement('span');
+    refCap.textContent = 'Concept';
+    ref.append(refImg, refCap);
+    bar.append(row, ref, info);
     panel.append(bar);
 
     const buttons = new Map<string, HTMLButtonElement>();
@@ -322,6 +333,8 @@ export const vfxTab: Tab = {
       b.onclick = () => {
         buttons.forEach((x, id) => x.classList.toggle('on', id === e.id));
         info.textContent = e.note ?? e.name;
+        ref.hidden = !e.concept;
+        if (e.concept) refImg.src = `${import.meta.env.BASE_URL}${e.concept}`;
         start(e);
       };
       buttons.set(e.id, b);

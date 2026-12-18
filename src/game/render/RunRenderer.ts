@@ -29,6 +29,9 @@ interface View {
   off: () => void;
 }
 
+/** the radius (m) the `slam` particle recipe is drawn for */
+const SLAM_RADIUS = 3.2;
+
 /** A CPU rasteriser (SwiftShader, llvmpipe, ...): particles, lights and post would make it crawl. */
 export function isSoftwareRenderer(name: string): boolean {
   return /swiftshader|llvmpipe|software|softpipe|microsoft basic render/i.test(name);
@@ -277,6 +280,12 @@ export class RunRenderer {
 
   /** A swing's arc: the curved smear if smear.json has a look for it, else a flat wedge that fades out. */
   private strikeVfx(name: string, at: { x: number; y: number; z: number }, { radius, arc, yaw, color }: { radius: number; arc: number; yaw: number; color?: string }): void {
+    // an AoE with its own particle recipe (the slam: flash, fire ring, cracks, debris) plays it, sized by the radius it was
+    // authored for (3.2 m); the plain `shockwave` keeps the flat wedge, it is the default for every blast
+    if (name !== 'shockwave' && this.particles.has(name)) {
+      this.particles.emit(name, { x: at.x, y: at.y + 0.02, z: at.z }, { color, scale: radius / SLAM_RADIUS });
+      return;
+    }
     if (!this.smear) return;
     if (this.smear.has(name)) {
       // the blade's sparks, air wisps and flash fly out ahead of the smear, in the swing's colour

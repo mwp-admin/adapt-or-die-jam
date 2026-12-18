@@ -150,6 +150,10 @@ export class Particles {
     });
   }
 
+  has(recipe: string): boolean {
+    return this.sim.has(recipe);
+  }
+
   emit(recipe: string, at: { x: number; y: number; z: number }, o?: EmitOpts): void {
     this.sim.emit(recipe, at, o);
   }
