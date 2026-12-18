@@ -2,10 +2,11 @@
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { spawnGerm } from '../game/ai';
+import { HealthComponent } from '../game/combat/HealthComponent';
 import { RunRenderer } from '../game/render/RunRenderer';
 import { loadMeta } from '../meta';
 import { metaFiles } from '../meta/dataFiles';
-import { RunSim } from './RunSim';
+import { CORPSE_SECONDS, RunSim } from './RunSim';
 
 // jsdom has no 2D canvas; the particle atlas fallback only needs something that accepts drawing calls.
 const gradient = { addColorStop: () => {} };
@@ -59,6 +60,23 @@ describe('RunRenderer in a RunSim', () => {
       sim.render(0.5, DT);
     }
     expect(look.count).toBe(9);
+  });
+
+  it('takes slain germs out of the combat world after the corpse time, and keeps the living and the player', () => {
+    const { sim, look } = setup();
+    const { store, registry, combat } = sim.game;
+    const spawn = (x: number) => spawnGerm(store.content.characters.get('coccus')!, store, registry, sim.world, new Vector3(x, 0, 5), combat).ch;
+    const dead = [spawn(4), spawn(5), spawn(6)];
+    const alive = spawn(7);
+    for (const ch of dead) ch.find(HealthComponent)!.damage(1e9, { source: null, dir: { x: 0, z: 0 }, tags: ['debug'], stagger: false });
+    sim.step(DT);
+    expect(combat.characters.size).toBe(5);
+    for (let i = 0; i < Math.ceil((CORPSE_SECONDS + 0.5) / DT); i++) sim.step(DT);
+    sim.render(1, DT);
+    expect(combat.characters.size).toBe(2);
+    expect(combat.characters.has(alive)).toBe(true);
+    expect(combat.characters.has(sim.player.ch)).toBe(true);
+    expect(look.count).toBe(2);
   });
 
   it('combat-world shake lands on the camera offset', () => {
