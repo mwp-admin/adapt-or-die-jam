@@ -21,6 +21,7 @@ import {
 import cameraTuning from '../../data/tuning/camera.json';
 import playerDef from '../../data/characters/player.json';
 import sceneTuning from '../../data/tuning/scene.json';
+import lungs from '../../data/world/biomes/lungs.json';
 import type { ModelDef } from '../core/content/schema';
 import { IsoCamera, type CameraConfig } from '../game/camera/IsoCamera';
 import { buildBody, disposeBody } from '../game/render/Model';
@@ -81,14 +82,14 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
   back.position.set(...(L.back.position as [number, number, number]));
   scene.add(back);
 
-  // The floor: the game's tissue texture, tinted as tuning/scene.json says.
+  // The floor: the game's tissue texture, tinted toward the dark lungs floor (the real room floors are dark plum/navy so glow reads).
   const F = sceneTuning.floor.texture;
   const tex = new TextureLoader().load(`${base}${F.url}`);
   tex.wrapS = tex.wrapT = RepeatWrapping;
   tex.repeat.set(F.repeat, F.repeat);
   tex.colorSpace = SRGBColorSpace;
   tex.anisotropy = 8;
-  const floor = new Mesh(new PlaneGeometry(80, 80), new MeshStandardMaterial({ map: tex, color: F.tint, roughness: sceneTuning.floor.roughness }));
+  const floor = new Mesh(new PlaneGeometry(80, 80), new MeshStandardMaterial({ map: tex, color: new Color(lungs.floor).multiplyScalar(0.95), roughness: sceneTuning.floor.roughness }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);

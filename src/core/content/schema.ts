@@ -1320,6 +1320,10 @@ const SmearLook = z.strictObject({
   tip: z.string().optional(),
   /** a textured arc drawn whole: the sweep only reveals it, the texture lies along the arc by position (a crescent with both ends tapered) */
   full: z.boolean().optional(),
+  /** particle recipe drawn once at the swing, aimed along it (a painted crescent on the floor, bigger than the hit area); sized for a 2.5 m swing and scaled by the real radius */
+  decal: z.string().optional(),
+  /** false hides the band itself (the decal is the look); its edge and tip sparks still fly */
+  band: z.boolean().optional(),
 });
 export const Smear = z.strictObject({
   id: z.literal('smear'),
@@ -1414,6 +1418,10 @@ export const ParticleLayer = z.strictObject({
   flat: z.boolean().optional(),
   /** alpha-blended goo (opaque body, wet highlight) instead of additive light; `alpha` is then its opacity (0..1) */
   solid: z.boolean().optional(),
+  /** the cell is painted in colour (`paint_*`, `sp_*`): its own colours show through, the recipe colour only multiplies them (white keeps them) */
+  paint: z.boolean().optional(),
+  /** turn the sprite (a flat one) to face the burst's aim, plus this many degrees; needs a `dir` when emitted */
+  aim: z.number().optional(),
   /** multiplies the colour (darker floor splats, brighter wet blobs); default 1 */
   shade: z.number().min(0).max(3).optional(),
   /** where it starts: spread over a disc of this radius, and this high above the origin */
@@ -1430,7 +1438,13 @@ export type ParticleLayerDef = z.infer<typeof ParticleLayer>;
 export const Particles = z.strictObject({
   id: z.literal('particles'),
   /** atlas image under public/, its grid, and the cell names row-major from the top-left */
-  atlas: z.strictObject({ image: z.string(), grid: z.number().int().min(1), cells: z.array(z.string()).min(1) }),
+  atlas: z.strictObject({
+    image: z.string(),
+    grid: z.number().int().min(1),
+    cells: z.array(z.string()).min(1),
+    /** cells that cover more than one grid square (name -> squares across, from the named cell down and right): painted sprites at full size */
+    spans: z.record(z.string(), z.number().int().min(1)).optional(),
+  }),
   /** most sprites alive at once */
   capacity: z.number().int().min(16),
   /** share of every count kept on ?lowfx */

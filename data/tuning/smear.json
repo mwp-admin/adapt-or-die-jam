@@ -23,7 +23,9 @@
       "peak": 1.5,
       "full": true,
       "sweep": 0.04,
-      "tip": "slash_tip"
+      "tip": "slash_tip",
+      "decal": "slash_paint",
+      "band": false
     },
     "arc_left": {
       "dir": -1,
@@ -37,7 +39,9 @@
       "peak": 1.5,
       "full": true,
       "sweep": 0.04,
-      "tip": "slash_tip"
+      "tip": "slash_tip",
+      "decal": "slash_paint",
+      "band": false
     },
     "arc_big": {
       "dir": 1,
@@ -50,7 +54,9 @@
       "hot": "#ffffff",
       "tex": 2,
       "edge": "slash_edge",
-      "innerDim": 1
+      "innerDim": 1,
+      "decal": "slash_paint",
+      "band": false
     },
     "thrust": {
       "shape": "line",
