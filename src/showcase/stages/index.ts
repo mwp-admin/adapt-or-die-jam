@@ -2,6 +2,7 @@
 // A moment with `stage: "<id>"` plays inside one: its arena, its lighting, its camera, all data in `<id>.json`.
 // The env builds into the stage's scene and puts everything back on dispose.
 import { Color, DirectionalLight, Fog, Group, HemisphereLight, type Object3D, Vector3 } from 'three';
+import type { BoltCfg } from '../../game/render/Bolt';
 import type { Stage } from '../stage';
 import { buildBrainArena } from './brainArena';
 import { buildBrainFx } from './brainFx';
@@ -23,6 +24,9 @@ export interface StageLight {
   directional: number;
   /** tint for the stage's directional lights (the game's key is warm; the Brain has no warm key) */
   directionalColor?: string;
+  /** the game's two coloured fill lights, set outright (not scaled by `directional`) */
+  rim?: { color: string; intensity: number };
+  back?: { color: string; intensity: number };
 }
 
 export interface StageTree {
@@ -39,7 +43,11 @@ export interface StageConfig {
   arena: Record<string, unknown> & { half: number; turnDeg: number };
   trees: StageTree[];
   light: StageLight;
-  bolt?: { from: number; to: number; y: number; color: string; hz: number };
+  /** crown-to-crown bolt: tree indices, crown height, colour, re-roll rate; the rest is `BoltCfg` (echo) */
+  bolt?: { from: number; to: number; y: number; color: string; hz: number } & Partial<Pick<BoltCfg, 'segments' | 'jitter' | 'arch' | 'glow' | 'core' | 'coreColor' | 'intensity' | 'forks' | 'forkLen' | 'forkAngle' | 'forkDroop' | 'strands' | 'strandGap' | 'sparks'>> & {
+    /** cyan point lights: one over each crown and `along` on the bolt; `range` m, `flicker` follows the bolt's level (0..1) */
+    light?: { color: string; crown: number; along: number[]; alongIntensity: number; range: number; height: number; flicker: number };
+  };
 }
 
 /** What an arena or fx builder hands back: things in the scene, ticked every frame, freed on dispose. */
@@ -80,7 +88,11 @@ export function mountStageEnv(stage: Stage, id: string): StageEnv | null {
   scene.background = new Color(L.background);
   scene.fog = L.fog ? new Fog(L.fog.color, L.fog.near, L.fog.far) : null;
   for (const s of saved.lights) {
-    if (s.l instanceof DirectionalLight) {
+    const fill = s.l === stage.lights.rim ? L.rim : s.l === stage.lights.back ? L.back : undefined;
+    if (fill) {
+      s.l.color.set(fill.color);
+      s.l.intensity = fill.intensity;
+    } else if (s.l instanceof DirectionalLight) {
       s.l.intensity = s.i * L.directional;
       if (L.directionalColor) s.l.color.set(L.directionalColor);
     }
