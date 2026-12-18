@@ -11,21 +11,10 @@ import {
   TorusKnotGeometry,
 } from 'three';
 import layout from '../scenes/town.layout.json';
+import { rubbleChunks } from './buildingSolids';
 import { type BuildingSpec, MAX_LEVEL, clampLevel } from './townModel';
 
 const LEVELS = layout.levels;
-
-/** Small deterministic PRNG so the rubble looks the same every visit. */
-function rng(seed: string): () => number {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  return () => {
-    h = (h + 0x6d2b79f5) | 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /**
  * One building, all four looks built once; `setLevel` just toggles which stage is visible.
@@ -71,19 +60,14 @@ export class BuildingVisual {
     const { w, d, h, id } = this.spec;
     const g = new Group();
     const mat = solid(LEVELS.ruinedColor);
-    const r = rng(id);
     // The plot itself: a darker slab so an empty lot still reads as "build here".
     g.add(box(solid(darken(layout.ground.color, 0.8)), w, 0.08, d, 0, 0.04, 0));
     const top = h * LEVELS.heightMul[0]!;
     // A broken back wall and a broken side wall, each with a gap.
     g.add(box(mat, w * 0.55, top, 0.6, -w * 0.2, top / 2, -d / 2 + 0.3));
     g.add(box(mat, 0.6, top * 0.7, d * 0.45, -w / 2 + 0.3, (top * 0.7) / 2, d * 0.15));
-    for (let i = 0; i < 9; i++) {
-      const s = 0.5 + r() * 1.1;
-      const hh = 0.3 + r() * top * 0.6;
-      const m = box(mat, s, hh, s * (0.6 + r() * 0.8), (r() - 0.5) * (w - 1), hh / 2, (r() - 0.5) * (d - 1));
-      m.rotation.y = r() * Math.PI;
-      g.add(m);
+    for (const c of rubbleChunks(this.spec)) {
+      g.add(box(mat, c.w, c.h, c.d, c.x, c.h / 2, c.z));
     }
     return g;
   }
@@ -159,11 +143,25 @@ export class BuildingVisual {
   }
 
   private addDoor(g: Group): void {
+    const { w, d, shape } = this.spec;
     const { x: dx, z: dz } = this.doorLocal();
-    const side = Math.abs(dx) / (this.spec.w / 2) > Math.abs(dz) / (this.spec.d / 2);
-    const door = side
-      ? box(solid('#2a2430'), 0.5, 2.2, 1.8, Math.sign(dx) * (this.spec.w / 2 + 0.05), 1.1, dz)
-      : box(solid('#2a2430'), 1.8, 2.2, 0.5, dx, 1.1, Math.sign(dz) * (this.spec.d / 2 + 0.05));
+    const slab = (sx: number, sz: number) => box(solid('#2a2430'), 0.5, 2.2, 1.8, sx, 1.1, sz);
+    if (shape === 'ring' || shape === 'capsule') {
+      // a curved body: the slab sits on its surface, facing out from the nearest point of the body's spine
+      const r = shape === 'ring' ? Math.min(w, d) / 2 : d / 2;
+      const spine = shape === 'ring' ? 0 : Math.max(-(w - d) / 2, Math.min((w - d) / 2, dx));
+      const ang = Math.atan2(dz, dx - spine);
+      const door = slab(spine + Math.cos(ang) * (r - 0.15), Math.sin(ang) * (r - 0.15));
+      door.rotation.y = -ang;
+      g.add(door);
+      return;
+    }
+    // the slab stays on its face (never past the corner), so it adds no footprint beyond the body
+    const keep = (v: number, half: number) => Math.max(-(half - 0.9), Math.min(half - 0.9, v));
+    const onX = Math.abs(dx) / (w / 2) > Math.abs(dz) / (d / 2);
+    const door = onX
+      ? slab(Math.sign(dx) * (w / 2 - 0.15), keep(dz, d / 2))
+      : box(solid('#2a2430'), 1.8, 2.2, 0.5, keep(dx, w / 2), 1.1, Math.sign(dz) * (d / 2 - 0.15));
     g.add(door);
   }
 
@@ -202,12 +200,15 @@ export class BuildingVisual {
 
   /** L3 only: a glowing beacon on the roof's back corner (kept at the back so it never hides the door). */
   private addBeacon(g: Group, H: number): void {
-    const { w, d } = this.spec;
+    const { w, d, shape } = this.spec;
+    // the back corner of a box; round bodies have no corner out there, so it stands on the roof's back-left instead
+    const bx = shape === 'box' ? -w / 2 + 1.2 : -w * 0.25;
+    const bz = shape === 'box' ? -d / 2 + 1.2 : -d * 0.2;
     const pillar = new Mesh(new CylinderGeometry(0.15, 0.25, 2, 8), this.glow);
-    pillar.position.set(-w / 2 + 1.2, H + 1, -d / 2 + 1.2);
+    pillar.position.set(bx, H + 1, bz);
     g.add(pillar);
     const orb = new Mesh(new SphereGeometry(0.5, 14, 10), this.glow);
-    orb.position.set(-w / 2 + 1.2, H + 2.3, -d / 2 + 1.2);
+    orb.position.set(bx, H + 2.3, bz);
     g.add(orb);
   }
 

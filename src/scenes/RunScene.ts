@@ -427,6 +427,7 @@ export class RunScene extends BlockoutScene {
     this.view = null;
     this.runtime = null;
     this.lview?.dispose();
+    this.sim!.world.boxes.length = 0; // the last room's / level's solids must not outlive their meshes
     const rt = new LevelRuntime(level);
     const view = new LevelView(level, biome, this.acidLook());
     this.lrt = rt;
@@ -527,6 +528,7 @@ export class RunScene extends BlockoutScene {
     const room = resolveRoom(this.world!.rooms.get(flow.roomId)!, this.features);
     this.view?.dispose();
 
+    this.sim!.world.boxes.length = 0; // the last room's solids must not outlive their meshes
     const runtime = new RoomRuntime(room);
     const view = new RoomView(room, biome, this.acidLook());
     this.runtime = runtime;

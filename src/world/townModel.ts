@@ -1,6 +1,7 @@
 import type { Box, Circle } from '../scenes/collide';
 import type { Interactable } from '../scenes/interactables';
 import layout from '../scenes/town.layout.json';
+import { buildingSolids } from './buildingSolids';
 
 export type TownLayout = typeof layout;
 export type BuildingSpec = TownLayout['buildings'][number];
@@ -22,16 +23,26 @@ export function clampLevel(n: number): number {
 
 /**
  * Everything the player can bump into or press E on, derived from the layout.
- * Colliders never depend on a building's level: the footprint is identical at L0..L3.
+ * A building blocks exactly what its current look shows (buildingSolids): the broken walls of a ruin, the posts of a
+ * frame, the whole body once built. Unbuilt plots can be walked into.
  */
-export function buildTownModel(l: TownLayout = layout): TownModel {
-  const boxes: Box[] = l.buildings.map((b) => ({ x: b.x, z: b.z, hx: b.w / 2, hz: b.d / 2 }));
+export function buildTownModel(l: TownLayout = layout, levelOf: (id: string) => number = () => 0): TownModel {
+  const boxes: Box[] = [];
+  for (const b of l.buildings) {
+    for (const s of buildingSolids(b, levelOf(b.id))) {
+      if (s.kind === 'box') boxes.push({ x: b.x + s.x, z: b.z + s.z, hx: s.hx, hz: s.hz });
+    }
+  }
   const circles: Circle[] = [
     { x: l.tree.x, z: l.tree.z, r: l.tree.radius },
     { x: l.npc.x, z: l.npc.z, r: l.npc.radius },
   ];
+  for (const b of l.buildings) {
+    for (const s of buildingSolids(b, levelOf(b.id))) if (s.kind === 'circle') circles.push({ x: b.x + s.x, z: b.z + s.z, r: s.r });
+  }
   for (const r of l.rubble) {
-    if (r.kind === 'rock') circles.push({ x: r.x, z: r.z, r: r.r ?? 0.7 });
+    // a rock is a coarse icosahedron: it blocks as the circle inside it
+    if (r.kind === 'rock') circles.push({ x: r.x, z: r.z, r: (r.r ?? 0.7) * 0.8 });
     // Rubble walls are rotated a few degrees at most; the AABB is close enough for a ruined edge.
     else boxes.push({ x: r.x, z: r.z, hx: (r.w ?? 1) / 2, hz: (r.d ?? 1) / 2 });
   }

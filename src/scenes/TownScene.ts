@@ -57,6 +57,8 @@ export class TownScene extends BlockoutScene {
   private refreshLevels(): void {
     for (const [id, v] of this.visuals) v.setLevel(this.levels.levelOf(id));
     this.tree?.setLevel(this.levels.levelOf('tree'));
+    // what blocks follows what is shown
+    this.model = buildTownModel(layout, (id) => this.levels.levelOf(id));
   }
 
   protected build(): void {
