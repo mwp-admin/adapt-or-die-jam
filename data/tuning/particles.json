@@ -69,7 +69,7 @@
     },
     "hit_finisher": {
       "layers": [
-        {"frame": "paint_impact_star", "paint": true, "count": 1, "height": 0.9, "life": 0.3, "size": [5.4, 6.0], "sizeEnd": 7.0, "rot": [-12, 12], "color": ["#ffffff"], "alpha": [1.7, 1.3, 0.6, 0]},
+        {"frame": "paint_impact_star", "paint": true, "count": 1, "height": 0.9, "life": 0.24, "size": [5.4, 6.0], "sizeEnd": 7.0, "rot": [-12, 12], "color": ["#ffffff"], "alpha": [1.7, 0.8, 0.4, 0]},
         {"frame": "haze", "flat": true, "count": 1, "height": 0.05, "life": 0.5, "size": 8, "sizeEnd": 11, "color": ["#ffd27a", "#ff7a1a"], "alpha": [0.8, 0.5599999999999999, 0]},
         {"frame": "spark", "count": [70, 100], "height": [0.2, 0.8], "life": [0.2, 0.5], "speed": [8, 22], "spread": 180, "lift": [0, 4], "gravity": -10, "drag": 1.8, "size": [0.2, 0.4], "sizeEnd": 0.03, "stretch": 0.08, "color": ["#ffffff", "#ffe090", "#ff9a30"], "alpha": [2.2, 1.4, 0]},
         {"frame": ["sp_dots_white", "sp_dots_orange"], "paint": true, "count": [18, 26], "height": [0.2, 1.0], "life": [0.3, 0.7], "speed": [5, 15], "lift": [0, 4], "gravity": -8, "drag": 1.6, "size": [0.3, 0.6], "sizeEnd": 0.12, "rot": [0, 360], "spin": [-120, 120], "color": ["#ffffff"], "alpha": [1.8, 1.2, 0]},
@@ -262,11 +262,11 @@
     },
     "slash_paint": {
       "layers": [
-        {"frame": "paint_slash_arc", "paint": true, "flat": true, "aim": 220, "count": 1, "height": 0.12, "life": 0.34, "size": [14.4, 14.4], "sizeEnd": 15.6, "color": ["#ffffff"], "alpha": [1.9, 1.6, 1.0, 0]},
+        {"frame": "paint_slash_arc", "paint": true, "flat": true, "aim": 220, "count": 1, "height": 0.12, "life": 0.34, "size": [10.4, 10.4], "sizeEnd": 11.2, "color": ["#ffffff"], "alpha": [1.9, 1.6, 1.0, 0]},
         {"frame": "haze", "flat": true, "count": 1, "height": 0.06, "life": 0.3, "size": [12, 12], "sizeEnd": 15, "color": ["#7fe7ff", "#2a8fd0"], "alpha": [0.9, 0.6, 0]},
-        {"frame": "sp_dots_white", "paint": true, "count": [40, 60], "radius": [3.4, 4.8], "height": [0.1, 1.2], "life": [0.3, 0.7], "speed": [0.5, 3], "lift": [0.5, 2.5], "drag": 1.5, "size": [0.4, 0.7], "sizeEnd": 0.2, "rot": [0, 360], "spin": [-90, 90], "color": ["#ffffff", "#bff4ff"], "alpha": [1.8, 1.2, 0]},
-        {"frame": "spark", "count": [40, 70], "radius": [3.2, 4.8], "height": [0.1, 0.8], "life": [0.25, 0.6], "speed": [2, 9], "lift": [0, 3], "gravity": -6, "drag": 2, "size": [0.14, 0.3], "sizeEnd": 0.03, "stretch": 0.08, "color": ["#ffffff", "#7fe7ff", "#3a9fe0"], "alpha": [2, 1.4, 0]},
-        {"frame": "sp_orb_white", "paint": true, "count": [8, 14], "radius": [3.2, 4.8], "height": [0.1, 0.9], "life": [0.6, 0.9], "speed": [0.3, 1.2], "lift": [0.8, 2], "gravity": -1, "drag": 1.2, "size": [0.2, 0.34], "sizeEnd": 0.05, "color": ["#d8fbff", "#7fe7ff"], "alpha": [1.4, 1.2, 0.7, 0]}
+        {"frame": "sp_dots_white", "paint": true, "count": [40, 60], "radius": [2.6, 3.6], "height": [0.1, 1.2], "life": [0.3, 0.7], "speed": [0.5, 3], "lift": [0.5, 2.5], "drag": 1.5, "size": [0.4, 0.7], "sizeEnd": 0.2, "rot": [0, 360], "spin": [-90, 90], "color": ["#ffffff", "#bff4ff"], "alpha": [1.8, 1.2, 0]},
+        {"frame": "spark", "count": [40, 70], "radius": [2.6, 3.6], "height": [0.1, 0.8], "life": [0.25, 0.6], "speed": [2, 9], "lift": [0, 3], "gravity": -6, "drag": 2, "size": [0.14, 0.3], "sizeEnd": 0.03, "stretch": 0.08, "color": ["#ffffff", "#7fe7ff", "#3a9fe0"], "alpha": [2, 1.4, 0]},
+        {"frame": "sp_orb_white", "paint": true, "count": [8, 14], "radius": [2.6, 3.6], "height": [0.1, 0.9], "life": [0.6, 0.9], "speed": [0.3, 1.2], "lift": [0.8, 2], "gravity": -1, "drag": 1.2, "size": [0.2, 0.34], "sizeEnd": 0.05, "color": ["#d8fbff", "#7fe7ff"], "alpha": [1.4, 1.2, 0.7, 0]}
       ]
     }
   }
