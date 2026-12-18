@@ -1,4 +1,4 @@
-import { Color, type DirectionalLight, type Light, BoxGeometry, ConeGeometry, Fog, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
+import { Color, type DirectionalLight, type HemisphereLight, type Light, BoxGeometry, ConeGeometry, Fog, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
 import type { LiquidLookDef } from '../../core/content/schema';
 import { LiquidPool } from '../../game/render/Liquid';
 import { buildDecor } from './decor';
@@ -17,6 +17,39 @@ export function applyBiome(scene: Scene, biome: BiomeDef, ambient: Light, sun: D
   sun.color.set(biome.sun.color);
   sun.intensity = biome.sun.intensity;
   sun.position.set(...biome.sun.position);
+}
+
+/** The lights a biome's `lighting` block can tint besides ambient and sun. */
+export interface RigLights {
+  ambient: HemisphereLight;
+  rim: DirectionalLight;
+  back: DirectionalLight;
+}
+
+/** What the rig looked like before any biome touched it, so a biome without `lighting` puts it back. */
+export interface RigBase {
+  ground: Color;
+  rim: { color: Color; intensity: number };
+  back: { color: Color; intensity: number };
+}
+
+export function rigBase(l: RigLights): RigBase {
+  return {
+    ground: l.ambient.groundColor.clone(),
+    rim: { color: l.rim.color.clone(), intensity: l.rim.intensity },
+    back: { color: l.back.color.clone(), intensity: l.back.intensity },
+  };
+}
+
+/** Apply (or undo, when the biome has none) the biome's extra lighting: hemisphere ground, rim and back lights. */
+export function applyLighting(biome: BiomeDef, l: RigLights, base: RigBase): void {
+  const b = biome.lighting;
+  l.ambient.groundColor.set(b?.hemiGround ?? base.ground);
+  for (const k of ['rim', 'back'] as const) {
+    const o = b?.[k];
+    l[k].color.set(o?.color ?? base[k].color);
+    l[k].intensity = o?.intensity ?? base[k].intensity;
+  }
 }
 
 /** The block-out meshes of one room: floor, walls with door gaps, obstacles, door plugs, crystal nodes. */
