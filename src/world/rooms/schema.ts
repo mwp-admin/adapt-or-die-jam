@@ -151,8 +151,12 @@ export const FloorFolds = z.strictObject({
   altShare: n.min(0).max(1).default(0.35),
   glow: n.min(0).default(1.4),
   bump: n.min(0).default(2),
-  /** contour lines per tile: more = finer folds */
-  contours: n.min(1).max(12).default(4),
+  /** lobes per tile side: more = smaller lobes */
+  cells: z.number().int().min(2).max(16).default(5),
+  /** how far the groove network wanders (0 = straight cell edges), fraction of a tile */
+  warp: n.min(0).max(0.5).default(0.12),
+  /** groove width in cell units */
+  grooveWidth: n.positive().max(0.6).default(0.14),
   tile: n.positive().default(14),
   resolution: z.number().int().min(64).max(1024).default(512),
   seed: z.number().int(),
@@ -162,6 +166,8 @@ export type FloorFoldsDef = z.infer<typeof FloorFolds>;
 /** Rim wall drawn as chunky stone blocks that tile the wall's collider exactly. */
 export const RimBlocks = z.strictObject({
   color,
+  /** thin cap on top of every block: the bevel highlight */
+  bevel: color,
   /** block length range along the wall, m */
   length: z.tuple([n.positive(), n.positive()]),
   /** 0..1: how much shorter than the full wall height a block may be */

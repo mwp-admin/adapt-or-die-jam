@@ -48,7 +48,7 @@ export function buildBrainArena(cfg: StageConfig): StagePart {
       m.emissiveMap?.dispose();
       m.bumpMap?.dispose();
       m.dispose();
-      for (const o of [rim, ...trees.children] as Mesh[]) {
+      for (const o of [rim, ...rim.children, ...trees.children] as Mesh[]) {
         o.geometry.dispose();
         (o.material as { dispose(): void }).dispose();
       }

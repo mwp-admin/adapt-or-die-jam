@@ -56,25 +56,40 @@ export interface FoldSample {
 }
 
 /**
- * The fold pattern at (u, v) in 0..1 (wraps). Grooves are the contour lines of a smooth noise field, so they
- * are continuous and branch like a maze; the lobe height is the distance from the nearest contour.
+ * The fold pattern at (u, v) in 0..1 (wraps). A warped Worley (cell) field: the grooves are the cell edges (F2 - F1 near
+ * zero), so they form one connected network with no islands, and each cell is a puffy lobe that peaks in its middle.
  */
-export function foldField(u: number, v: number, def: Pick<FloorFoldsDef, 'contours' | 'seed' | 'altShare'>): FoldSample {
-  let f = 0;
-  let amp = 0.55;
-  let sum = 0;
-  for (let o = 0; o < 4; o++) {
-    f += tileNoise(u, v, 3 * 2 ** o, def.seed + o * 17) * amp;
-    sum += amp;
-    amp *= 0.5;
+export function foldField(u: number, v: number, def: Pick<FoldParams, 'cells' | 'warp' | 'grooveWidth' | 'seed' | 'altShare'>): FoldSample {
+  const n = def.cells;
+  // warp the lookup so the cell edges wander instead of forming straight polygons
+  const wu = u + (tileNoise(u, v, 6, def.seed + 5) - 0.5) * def.warp;
+  const wv = v + (tileNoise(u, v, 6, def.seed + 31) - 0.5) * def.warp;
+  const x = (wu - Math.floor(wu)) * n;
+  const y = (wv - Math.floor(wv)) * n;
+  const cx = Math.floor(x);
+  const cy = Math.floor(y);
+  let f1 = 9;
+  let f2 = 9;
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      const gx = cx + i;
+      const gy = cy + j;
+      const hx = ((gx % n) + n) % n;
+      const hy = ((gy % n) + n) % n;
+      const px = gx + 0.15 + hash2(hx, hy, def.seed) * 0.7;
+      const py = gy + 0.15 + hash2(hx, hy, def.seed + 1) * 0.7;
+      const d = Math.hypot(px - x, py - y);
+      if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
+    }
   }
-  const level = (f / sum) * def.contours;
-  const d = Math.abs(level - Math.round(level)); // 0 on a contour .. 0.5 mid-lobe
-  const height = smooth(Math.min(1, d / 0.4));
-  const groove = 1 - Math.min(1, d / 0.09);
+  const edge = f2 - f1; // 0 on a groove, grows toward the lobe middle
+  const height = smooth(Math.min(1, edge / 0.7));
+  const g = 1 - smooth(Math.min(1, edge / def.grooveWidth));
   const alt = tileNoise(u, v, 4, def.seed + 99) < def.altShare ? 1 : 0;
-  return { height, groove: groove * groove, alt };
+  return { height, groove: g * g, alt };
 }
+
+type FoldParams = Pick<FloorFoldsDef, 'cells' | 'warp' | 'grooveWidth' | 'seed' | 'altShare'>;
 
 const rgb = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 
@@ -168,6 +183,17 @@ export function buildRim(blocks: readonly Box[], height: number, def: RimBlocksD
   });
   mesh.instanceMatrix.needsUpdate = true;
   mesh.name = 'rim';
+  // bevel highlight: a thin lighter cap on each block, same footprint as the block
+  const cap = new InstancedMesh(mesh.geometry, new MeshStandardMaterial({ color: def.bevel, roughness: 0.6, emissive: def.bevel, emissiveIntensity: 0.15 }), blocks.length);
+  const rand2 = rng(def.seed + 1);
+  blocks.forEach((b, i) => {
+    const h = height * (1 - def.heightJitter * rand2());
+    m.compose(new Vector3(b.x, h - 0.04, b.z), q, new Vector3(b.hx * 2 * 0.985, 0.08, b.hz * 2 * 0.985));
+    cap.setMatrixAt(i, m);
+  });
+  cap.instanceMatrix.needsUpdate = true;
+  cap.name = 'rimCap';
+  mesh.add(cap);
   return mesh;
 }
 
@@ -200,7 +226,7 @@ export function dendrite(def: TreeDef, half: Half): Branch[] {
     }
   };
   const trunk = def.height * 0.3;
-  grow(new Vector3(x, 0, z), new Vector3(toCentre.x * 0.15, 1, toCentre.z * 0.15).normalize(), trunk, def.height * 0.028, def.depth);
+  grow(new Vector3(x, 0, z), new Vector3(toCentre.x * 0.15, 1, toCentre.z * 0.15).normalize(), trunk, def.height * 0.045, def.depth);
 
   // roots: flat glowing veins on the floor
   const rootRadius = Math.max(0.03, def.height * 0.006);
@@ -211,7 +237,7 @@ export function dendrite(def: TreeDef, half: Half): Branch[] {
     const steps = 3 + Math.floor(rand() * 3);
     for (let s = 0; s < steps; s++) {
       ang += (rand() - 0.5) * 0.7;
-      const len = def.height * (0.16 - s * 0.02);
+      const len = def.height * (0.2 - s * 0.025);
       const e = p.clone().add(new Vector3(Math.cos(ang) * len, 0, Math.sin(ang) * len));
       out.push({ from: [p.x, p.y, p.z], to: [e.x, e.y, e.z], radius: rootRadius * (1 - s * 0.15) });
       p = e;

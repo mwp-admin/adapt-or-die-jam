@@ -22,16 +22,16 @@
   },
   "trees": [
     {
-      "x": -14.5,
-      "z": 0,
-      "height": 7,
+      "x": -6,
+      "z": -6.5,
+      "height": 10.5,
       "color": "#bfe6ff",
       "glow": "#5ab8ff"
     },
     {
-      "x": 14.5,
-      "z": 0,
-      "height": 7,
+      "x": 6,
+      "z": -6.5,
+      "height": 10.5,
       "color": "#bfe6ff",
       "glow": "#5ab8ff"
     }
