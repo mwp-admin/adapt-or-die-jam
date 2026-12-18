@@ -9,10 +9,7 @@ import {
   MeshStandardMaterial,
   PCFShadowMap,
   PlaneGeometry,
-  RepeatWrapping,
   Scene,
-  SRGBColorSpace,
-  TextureLoader,
   Vector3,
   WebGLRenderer,
   Group,
@@ -58,8 +55,8 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  scene.background = new Color(sceneTuning.fog.color);
-  scene.fog = new Fog(sceneTuning.fog.color, sceneTuning.fog.near, sceneTuning.fog.far);
+  scene.background = new Color(lungs.background);
+  scene.fog = new Fog(lungs.background, sceneTuning.fog.near, sceneTuning.fog.far);
 
   const L = sceneTuning.lights;
   const hemi = new HemisphereLight(L.hemi.sky, L.hemi.ground, L.hemi.intensity);
@@ -82,14 +79,8 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
   back.position.set(...(L.back.position as [number, number, number]));
   scene.add(back);
 
-  // The floor: the game's tissue texture, tinted toward the dark lungs floor (the real room floors are dark plum/navy so glow reads).
-  const F = sceneTuning.floor.texture;
-  const tex = new TextureLoader().load(`${base}${F.url}`);
-  tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.repeat.set(F.repeat, F.repeat);
-  tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 8;
-  const floor = new Mesh(new PlaneGeometry(80, 80), new MeshStandardMaterial({ map: tex, color: new Color(lungs.floor).multiplyScalar(0.95), roughness: sceneTuning.floor.roughness }));
+  // The floor: a flat dark lungs floor, like the real rooms (LevelView), so glow reads the same here as in game.
+  const floor = new Mesh(new PlaneGeometry(80, 80), new MeshStandardMaterial({ color: new Color(lungs.floor), roughness: sceneTuning.floor.roughness }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
