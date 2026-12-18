@@ -4,7 +4,7 @@
       "tags": { "velocity": { "forward": 0, "hold": true } } },
     { "name": "strike", "duration": 0.10, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },
-      "effects": [ { "type": "swing", "damage": 14, "radius": 2.5, "arc": 150, "knockback": 5, "weight": "light", "vfx": "arc_right", "color": "#7fe7ff" },
+      "effects": [ { "type": "swing", "damage": 14, "radius": 3.0, "arc": 150, "knockback": 5, "weight": "light", "vfx": "arc_right", "color": "#7fe7ff" },
                    { "type": "sfx", "sfx": "sword_swing" } ] },
     { "name": "recover", "duration": 0.16, "steer": 0,
       "tags": { "velocity": { "forward": 0, "hold": true } } },
