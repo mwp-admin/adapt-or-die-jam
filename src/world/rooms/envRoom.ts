@@ -24,7 +24,8 @@ export function buildEnvRoom(world: WorldContent, biomeId: string, variant: 'roo
   const id = variant === 'boss' ? biome.showcase.boss : biome.showcase.room;
   const template = world.rooms.get(id);
   if (!template) throw new Error(`unknown room "${id}"`);
-  const room = resolveRoom(template, biome.showcase.features);
+  const resolved = resolveRoom(template, biome.showcase.features);
+  const room = biome.showcase.closed ? { ...resolved, doors: [] } : resolved;
   const view = new RoomView(room, biome);
   view.setLocked(false);
   return {

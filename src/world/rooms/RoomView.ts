@@ -1,6 +1,7 @@
 import { Color, type DirectionalLight, type Light, BoxGeometry, ConeGeometry, Fog, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
 import type { LiquidLookDef } from '../../core/content/schema';
 import { LiquidPool } from '../../game/render/Liquid';
+import { buildRim, buildTrees, foldsMaterial, rimChunks } from './brainLook';
 import { buildDecor } from './decor';
 import { doorPlug, wallSegments } from './geometry';
 import type { BiomeDef, HazardDef, RoomDef } from './schema';
@@ -31,12 +32,17 @@ export class RoomView {
 
   constructor(private room: RoomDef, biome: BiomeDef, liquid?: LiquidLookDef) {
     const { halfX, halfZ } = room.bounds;
-    const floor = new Mesh(new PlaneGeometry(halfX * 2, halfZ * 2), mat(biome.floor));
+    const floor = new Mesh(new PlaneGeometry(halfX * 2, halfZ * 2), biome.floorFolds ? foldsMaterial(biome.floorFolds, halfX, halfZ) : mat(biome.floor));
     floor.rotation.x = -Math.PI / 2;
     this.group.add(floor);
 
     const wallMat = mat(biome.wall);
-    for (const w of wallSegments(room)) this.group.add(block(wallMat, w.box.hx * 2, w.height, w.box.hz * 2, w.box.x, w.box.z));
+    const rim = biome.rimBlocks;
+    for (const w of wallSegments(room)) {
+      if (!rim) this.group.add(block(wallMat, w.box.hx * 2, w.height, w.box.hz * 2, w.box.x, w.box.z));
+      else this.group.add(buildRim(rimChunks([w.box], rim), w.height, rim));
+    }
+    if (biome.trees.length) this.group.add(buildTrees(biome.trees, room.bounds));
     const obstacleMat = mat(biome.obstacle);
     for (const o of room.obstacles) this.group.add(block(obstacleMat, o.w, o.h, o.d, o.x, o.z));
 

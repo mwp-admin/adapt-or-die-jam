@@ -1,3 +1,4 @@
+import type { InstancedMesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { PhysicsWorld } from '../../game/physics/World';
 import { doorPlug, exitZone, inBox, roomCamera, wallSegments } from './geometry';
@@ -8,6 +9,7 @@ import { resolveRoom } from './features';
 import { FEATURES } from './schema';
 import { buildEnvRoom } from './envRoom';
 import { placeDecor } from './decor';
+import { dendrite, foldField, rimChunks } from './brainLook';
 import { worldFiles } from './dataFiles';
 import { metaFiles } from '../../meta/dataFiles';
 import { loadMeta } from '../../meta';
@@ -139,7 +141,9 @@ describe('room extras', () => {
 
   it('gives every room 1-2 hazards and a chest whose loot is a real resource', () => {
     const { meta } = loadMeta(metaFiles);
+    const bare = new Set([...W.biomes.values()].filter((b) => b.showcase?.closed).map((b) => b.showcase!.room)); // a closed showcase arena has nothing in it
     for (const r of W.rooms.values()) {
+      if (bare.has(r.id)) continue;
       expect(r.hazards.length, r.id).toBeGreaterThanOrEqual(1);
       expect(r.chests.length, r.id).toBeGreaterThanOrEqual(1);
       for (const c of r.chests) for (const res of Object.keys(c.loot)) expect(meta!.resources.has(res), `${r.id} ${res}`).toBe(true);
@@ -262,7 +266,7 @@ describe('environment looks (showcase Scene)', () => {
   });
 
   it('showcase rooms show only that biome\'s hazards, at most two kinds', () => {
-    const want: Record<string, string[]> = { lungs: ['gust'], gut: ['acid', 'mucus'], brain: ['spikes'] };
+    const want: Record<string, string[]> = { lungs: ['gust'], gut: ['acid', 'mucus'], brain: [] };
     for (const [id, kinds] of Object.entries(want)) {
       const env = buildEnvRoom(W, id);
       expect(env.room.hazards.map((h) => h.kind).sort()).toEqual([...kinds].sort());
@@ -302,6 +306,69 @@ describe('environment looks (showcase Scene)', () => {
     const decor = env.view.group.getObjectByName('decor')!;
     expect(decor.children).toHaveLength(W.biomes.get('brain')!.decor.length);
     env.dispose();
+  });
+
+  it('Brain: closed square arena, stone-block rim on the collider footprint, two trees', () => {
+    const env = buildEnvRoom(W, 'brain');
+    const { halfX, halfZ } = env.room.bounds;
+    expect(halfX).toBe(halfZ);
+    expect(env.room.doors).toHaveLength(0);
+    expect(env.room.obstacles).toHaveLength(0);
+    const walls = wallSegments(env.room);
+    expect(walls).toHaveLength(4);
+    const rim = env.view.group.getObjectsByProperty('name', 'rim') as InstancedMesh[];
+    expect(rim).toHaveLength(4);
+    expect(rim.reduce((n, r) => n + r.count, 0)).toBeGreaterThan(20);
+    expect(env.view.group.getObjectByName('trees')!.children).toHaveLength(2);
+    env.dispose();
+  });
+
+  it('rim blocks tile each wall exactly (same footprint as the collider)', () => {
+    const def = W.biomes.get('brain')!.rimBlocks!;
+    const walls = wallSegments(buildEnvRoom(W, 'brain').room).map((w) => w.box);
+    for (const w of walls) {
+      const blocks = rimChunks([w], def);
+      const alongX = w.hx >= w.hz;
+      const area = blocks.reduce((a, b) => a + b.hx * b.hz * 4, 0);
+      expect(area).toBeCloseTo(w.hx * w.hz * 4, 6);
+      for (const b of blocks) {
+        expect(alongX ? Math.abs(b.x - w.x) <= w.hx : Math.abs(b.z - w.z) <= w.hz).toBe(true);
+        expect(Math.max(b.hx, b.hz) * 2, 'chunky').toBeGreaterThan(0.5);
+      }
+    }
+    expect(rimChunks(walls, def)).toEqual(rimChunks(walls, def));
+  });
+
+  it('dendrite trees are deterministic, stand in the corner and reach their height', () => {
+    const b = W.biomes.get('brain')!;
+    const room = W.rooms.get(b.showcase!.room)!;
+    for (const t of b.trees) {
+      const a = dendrite(t, room.bounds);
+      expect(dendrite(t, room.bounds)).toEqual(a);
+      const top = Math.max(...a.map((s) => s.to[1]));
+      expect(top).toBeGreaterThan(t.height * 0.6);
+      expect(top).toBeLessThan(t.height * 1.4);
+      expect(a.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('fold field is continuous, tileable and has glowing grooves of both colours', () => {
+    const def = W.biomes.get('brain')!.floorFolds!;
+    const at = (u: number, v: number) => foldField(u, v, def);
+    expect(at(0.3, 0.4)).toEqual(at(0.3, 0.4));
+    expect(at(0, 0.37).height).toBeCloseTo(at(1, 0.37).height, 9);
+    let grooves = 0;
+    let alt = 0;
+    let n = 0;
+    for (let i = 0; i < 128; i++) for (let j = 0; j < 128; j++) {
+      const s = at(i / 128, j / 128);
+      n++;
+      if (s.groove > 0.3) { grooves++; if (s.alt) alt++; }
+    }
+    expect(grooves / n).toBeGreaterThan(0.03);
+    expect(grooves / n).toBeLessThan(0.3);
+    expect(alt).toBeGreaterThan(0);
+    expect(alt).toBeLessThan(grooves);
   });
 
   it('rejects a biome pointing at a missing showcase room', () => {
