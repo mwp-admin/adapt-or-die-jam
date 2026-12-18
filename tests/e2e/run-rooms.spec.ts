@@ -62,7 +62,7 @@ test('every biome tints the same rooms differently', async ({ page }) => {
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
   await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
-  for (const inc of ['gut', 'marrow']) {
+  for (const inc of ['gut', 'brain']) {
     await page.evaluate((id) => window.__game!.go('run', { incursion: id }), inc);
     await page.waitForFunction(() => window.__game!.scene() === 'run');
     await frames(page);

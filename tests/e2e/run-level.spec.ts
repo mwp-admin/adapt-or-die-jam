@@ -63,7 +63,7 @@ test('every biome builds a level and draws it', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
-  for (const inc of ['lungs', 'gut', 'marrow']) {
+  for (const inc of ['lungs', 'gut', 'brain']) {
     await page.evaluate((id) => {
       window.__game!.run.scene.levelSeed = 3;
       window.__game!.go('run', { incursion: id });

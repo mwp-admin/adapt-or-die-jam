@@ -1,6 +1,6 @@
 {
-  "id": "marrow",
-  "name": "Marrow Siege",
+  "id": "brain",
+  "name": "Brain Siege",
   "biome": "marrow",
   "rooms": 4,
   "level": {
@@ -50,5 +50,5 @@
     "calcium": 3,
     "stem_crystal": 2
   },
-  "text": "Bone white and hard. Pays Iron, Calcium, Stem Crystal."
+  "text": "Violet and folded. Pays Iron, Calcium, Stem Crystal."
 }

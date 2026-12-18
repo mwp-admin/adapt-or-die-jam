@@ -7,7 +7,7 @@
   "markers": [
     { "incursion": "lungs", "x": 0.57, "y": 0.29, "color": "#4aa8e8", "note": "right lung (viewer's right)" },
     { "incursion": "gut", "x": 0.51, "y": 0.57, "color": "#f2b52a", "note": "intestines" },
-    { "incursion": "marrow", "x": 0.58, "y": 0.84, "color": "#f4efe0", "note": "femur, viewer's right leg" }
+    { "incursion": "brain", "x": 0.58, "y": 0.84, "color": "#f4efe0", "note": "femur, viewer's right leg" }
   ],
   "spare": [
     { "x": 0.43, "y": 0.3, "note": "left lung" },

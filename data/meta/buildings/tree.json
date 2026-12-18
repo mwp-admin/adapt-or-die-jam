@@ -25,9 +25,9 @@
         "stem_crystal": 1
       },
       "unlocks": [
-        "incursion:marrow"
+        "incursion:brain"
       ],
-      "text": "Opens Marrow Siege."
+      "text": "Opens Brain Siege."
     },
     {
       "cost": {
