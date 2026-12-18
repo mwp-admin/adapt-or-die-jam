@@ -59,6 +59,8 @@ export interface LevelDef {
   /** every walkable rectangle: chambers + corridors */
   floors: Rect[];
   walls: Wall[];
+  /** rim wall depth (data/world/arena.json) */
+  wallThickness: number;
   obstacles: (ObstacleDef & { chamber: string })[];
   hazards: HazardDef[];
   chests: ChestDef[];
@@ -81,7 +83,6 @@ export interface LevelDef {
 export const CORRIDOR_WIDTH = 4;
 export const CORRIDOR_LENGTH = 10;
 const LANE_DEPTH = 4.5; // clear space inside a chamber in front of each corridor mouth
-const WALL_T = 1;
 const MAX_GX = 2; // the path stays inside this many columns either side of the start
 const ATTEMPTS = 24;
 
@@ -155,6 +156,7 @@ function build(world: WorldContent, biomeId: string, spec: LevelSpec, features: 
   const rand = rng(seed ^ hash(biomeId));
   const templates = biome.rooms.map((id) => world.rooms.get(id)!);
   const bossTemplate = world.rooms.get(biome.bossRoom)!;
+  const wallT = world.arena.wall.thickness;
 
   // 1. the main path and the dead ends
   const pathLen = between(rand, spec.chambers) + 1; // + the boss chamber
@@ -234,7 +236,7 @@ function build(world: WorldContent, biomeId: string, spec: LevelSpec, features: 
     }
     if (B.kind === 'boss') {
       // the plug sits in the corridor, flush against the boss chamber's wall line
-      const t = WALL_T / 2;
+      const t = wallT / 2;
       gate =
         dir === 'east' ? { x: rect.x1 - t, z: A.cz, hx: t, hz: cw }
         : dir === 'west' ? { x: rect.x0 + t, z: A.cz, hx: t, hz: cw }
@@ -284,12 +286,12 @@ function build(world: WorldContent, biomeId: string, spec: LevelSpec, features: 
     ...corridors.map((c) => c.rect),
   ];
   const first = placed[0]!.room;
-  const walls = buildWalls(floors, WALL_T, first.wallHeight, first.frontWallHeight);
+  const walls = buildWalls(floors, wallT, first.wallHeight, first.frontWallHeight);
   const bounds: Rect = {
-    x0: Math.min(...floors.map((f) => f.x0)) - WALL_T,
-    x1: Math.max(...floors.map((f) => f.x1)) + WALL_T,
-    z0: Math.min(...floors.map((f) => f.z0)) - WALL_T,
-    z1: Math.max(...floors.map((f) => f.z1)) + WALL_T,
+    x0: Math.min(...floors.map((f) => f.x0)) - wallT,
+    x1: Math.max(...floors.map((f) => f.x1)) + wallT,
+    z0: Math.min(...floors.map((f) => f.z0)) - wallT,
+    z1: Math.max(...floors.map((f) => f.z1)) + wallT,
   };
   const start = placed[0]!;
   const bossPlaced = placed.find((p) => p.chamber.kind === 'boss')!;
@@ -303,6 +305,7 @@ function build(world: WorldContent, biomeId: string, spec: LevelSpec, features: 
     corridors,
     floors,
     walls,
+    wallThickness: wallT,
     obstacles,
     hazards,
     chests,

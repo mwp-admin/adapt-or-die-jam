@@ -41,6 +41,7 @@ function localRoom(level: LevelDef, c: Chamber): RoomDef {
     bounds: { halfX: c.halfX, halfZ: c.halfZ },
     wallHeight: 3.2,
     frontWallHeight: 0.9,
+    wallThickness: level.wallThickness,
     obstacles: mine(level.obstacles).map(local),
     doors,
     spawns: { player: { x: 0, z: 0 }, enemies: mine(level.slots).map(local) },

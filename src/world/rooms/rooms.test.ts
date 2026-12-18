@@ -311,3 +311,48 @@ describe('environment looks (showcase Scene)', () => {
     expect(loadWorld(files).errors.map(formatWorldError).join()).toMatch(/showcase\.room: unknown room "nope"/);
   });
 });
+
+describe('arena knobs (data/world/arena.json)', () => {
+  const key = Object.keys(worldFiles).find((k) => k.endsWith('/arena.json'))!;
+  const raw = (id: string) => worldFiles[Object.keys(worldFiles).find((k) => k.endsWith(`/rooms/${id}.json`))!] as any;
+  const withArena = (patch: object) => loadWorld({ ...worldFiles, [key]: { ...(worldFiles[key] as object), ...patch } }).world!;
+
+  it('floor area is 2.5-3x the authored rooms', () => {
+    for (const [id, room] of W.rooms) {
+      const a = raw(id).bounds;
+      const ratio = (room.bounds.halfX * room.bounds.halfZ) / (a.halfX * a.halfZ);
+      expect(ratio, id).toBeGreaterThanOrEqual(2.5);
+      expect(ratio, id).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('scale moves bounds, spawns and door offsets together; sizes of doors stay put', () => {
+    const w = withArena({ scale: 2 });
+    const a = raw('split_hall');
+    const r = w.rooms.get('split_hall')!;
+    expect(r.bounds.halfX).toBe(a.bounds.halfX * 2);
+    expect(r.spawns.player.x).toBe(a.spawns.player.x * 2);
+    expect(r.doors[0]!.width).toBe(a.doors[0].width ?? 4);
+    expect(r.doors[0]!.offset).toBe((a.doors[0].offset ?? 0) * 2);
+  });
+
+  it('wall.thickness drives wall geometry', () => {
+    const w = withArena({ wall: { thickness: 0.6 } });
+    const r = w.rooms.get('split_hall')!;
+    expect(r.wallThickness).toBe(0.6);
+    const north = wallSegments(r).find((s) => s.side === 'north')!;
+    expect(north.box.hz * 2).toBeCloseTo(0.6);
+    expect(north.box.z).toBeCloseTo(-r.bounds.halfZ - 0.3);
+    expect(doorPlug(r, r.doors[0]!).hz * 2 + doorPlug(r, r.doors[0]!).hx * 2).toBeGreaterThan(0.6);
+  });
+
+  it('a scaled room is as playable as the authored one (spawns clear, doors fit)', () => {
+    for (const s of [1, 1.66, 2]) expect(loadWorld({ ...worldFiles, [key]: { ...(worldFiles[key] as object), scale: s } }).errors).toEqual([]);
+  });
+
+  it('rejects a missing or unknown-knob arena file', () => {
+    const { [key]: _gone, ...rest } = worldFiles;
+    expect(loadWorld(rest).errors.map(formatWorldError).join()).toMatch(/arena\.json: missing/);
+    expect(loadWorld({ ...worldFiles, [key]: { scale: 1.6, wall: { thickness: 0.4 }, bogus: 1 } }).errors).not.toEqual([]);
+  });
+});

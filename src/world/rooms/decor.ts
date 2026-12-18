@@ -1,6 +1,6 @@
 // Biome scenery. `placeDecor` is pure (seeded, unit-tested); `buildDecor` turns it into one InstancedMesh per decor entry.
 import { BoxGeometry, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, MeshStandardMaterial, OctahedronGeometry, Quaternion, SphereGeometry, Vector3, type BufferGeometry } from 'three';
-import { doorPos, WALL_THICKNESS } from './geometry';
+import { doorPos } from './geometry';
 import type { BiomeDef, DecorDef, RoomDef } from './schema';
 
 export interface DecorSpot {
@@ -48,7 +48,7 @@ export function placeDecor(room: RoomDef, def: DecorDef): DecorSpot[] {
     if (def.zone === 'behind') {
       // north, east or west wall (the south wall is the camera side: nothing there)
       const side = (['north', 'east', 'west'] as const)[Math.floor(rand() * 3)]!;
-      const depth = WALL_THICKNESS + r + rand() * BEHIND_DEPTH;
+      const depth = room.wallThickness + r + rand() * BEHIND_DEPTH;
       const x = side === 'north' ? between(-halfX - BEHIND_DEPTH, halfX + BEHIND_DEPTH) : (side === 'east' ? 1 : -1) * (halfX + depth);
       const z = side === 'north' ? -(halfZ + depth) : between(-halfZ, halfZ - 3); // stop short of the camera-side corners
       // keep the doorways open

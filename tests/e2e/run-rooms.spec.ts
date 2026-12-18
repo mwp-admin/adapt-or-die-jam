@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { K } from './arena';
 
 const frames = (page: import('@playwright/test').Page, n = 4) =>
   page.evaluate((k) => window.__game!.frames() + k, n).then((t) => page.waitForFunction((x) => window.__game!.frames() > x, t));
@@ -26,7 +27,7 @@ test('lungs run: rooms in order, doors lock until cleared, boss exit returns to 
   await page.screenshot({ path: 'test-results/rooms/lungs_room1_locked.png' });
 
   const walkTo = (x: number, z: number) => page.evaluate(([px, pz]) => window.__game!.run.scene.teleport(px!, pz!), [x, z]);
-  await walkTo(0, -9.5); // standing in the exit zone while locked does nothing
+  await walkTo(0, -(10 * K - 0.5)); // standing in the exit zone while locked does nothing
   await frames(page);
   expect((await page.evaluate(() => window.__game!.run.state()))?.index).toBe(0);
 
@@ -35,24 +36,24 @@ test('lungs run: rooms in order, doors lock until cleared, boss exit returns to 
   expect((await page.evaluate(() => window.__game!.run.state()))?.locked).toBe(false);
   await page.screenshot({ path: 'test-results/rooms/lungs_room1_open.png' });
 
-  await walkTo(0, -9.5);
+  await walkTo(0, -(10 * K - 0.5));
   await frames(page);
   s = await page.evaluate(() => window.__game!.run.state());
   expect(s).toMatchObject({ index: 1, room: 'cross_walls' });
   await page.screenshot({ path: 'test-results/rooms/lungs_room2.png' });
 
   // Rooms clear at once now (alive = 0): walk the exits to the boss room.
-  await walkTo(13.5, 0);
+  await walkTo(14 * K - 0.5, 0);
   await frames(page);
   s = await page.evaluate(() => window.__game!.run.state());
   expect(s).toMatchObject({ index: 2, room: 'split_hall' });
-  await walkTo(6, -9.5);
+  await walkTo(6 * K, -(10 * K - 0.5));
   await frames(page);
   s = await page.evaluate(() => window.__game!.run.state());
   expect(s).toMatchObject({ room: 'boss_arena' });
   await page.screenshot({ path: 'test-results/rooms/lungs_boss.png' });
 
-  await walkTo(0, -12.5);
+  await walkTo(0, -(13 * K - 0.5));
   await page.locator('[data-action="continue"]').click();
   await page.waitForFunction(() => window.__game!.scene() === 'town');
   expect(errors).toEqual([]);
@@ -88,7 +89,7 @@ test('room extras (gut): acid hurts the player, a chest breaks and drops loot', 
   await frames(page);
   expect(await page.evaluate(() => (window as any).__game.hurt)).toEqual([]);
 
-  await page.evaluate(() => window.__game!.run.scene.teleport(-6, 3.5)); // middle of the acid pool (gut starts in split_hall)
+  await page.evaluate(([x, z]) => window.__game!.run.scene.teleport(x!, z!), [-6 * K, 3.5 * K]); // middle of the acid pool (gut starts in split_hall)
   await frames(page);
   expect((await page.evaluate(() => (window as any).__game.hurt)).length).toBeGreaterThan(0);
   await page.screenshot({ path: 'test-results/rooms/gut_room1_extras.png' });
@@ -115,13 +116,13 @@ test('lungs air gust shoves the player along its push and spares them outside it
   await frames(page);
   const pos = () => page.evaluate(() => ({ ...window.__game!.run.scene.playerState()! }));
 
-  await page.evaluate(() => window.__game!.run.scene.teleport(3, -1)); // outside every gust
+  await page.evaluate(([x, z]) => window.__game!.run.scene.teleport(x!, z!), [2 * K, -K]); // outside every gust
   await frames(page, 30);
-  expect(Math.abs((await pos()).x - 3)).toBeLessThan(0.05);
+  expect(Math.abs((await pos()).x - 2 * K)).toBeLessThan(0.05);
 
-  await page.evaluate(() => window.__game!.run.scene.teleport(3, 5.2)); // inside the gust, which pushes towards -x
+  await page.evaluate(([x, z]) => window.__game!.run.scene.teleport(x!, z!), [2 * K, 5.2 * K]); // inside the gust, which pushes towards -x
   await frames(page, 30);
-  expect((await pos()).x).toBeLessThan(2);
+  expect((await pos()).x).toBeLessThan(2 * K - 1);
   await page.screenshot({ path: 'test-results/rooms/lungs_gust.png' });
   expect(errors).toEqual([]);
 });
@@ -149,21 +150,21 @@ test('player in the run: keys move them, a chaser bites, acid hurts real HP, dea
   expect(after.x).toBeGreaterThan(before.x + 1);
 
   // A chaser spawned next to the player comes for them and bites: the sword's first swing is on click.
-  await page.evaluate(() => {
+  await page.evaluate((k) => {
     const s = window.__game!.run.scene;
-    s.teleport(0, 6);
-    (window as any).chaser = s.spawnGerm('coccus', 3, 6);
-  });
+    s.teleport(0, 6 * k);
+    (window as any).chaser = s.spawnGerm('coccus', 3, 6 * k);
+  }, K);
   await frames(page, 90);
   expect((await pos()).hp).toBeLessThan((await pos()).maxHp);
   await page.screenshot({ path: 'test-results/rooms/lungs_player.png' });
 
   // Acid is real HP now, not just a counter.
-  await page.evaluate(() => {
+  await page.evaluate((k) => {
     const s = window.__game!.run.scene;
     s.despawn((window as any).chaser);
-    s.teleport(-6, 3.5);
-  });
+    s.teleport(-6 * k, 3.5 * k);
+  }, K);
   const full = (await pos()).hp;
   await frames(page, 40);
   expect((await pos()).hp).toBeLessThan(full);

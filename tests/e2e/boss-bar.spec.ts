@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { K } from './arena';
 
 const frames = (page: import('@playwright/test').Page, n = 4) =>
   page.evaluate((k) => window.__game!.frames() + k, n).then((t) => page.waitForFunction((x) => window.__game!.frames() > x, t));
@@ -22,10 +23,10 @@ test('boss room shows the boss HP bar, and it follows the boss HP', async ({ pag
     await page.evaluate(([px, pz]) => window.__game!.run.scene.teleport(px!, pz!), [x, z]);
     await frames(page);
   };
-  await walkTo(0, -9.5);
-  await walkTo(13.5, 0);
+  await walkTo(0, -(10 * K - 0.5));
+  await walkTo(14 * K - 0.5, 0);
   await page.evaluate(() => { window.__game!.run.scene.encounters = true; }); // boss room runs its encounter
-  await walkTo(6, -9.5);
+  await walkTo(6 * K, -(10 * K - 0.5));
   expect(await page.evaluate(() => window.__game!.run.state()?.room)).toBe('boss_arena');
 
   const bar = page.locator('#boss-bar');

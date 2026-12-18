@@ -2,7 +2,7 @@
 import type { z } from 'zod';
 import type { Box } from '../../scenes/collide';
 import { doorPos } from './geometry';
-import { Biome, type BiomeDef, Room, type RoomDef } from './schema';
+import { Arena, type ArenaDef, Biome, type BiomeDef, Room, type RoomDef } from './schema';
 
 export interface WorldError {
   file: string;
@@ -13,6 +13,7 @@ export interface WorldError {
 export interface WorldContent {
   rooms: Map<string, RoomDef>;
   biomes: Map<string, BiomeDef>;
+  arena: ArenaDef;
 }
 
 export const formatWorldError = (e: WorldError): string => `${e.file}${e.path ? ` › ${e.path}` : ''}: ${e.message}`;
@@ -27,6 +28,7 @@ export function loadWorld(files: Record<string, unknown>): { world: WorldContent
   const rooms = new Map<string, RoomDef>();
   const biomes = new Map<string, BiomeDef>();
   const fileOf = new Map<string, string>();
+  let arena: ArenaDef | null = null;
 
   const parse = <T>(schema: z.ZodType<T>, file: string, raw: unknown): T | null => {
     const r = schema.safeParse(raw);
@@ -37,7 +39,9 @@ export function loadWorld(files: Record<string, unknown>): { world: WorldContent
 
   for (const [path, raw] of Object.entries(files)) {
     const file = path.slice(path.indexOf('data/world/') >= 0 ? path.indexOf('data/world/') : 0);
-    if (file.includes('/rooms/')) {
+    if (file.endsWith('/arena.json')) {
+      arena = parse(Arena, file, raw);
+    } else if (file.includes('/rooms/')) {
       const room = parse(Room, file, raw);
       if (!room) continue;
       if (rooms.has(room.id)) errors.push({ file, path: 'id', message: `duplicate room id "${room.id}"` });
@@ -81,7 +85,32 @@ export function loadWorld(files: Record<string, unknown>): { world: WorldContent
     else if (boss.kind !== 'boss') errors.push({ file, path: 'bossRoom', message: `"${b.bossRoom}" is not a boss room` });
   }
 
-  return errors.length ? { world: null, errors } : { world: { rooms, biomes }, errors };
+  if (!arena && !errors.some((e) => e.file.endsWith('arena.json'))) errors.push({ file: 'data/world/arena.json', path: '', message: 'missing' });
+  if (errors.length || !arena) return { world: null, errors };
+  // rooms are validated as authored, then stretched: the knobs never change what is legal in a room file
+  for (const [id, room] of rooms) rooms.set(id, applyArena(room, arena));
+  return { world: { rooms, biomes, arena }, errors };
+}
+
+/** A copy of `room` with the arena knobs applied (see `Arena`). */
+export function applyArena(room: RoomDef, arena: ArenaDef): RoomDef {
+  const k = arena.scale;
+  const at = <T extends { x: number; z: number }>(p: T): T => ({ ...p, x: p.x * k, z: p.z * k });
+  return {
+    ...room,
+    wallThickness: arena.wall.thickness,
+    bounds: { halfX: room.bounds.halfX * k, halfZ: room.bounds.halfZ * k },
+    obstacles: room.obstacles.map((o) => ({ ...at(o), w: o.w * arena.obstacleScale, d: o.d * arena.obstacleScale })),
+    doors: room.doors.map((d) => ({ ...d, offset: d.offset * k })),
+    spawns: {
+      player: at(room.spawns.player),
+      enemies: room.spawns.enemies.map(at),
+      ...(room.spawns.boss ? { boss: at(room.spawns.boss) } : {}),
+    },
+    nodes: room.nodes.map(at),
+    hazards: room.hazards.map((h) => ({ ...at(h), w: h.w * arena.hazardScale, d: h.d * arena.hazardScale })),
+    chests: room.chests.map(at),
+  };
 }
 
 /** The rules that make a room playable: nothing spawns in a wall, doors fit, you start next to the way in. */

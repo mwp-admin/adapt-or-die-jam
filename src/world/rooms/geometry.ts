@@ -3,8 +3,6 @@ import type { Box } from '../../scenes/collide';
 import type { CameraRig } from '../../scenes/BlockoutScene';
 import type { DoorDef, RoomDef, Side } from './schema';
 
-export const WALL_THICKNESS = 1;
-
 /** Door centre on the room's bounds line. */
 export function doorPos(room: RoomDef, door: DoorDef): { x: number; z: number } {
   const { halfX, halfZ } = room.bounds;
@@ -19,7 +17,7 @@ export function doorPos(room: RoomDef, door: DoorDef): { x: number; z: number } 
 /** The plug that fills a locked door: spans the gap, one wall thick, sitting outside the bounds line. */
 export function doorPlug(room: RoomDef, door: DoorDef): Box {
   const p = doorPos(room, door);
-  const t = WALL_THICKNESS / 2;
+  const t = room.wallThickness / 2;
   const w = door.width / 2;
   switch (door.side) {
     case 'north': return { x: p.x, z: p.z - t, hx: w, hz: t };
@@ -38,7 +36,7 @@ export interface WallSegment {
 /** The four walls with the door gaps cut out. Walls sit outside the bounds, so the playable area is exactly `bounds`. */
 export function wallSegments(room: RoomDef): WallSegment[] {
   const { halfX, halfZ } = room.bounds;
-  const t = WALL_THICKNESS;
+  const t = room.wallThickness;
   const out: WallSegment[] = [];
   for (const side of ['north', 'south', 'east', 'west'] as const) {
     const alongX = side === 'north' || side === 'south';

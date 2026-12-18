@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { K } from './arena';
 
 const frames = (page: import('@playwright/test').Page, n = 4) =>
   page.evaluate((k) => window.__game!.frames() + k, n).then((t) => page.waitForFunction((x) => window.__game!.frames() > x, t));
@@ -25,7 +26,7 @@ test('main loop: town -> Lungs, real encounters in every room, boss dies, summar
   });
   await god();
 
-  const exits: Record<string, [number, number]> = { open_pillars: [0, -9.5], cross_walls: [13.5, 0], split_hall: [6, -9.5] };
+  const exits: Record<string, [number, number]> = { open_pillars: [0, -(10 * K - 0.5)], cross_walls: [14 * K - 0.5, 0], split_hall: [6 * K, -(10 * K - 0.5)] };
   const seen: string[] = [];
   for (let i = 0; i < 5; i++) {
     const room = (await page.evaluate(() => window.__game!.run.state()))!.room;
@@ -40,7 +41,7 @@ test('main loop: town -> Lungs, real encounters in every room, boss dies, summar
       { timeout: 40_000, polling: 100 },
     );
     if (room === 'boss_arena') break;
-    const [x, z] = exits[room] ?? [0, -9.5];
+    const [x, z] = exits[room] ?? [0, -(10 * K - 0.5)];
     await page.evaluate(([px, pz]) => window.__game!.run.scene.teleport(px!, pz!), [x, z]);
     await page.waitForFunction((r) => window.__game!.run.state()!.room !== r, room);
     await frames(page);
@@ -48,7 +49,7 @@ test('main loop: town -> Lungs, real encounters in every room, boss dies, summar
   expect(seen.at(-1)).toBe('boss_arena');
   expect(seen.length).toBeGreaterThanOrEqual(3);
 
-  await page.evaluate(() => window.__game!.run.scene.teleport(0, -12.5));
+  await page.evaluate((z) => window.__game!.run.scene.teleport(0, z), -(13 * K - 0.5));
   await page.locator('[data-action="continue"]').click();
   await page.waitForFunction(() => window.__game!.scene() === 'town');
   expect(errors, errors.join('\n')).toEqual([]);

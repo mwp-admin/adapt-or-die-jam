@@ -40,6 +40,12 @@ Rules (checked on load, errors read `file › path: why`): nothing spawns outsid
 exactly one `entry` door and at least one `exit`, doors fit their wall, the player starts within 5 m of the entry door,
 boss rooms need `spawns.boss` (their `enemies` are where its adds appear).
 
+## Arena knobs (`data/world/arena.json`)
+```json
+{ "scale": 1.66, "obstacleScale": 1.25, "hazardScale": 1.3, "wall": { "thickness": 0.4 } }
+```
+Applied to every room when the world loads (after validation, so room files stay authored at 1x). `scale` is linear: floor area = scale² (1.66 → 2.75x). It moves bounds, door offsets, spawns, nodes, chests and the positions of obstacles and hazards (door widths stay). `obstacleScale` / `hazardScale` grow their footprints. `wall.thickness` is the rim wall depth for rooms and generated levels (`RoomDef.wallThickness`, `LevelDef.wallThickness`). The level generator sizes chambers and the grid from the scaled bounds, so it follows. Legacy e2e specs multiply their authored spots by `K` (`tests/e2e/arena.ts`).
+
 ## Biome (`data/world/biomes/*.json`)
 `floor, wall, obstacle, door{locked,open}, node, rareNode, hazard{acid,spikes,gust,mucus}, chest, background, fog{color,near,far}, ambient{color,intensity}, sun{color,intensity,position}`,
 `rooms` (combat templates, used in order, cycled), `bossRoom`. Biome id = `biome` in `data/meta/incursions/*.json` (lungs, gut, brain).

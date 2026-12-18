@@ -68,6 +68,21 @@ export const Chest = z.strictObject({
 });
 export type ChestDef = z.infer<typeof Chest>;
 
+/**
+ * data/world/arena.json: the arena-wide knobs, applied to every room when the world loads.
+ * `scale` stretches the layout linearly (floor area = scale squared): bounds, door offsets, spawns, nodes, hazards,
+ * chests and obstacle positions. `obstacleScale` / `hazardScale` grow the obstacles' and hazard zones' own footprint (1 = as authored).
+ * `wall.thickness` is the rim wall's depth in metres.
+ */
+export const Arena = z.strictObject({
+  scale: n.min(1).max(3),
+  obstacleScale: n.min(0.5).max(3).default(1),
+  /** grows the hazard zones' own footprint (1 = as authored) */
+  hazardScale: n.min(0.5).max(3).default(1),
+  wall: z.strictObject({ thickness: n.min(0.2).max(2) }),
+});
+export type ArenaDef = z.infer<typeof Arena>;
+
 export const Room = z.strictObject({
   id,
   kind: z.enum(['combat', 'boss']),
@@ -76,6 +91,8 @@ export const Room = z.strictObject({
   /** walls on the camera side (south) stay low so the player is never hidden */
   wallHeight: n.positive().default(3.2),
   frontWallHeight: n.positive().default(0.9),
+  /** rim wall depth; set for every room by data/world/arena.json (`wall.thickness`) */
+  wallThickness: n.min(0.2).default(1),
   obstacles: z.array(Obstacle).default([]),
   doors: z.array(Door).min(2),
   spawns: z.strictObject({
