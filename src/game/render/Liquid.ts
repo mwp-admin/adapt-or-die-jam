@@ -41,6 +41,8 @@ uniform float uHz;
 uniform float uLobes;
 uniform float uSeed;
 uniform float uSquare;
+uniform float uInset;
+uniform float uLobeAmp;
 varying vec2 vP;
 varying vec2 vW;
 varying vec2 vC;
@@ -53,9 +55,14 @@ void main() {
   float lumps = sin(a * uLobes + uTime * uHz * 6.2832 + uSeed) + 0.6 * sin(a * (uLobes + 2.0) - uTime * uHz * 8.1 + uSeed * 2.0) + 0.35 * sin(a * (uLobes * 2.0 + 1.0) + uTime * uHz * 11.0);
   float splash = 1.0 + 2.2 * max(0.0, 1.0 - uSpread);
   float edge = r * r;
-  // a hazard keeps its collision rectangle: push the disc out to the square (a little rounded at the corners)
-  float square = mix(1.0, 1.0 / max(abs(dir.x), abs(dir.y)), uSquare);
-  float rr = r * square * uSpread * (1.0 + uWobble * splash * edge * lumps / 1.95);
+  // the outline is a lobed blob inset from the full radius (a hazard's rectangle, a zone's damage circle), so it never passes the damage area:
+  // static lumps for the shape, the travelling lumps for the life in it. A hazard only leans a little toward its corners.
+  float sqMax = mix(1.0, 1.0 / max(abs(dir.x), abs(dir.y)), uSquare);
+  float square = mix(1.0, sqMax, 0.45);
+  float fixedLumps = (sin(a * uLobes + uSeed) + 0.6 * sin(a * (uLobes + 2.0) + uSeed * 2.3) + 0.3 * sin(a * (uLobes * 2.0 - 1.0) + uSeed * 4.1)) / 1.9;
+  float shape = uInset * (1.0 + uLobeAmp * edge * fixedLumps);
+  float rr = r * square * shape * uSpread * (1.0 + uWobble * splash * edge * lumps / 1.95);
+  rr = min(rr, r * sqMax * 0.98);
   vP = position.xy;
   vec4 world = modelMatrix * vec4(dir * rr, 0.0, 1.0);
   vW = world.xz; // the light is in the world, so every pool is lit from the same side whatever way it is turned
@@ -73,6 +80,9 @@ uniform float uGloss;
 uniform float uRim;
 uniform float uGlow;
 uniform float uBubbles;
+uniform float uBubbleCells;
+uniform float uRimGlow;
+uniform float uBody;
 uniform float uSeed;
 varying vec2 vP;
 varying vec2 vW;
@@ -99,31 +109,30 @@ void main() {
   vec3 H = normalize(L + V);
   float spec = pow(max(dot(n, H), 0.0), 40.0) * uGloss * 0.7;
   float sheen = pow(1.0 - max(n.z, 0.0), 1.5) * 0.9 * uGloss; // a slope catching the sky
-  // deeper in the middle, a darker band then a bright meniscus line at the very edge
+  // a bright body, deeper toward the middle, and a hot meniscus rim glowing at the very edge
   float depth = smoothstep(1.0, 0.0, r);
-  vec3 col = mix(uColor * 0.55, uColor * 1.15, depth * 0.8 + 0.2);
-  float band = smoothstep(1.0 - uRim, 1.0, r);
-  col = mix(col, uColor * 0.35, band * 0.7);
-  float line = smoothstep(0.86, 0.93, r) * (1.0 - smoothstep(0.93, 0.99, r));
-  col += uColor * line * 0.5;
+  vec3 col = mix(uColor * 0.8, uColor * 1.25, depth * 0.7 + 0.3) * uBody;
+  float rim = smoothstep(1.0 - uRim, 0.97, r) * (1.0 - smoothstep(0.975, 1.0, r));
+  vec3 hot = mix(uColor, vec3(1.0), 0.1) * (1.0 + uRimGlow * 0.7);
+  col = mix(col, hot, clamp(rim * (0.55 + 0.3 * uRimGlow), 0.0, 1.0));
   // a window-light glint, always up and to the left: the one thing that makes a flat patch read as wet
   float glint = smoothstep(0.34, 0.0, length((rel - vec2(-0.3, -0.34)) * vec2(1.0, 1.5))) * smoothstep(1.0, 0.7, r);
   float glint2 = smoothstep(0.16, 0.0, length((rel - vec2(0.38, 0.22)) * vec2(1.0, 1.3))) * smoothstep(1.0, 0.7, r);
   col = mix(col, uColor * 1.3, uGlow * 0.5) + vec3(1.0) * (spec + sheen * 0.25 + (glint * 0.6 + glint2 * 0.35) * uGloss);
   // bubbles: rings that grow and burst in a loose grid
   if (uBubbles > 0.0) {
-    vec2 g = rel * 5.0;
+    vec2 g = rel * uBubbleCells;
     vec2 cell = floor(g);
     vec2 f = fract(g) - 0.5;
     float h0 = hash(cell + uSeed);
     float t = fract(uTime * (0.25 + 0.3 * h0) + h0 * 7.0);
-    float on = step(1.0 - uBubbles * 0.55, h0);
+    float on = step(1.0 - uBubbles * 0.45, h0) * smoothstep(0.92, 0.72, r);
     float d = length(f - (vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5) * 0.4);
-    float ring = smoothstep(0.02, 0.0, abs(d - t * 0.28)) * (1.0 - t) * on;
+    float ring = smoothstep(0.045, 0.0, abs(d - t * 0.36)) * (1.0 - t) * on;
     col += vec3(1.0, 1.0, 0.9) * ring * 0.9;
-    col = mix(col, uColor * 1.5, smoothstep(0.1, 0.0, d - t * 0.1) * (1.0 - t) * on * 0.3);
+    col = mix(col, uColor * 1.5, smoothstep(0.16, 0.0, d - t * 0.16) * (1.0 - t) * on * 0.35);
   }
-  float alpha = uOpacity * smoothstep(1.02, 0.9, r);
+  float alpha = uOpacity * smoothstep(1.0, 0.95, r);
   gl_FragColor = vec4(col, alpha);
 }
 `;
@@ -164,11 +173,16 @@ export class LiquidPool {
         uLobes: { value: look.lobes },
         uSeed: { value: seed },
         uSquare: { value: square },
+        uInset: { value: look.inset },
+        uLobeAmp: { value: look.lobeAmp },
         uOpacity: { value: 0 },
         uGloss: { value: look.gloss },
         uRim: { value: look.rim },
         uGlow: { value: look.glow },
         uBubbles: { value: look.bubbles },
+        uBubbleCells: { value: look.bubbleCells },
+        uRimGlow: { value: look.rimGlow },
+        uBody: { value: look.body },
       },
     });
     this.mesh = new THREE.Mesh(disc(), this.mat);

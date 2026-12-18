@@ -1528,13 +1528,20 @@ const LiquidLook = z.strictObject({
   lobes: z.number().int().min(2).max(12),
   /** strength of the wet highlight */
   gloss: z.number().min(0).max(3),
-  /** darker band at the edge, as a share of the radius */
+  /** the bright glowing rim at the edge, as a share of the radius, and how hot it burns (0 = body colour, 1+ = brighter than the body) */
   rim: z.number().min(0).max(0.6),
+  rimGlow: z.number().min(0).max(3),
+  /** brightness of the body (1 = the colour as given) */
+  body: z.number().min(0.2).max(2.5),
+  /** the outline is a blob inset from the full radius (0.85 = 85%, the rest is margin so it never passes the damage area), with static lumps of this size (share of the radius) */
+  inset: z.number().min(0.4).max(1),
+  lobeAmp: z.number().min(0).max(0.4),
   /** self-lit share, so it reads in shadow */
   glow: z.number().min(0).max(1),
   opacity: z.number().min(0).max(1),
-  /** bubbles drawn in the surface (0..1 density) */
+  /** bubbles drawn in the surface (0..1 density) and how many fit across the diameter (fewer = bigger) */
   bubbles: z.number().min(0).max(1),
+  bubbleCells: z.number().min(1).max(8),
   /** seconds fading out at the end of its life */
   fade: z.number().positive(),
   /** particle recipe for bubbles popping on the surface / fumes rising off it, and how often (s) for the whole pool; left out = none */
@@ -1555,7 +1562,7 @@ const GroundAoeLook = z.strictObject({
   crack: z.strictObject({
     /** main cracks running out from the centre */
     rays: z.number().int().min(3).max(20),
-    /** crack width in texture pixels (of 256) */
+    /** crack width at the centre in texture pixels (of 512): they taper to a point */
     width: z.number().positive(),
     /** decal size as a share of the strike's radius */
     reach: z.number().positive().max(2),
@@ -1565,7 +1572,7 @@ const GroundAoeLook = z.strictObject({
     grow: z.number().positive(),
     hold: z.number().min(0),
     fade: z.number().positive(),
-    /** the crack's dark line and the glow in it; "$" is the strike's colour */
+    /** the crack's hot core colour and the glow around it; "$" is the strike's colour */
     color: z.union([color, z.literal('$')]),
     glow: z.union([color, z.literal('$')]),
     /** dark scorch disc under the cracks (0..1) */

@@ -220,7 +220,7 @@ export class Hazards {
     if (tuning) {
       // a real liquid: spreads out, wobbling edge, glossy, bubbling and fuming (data/tuning/liquid.json, kind named by the zone's `liquid`, default acid)
       const look = liquidLook(tuning, typeof z.def.liquid === 'string' ? z.def.liquid : 'acid');
-      const pool = new LiquidPool(look, z.color ?? '#9cff3f', z.radius * 1.08, Math.abs(seed) * 16);
+      const pool = new LiquidPool(look, z.color ?? '#9cff3f', z.radius, Math.abs(seed) * 16);
       pool.mesh.position.set(z.x, z.y + FLOOR_LIFT, z.z);
       this.scene.add(pool.mesh);
       return { decal: pool.mesh, pool, bubbleIn: 0, fumeIn: 0, seen: true };
@@ -257,7 +257,7 @@ export class Hazards {
       return;
     }
     const grow = 1 - (1 - Math.min(1, age / GROW)) ** 3;
-    v.decal.scale.setScalar(Math.max(0.01, z.radius * 1.08 * grow));
+    v.decal.scale.setScalar(Math.max(0.01, z.radius * grow));
     const fade = Math.min(1, z.time / FADE);
     (v.decal.material as THREE.MeshBasicMaterial).opacity = (0.72 + 0.1 * Math.sin(time * 3 + z.x)) * fade;
     v.bubbleIn -= dt;

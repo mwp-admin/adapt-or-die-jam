@@ -7,21 +7,32 @@
     "wobbleHz": 0.9,
     "lobes": 5,
     "gloss": 1.1,
-    "rim": 0.18,
+    "rim": 0.14,
     "glow": 0.25,
     "opacity": 0.88,
     "bubbles": 0.5,
-    "fade": 0.8
+    "fade": 0.8,
+    "rimGlow": 0.9,
+    "body": 1.0,
+    "inset": 0.86,
+    "lobeAmp": 0.12,
+    "bubbleCells": 2.4
   },
   "kinds": {
     "acid": {
-      "glow": 0.5,
+      "glow": 0.6,
       "gloss": 1.3,
-      "bubbles": 0.9,
+      "bubbles": 0.7,
       "wobble": 0.06,
       "bubbleRecipe": "puddle_tick",
       "fumeRecipe": "fume",
-      "fumeEvery": 0.22
+      "fumeEvery": 0.22,
+      "body": 1.3,
+      "rimGlow": 1.6,
+      "inset": 0.84,
+      "lobeAmp": 0.14,
+      "bubbleCells": 2.2,
+      "overshoot": 0.08
     },
     "spill": {
       "spread": 0.22,
@@ -32,7 +43,10 @@
       "rim": 0.12,
       "bubbles": 0,
       "opacity": 0.92,
-      "fade": 1.0
+      "fade": 1.0,
+      "rimGlow": 0.5,
+      "inset": 0.86,
+      "lobeAmp": 0.16
     }
   }
 }

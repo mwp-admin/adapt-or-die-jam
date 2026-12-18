@@ -8,7 +8,7 @@ const QUAD = new THREE.PlaneGeometry(2, 2);
 const GRAVITY = 26;
 /** Crack textures kept and reused (variety without painting one per slam). */
 const VARIANTS = 4;
-const TEX_SIZE = 256;
+const TEX_SIZE = 512;
 
 /** What a slam looks like: the base with the cue's overrides on top (data/tuning/groundaoe.json). */
 export function groundAoeLook(tuning: GroundAoeTuning, cue: string): GroundAoeLookDef | null {
@@ -23,9 +23,9 @@ export function groundAoeLook(tuning: GroundAoeTuning, cue: string): GroundAoeLo
 }
 
 /**
- * Cracks spreading out from the middle of the texture: jagged main rays that shoot outward and fork, a dark scorch under them,
- * and a glow line in the cracks. White on transparent (the line colour and the glow are both painted, so the caller's colour
- * tints only the glow via the `glow` canvas pass). Seeded, so the same variant always looks the same.
+ * Cracks spreading out from the middle of the texture, like a smashed floor: a few jagged main cracks (thick at the middle, tapering to
+ * a point), at most one fork on each, a gold glow bleeding out of them and a white-hot core. No dark outline. All inside the texture's
+ * reach, so the slam's ring carries the edge. Seeded, so the same variant always looks the same.
  */
 export function crackTexture(look: GroundAoeLookDef['crack'], glow: string, seed: number): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -37,57 +37,73 @@ export function crackTexture(look: GroundAoeLookDef['crack'], glow: string, seed
   const reach = mid * 0.94;
 
   if (look.scorch > 0) {
-    const fill = g.createRadialGradient(mid, mid, 0, mid, mid, reach);
-    fill.addColorStop(0, `rgba(10,8,14,${look.scorch})`);
-    fill.addColorStop(0.7, `rgba(10,8,14,${look.scorch * 0.6})`);
-    fill.addColorStop(1, 'rgba(10,8,14,0)');
+    const fill = g.createRadialGradient(mid, mid, 0, mid, mid, reach * 0.8);
+    fill.addColorStop(0, `rgba(12,8,6,${look.scorch})`);
+    fill.addColorStop(0.7, `rgba(12,8,6,${look.scorch * 0.5})`);
+    fill.addColorStop(1, 'rgba(12,8,6,0)');
     g.fillStyle = fill;
     g.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
   }
 
-  // every crack is a list of points; branches fork off it. Cracks are jagged, not wavy: short straight runs with sharp kinks, thick at the middle and tapering out.
+  // every crack is a jagged run of points (short straight runs, sharp kinks) with the width at its start; a main crack may fork once
   type Pt = [number, number];
   const cracks: { pts: Pt[]; w: number }[] = [];
-  const walk = (x: number, y: number, angle: number, length: number, w: number, depth: number): void => {
+  const run = (x: number, y: number, angle: number, length: number, w: number, fork: boolean): void => {
     const pts: Pt[] = [[x, y]];
-    const steps = Math.max(3, Math.round(length / 22));
+    const steps = Math.max(4, Math.round(length / 20));
+    const forkAt = fork ? 2 + Math.floor(rnd() * Math.max(1, steps - 4)) : -1;
     let a = angle;
     for (let i = 1; i <= steps; i++) {
-      a += (rnd() - 0.5) * 0.55;
+      a += (rnd() - 0.5) * 0.6;
       x += Math.cos(a) * (length / steps);
       y += Math.sin(a) * (length / steps);
       pts.push([x, y]);
-      if (depth < 2 && i > 1 && i < steps - 1 && rnd() < 0.26) walk(x, y, a + (rnd() < 0.5 ? -1 : 1) * (0.55 + rnd() * 0.4), length * (0.28 + rnd() * 0.2), w * 0.6, depth + 1);
+      if (i === forkAt) run(x, y, a + (rnd() < 0.5 ? -1 : 1) * (0.5 + rnd() * 0.35), length * (0.3 + rnd() * 0.2), w * 0.55 * (1 - i / steps), false);
     }
     cracks.push({ pts, w });
   };
+  const jitter = rnd() * Math.PI * 2;
   for (let i = 0; i < look.rays; i++) {
-    const a = ((i + (rnd() - 0.5) * 0.6) / look.rays) * Math.PI * 2;
-    walk(mid, mid, a, reach * (0.65 + rnd() * 0.35), look.width, 0);
+    const a = jitter + ((i + (rnd() - 0.5) * 0.5) / look.rays) * Math.PI * 2;
+    run(mid, mid, a, reach * (0.7 + rnd() * 0.3), look.width, true);
   }
 
-  // drawn run by run so the width tapers toward the tip
-  const stroke = (style: string, widthMul: number, alpha: number, blur = 0): void => {
-    g.strokeStyle = style;
-    g.lineJoin = 'round';
-    g.lineCap = 'round';
-    g.globalAlpha = alpha;
-    g.shadowColor = blur ? glow : 'transparent';
-    g.shadowBlur = blur;
+  // each crack is one filled shape: wide at the start, narrowing to a point at the tip
+  const shape = (widthMul: number): void => {
     for (const { pts, w } of cracks) {
-      for (let i = 1; i < pts.length; i++) {
-        g.beginPath();
-        g.moveTo(pts[i - 1]![0], pts[i - 1]![1]);
-        g.lineTo(pts[i]![0], pts[i]![1]);
-        g.lineWidth = Math.max(1, w * widthMul * (1 - ((i - 1) / pts.length) * 0.85));
-        g.stroke();
+      const n = pts.length;
+      const left: Pt[] = [];
+      const right: Pt[] = [];
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[Math.max(0, i - 1)]!;
+        const p1 = pts[Math.min(n - 1, i + 1)]!;
+        const dx = p1[0] - p0[0];
+        const dy = p1[1] - p0[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const half = (w * widthMul * (1 - i / (n - 1)) ** 0.85) / 2;
+        left.push([pts[i]![0] - (dy / len) * half, pts[i]![1] + (dx / len) * half]);
+        right.push([pts[i]![0] + (dy / len) * half, pts[i]![1] - (dx / len) * half]);
       }
+      g.beginPath();
+      g.moveTo(left[0]![0], left[0]![1]);
+      for (let i = 1; i < n; i++) g.lineTo(left[i]![0], left[i]![1]);
+      for (let i = n - 1; i >= 0; i--) g.lineTo(right[i]![0], right[i]![1]);
+      g.closePath();
+      g.fill();
     }
-    g.globalAlpha = 1;
   };
-  stroke(glow, 2.2, 0.45, 8); // the glow bleeding out of the crack
-  stroke(look.color === '$' ? '#14121a' : look.color, 1.3, 1); // the dark line
-  stroke(glow, 0.3, 0.9); // hot thread down the middle
+  g.fillStyle = glow;
+  g.shadowColor = glow;
+  g.shadowBlur = 14;
+  g.globalAlpha = 0.55;
+  shape(2.6); // the glow bleeding out of the crack
+  g.shadowBlur = 0;
+  g.globalAlpha = 1;
+  g.fillStyle = glow;
+  shape(1.5); // molten edge
+  g.fillStyle = look.color === '$' ? '#ffffff' : look.color;
+  shape(0.8); // white-hot core
+  g.globalAlpha = 1;
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
