@@ -14,6 +14,8 @@ import type { AppContext, Scene, SceneId, SceneParams } from '../app/SceneManage
 import { TUNING } from '../core/content/schema';
 import { IsoCamera } from '../game/camera/IsoCamera';
 import { PlayerMover } from '../game/PlayerMover';
+import { Post } from '../game/render/Post';
+import sceneData from '../../data/tuning/scene.json';
 import cameraData from '../../data/tuning/camera.json';
 
 export const PLAYER_RADIUS = 0.5;
@@ -43,6 +45,7 @@ export abstract class BlockoutScene implements Scene {
   protected three = new ThreeScene();
   protected iso = new IsoCamera(16 / 9, CAMERA);
   private lastFrame = 0;
+  private post: Post | null = null;
   private focus = new Vector3();
   protected player!: Mesh;
   /** Kept so a scene can retint the lighting (run rooms: per-biome ambient + sun). */
@@ -113,10 +116,19 @@ export abstract class BlockoutScene implements Scene {
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
     }
-    this.ctx.renderer.render(this.three, this.camera);
+    this.post ??= this.makePost();
+    this.post.render(dt);
+  }
+
+  private makePost(): Post {
+    const post = new Post(this.ctx.renderer, this.three, this.camera, sceneData.post.bloom);
+    post.enabled = !new URLSearchParams(window.location.search).has('nobloom');
+    return post;
   }
 
   exit(): void {
+    this.post?.dispose();
+    this.post = null;
     this.three.traverse((o) => {
       if (o instanceof Mesh) {
         o.geometry.dispose();

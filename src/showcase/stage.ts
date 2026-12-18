@@ -24,6 +24,7 @@ import sceneTuning from '../../data/tuning/scene.json';
 import type { ModelDef } from '../core/content/schema';
 import { IsoCamera, type CameraConfig } from '../game/camera/IsoCamera';
 import { buildBody, disposeBody } from '../game/render/Model';
+import { Post } from '../game/render/Post';
 
 export type ViewMode = 'game' | 'close';
 
@@ -111,6 +112,8 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
 
   const cfg: CameraConfig = { ...gameCfg };
   const iso = new IsoCamera(1, cfg);
+  const post = new Post(renderer, scene, iso.camera, sceneTuning.post.bloom);
+  post.enabled = !new URLSearchParams(window.location.search).has('nobloom');
   const frameFns = new Set<(dt: number) => void>();
 
   // camera glide: focus and distance ease toward the goals; the iso camera clamps and applies
@@ -124,6 +127,7 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
     const h = host.clientHeight || 1;
     aspect = w / h;
     renderer.setSize(w, h, false);
+    post.setSize(w, h);
     iso.camera.aspect = aspect;
     iso.camera.updateProjectionMatrix();
   };
@@ -171,7 +175,7 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
     cfg.pitchDeg = MathUtils.damp(cfg.pitchDeg, wide ? (look?.pitchDeg ?? gameCfg.pitchDeg) : CLOSE_PITCH, 6, dt);
     cfg.distance = MathUtils.damp(cfg.distance, goalDist * (wide ? widthFix() : 1), 6, dt);
     iso.update(dt, goalFocus);
-    renderer.render(scene, iso.camera);
+    post.render(dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
