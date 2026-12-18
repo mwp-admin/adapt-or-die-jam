@@ -11,6 +11,7 @@ import { RigidbodyComponent } from '../RigidbodyComponent';
 import { Animator } from './Animator';
 import { ClipPlayer } from './ClipPlayer';
 import { Fx } from './Fx';
+import { GroundAoe } from './GroundAoe';
 import { Hazards } from './Hazards';
 import { DnaOrbs } from './DnaOrbs';
 import { FALLBACK_MODEL, buildBody, disposeBody, primaryMaterial } from './Model';
@@ -75,6 +76,7 @@ export class RunRenderer {
   private dnaOrbs!: DnaOrbs;
   private lootOrbs!: DnaOrbs;
   private hazards!: Hazards;
+  private groundAoe!: GroundAoe;
   private readonly shake = new CameraShake();
   private screen!: ScreenFx;
   private overlay: ScreenOverlay | null = null;
@@ -116,14 +118,16 @@ export class RunRenderer {
       telegraph: () => tuning().telegraph,
       afterimage: () => tuning().afterimage,
       hitFlash: () => tuning().readability.hitFlash,
+      liquid: () => tuning().liquid,
       light: !lowfx,
     });
+    this.groundAoe = new GroundAoe(this.scene, () => tuning().groundaoe, this.particles, (amount) => this.shake.add(amount), lowfx);
     this.smear = new Smear(this.scene, () => tuning().smear, { particles: this.particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
     this.trails = new Trails(this.scene, () => tuning().trails);
     this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
     // resource drops reuse the orb at a smaller size; the colour is the resource's
     this.lootOrbs = new DnaOrbs(this.scene, () => ({ ...tuning().trails, orb: { ...tuning().trails.orb, brighten: 0.05, radius: tuning().trails.orb.radius * 0.7, glow: tuning().trails.orb.glow * 0.7, bead: { ...tuning().trails.orb.bead, orbit: 0 } } }));
-    this.hazards = new Hazards(this.scene, () => tuning().telegraph, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player');
+    this.hazards = new Hazards(this.scene, () => tuning().telegraph, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player', () => tuning().liquid);
   }
 
   /** Draw everything at `alpha` between ticks; `dt` is real time (animation, particles and shake play through hitstop). */
@@ -173,6 +177,7 @@ export class RunRenderer {
     this.overlay?.draw();
     this.fx.update(dt);
     this.particles.update(dt);
+    this.groundAoe.update(dt);
     this.smear.update(dt);
     const { transients } = combat;
     this.trails.track('projectile', [...transients.projectiles, ...transients.lobs], dt, this.camera);
@@ -213,6 +218,7 @@ export class RunRenderer {
     this.flashes = [];
     this.hazards?.clear();
     this.overlay?.dispose();
+    this.groundAoe?.clear();
     this.shadowGeo.dispose();
   }
 
@@ -298,6 +304,8 @@ export class RunRenderer {
     at: { x: number; y: number; z: number },
     { radius, arc, yaw, color, shape, width, weight }: { radius: number; arc: number; yaw: number; color?: string; shape?: string; width?: number; weight?: string },
   ): void {
+    // a ground slam (data/tuning/groundaoe.json): crack decal, ring, dust and debris instead of the flat flash
+    if (this.groundAoe?.has(name)) return this.groundAoe.play(name, at, radius, color);
     if (!this.smear) return;
     const f = { x: Math.sin(yaw), z: Math.cos(yaw) };
     if (this.smear.has(name)) {

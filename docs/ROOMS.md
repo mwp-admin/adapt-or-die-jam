@@ -84,3 +84,8 @@ Debug: `__game.run.scene.debugBreakChests()`, `__game.run.state()`, `__game.run.
 
 ## Perf notes
 Rooms are ~25 meshes, the town ~150, one shadowless sun + ambient. Static geometry is not merged yet; revisit only if a laptop drops under 60 fps.
+
+## Liquid and ground slam (FX_SYSTEM primitives)
+
+- **Liquid** (`src/game/render/Liquid.ts`, `data/tuning/liquid.json`): `LiquidPool` is one shader-drawn puddle (spreading splat, wobbling edge, wet glints lit from the world's up-left, rim, bubbles). Kinds are `base` + per-kind overrides: `acid` (lob zones and the room/level acid hazards, with bubble and fume particle recipes) and `spill` (death spills, spawned by `Fx.gibs`). A `zone` effect can name another kind with `"liquid": "<kind>"`. New liquid = a new entry under `kinds`. Room/level acid fills its collision rectangle (`square`) and runs on `RoomView.update` / `LevelView.update`.
+- **Ground slam** (`src/game/render/GroundAoe.ts`, `data/tuning/groundaoe.json`): any strike whose `vfx` name is listed in `cues` (today `shockwave`) gets a crack decal (only from `crack.minRadius`), the `ring` and `dust` particle recipes, thrown debris and optional shake, all sized by the strike's radius and tinted by its colour. New slam look = a new cue with overrides.

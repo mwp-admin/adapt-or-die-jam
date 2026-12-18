@@ -17,6 +17,8 @@ import {
 } from '../world/rooms';
 import { generateLevel, LevelRuntime, LevelView, type LevelDef } from '../world/level';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
+import type { LiquidLookDef } from '../core/content/schema';
+import { liquidLook } from '../game/render/Liquid';
 import { rollPacks } from '../game/encounter/packs';
 import { floorOk, placePacks } from './levelPacks';
 import { layoutPack } from '../game/encounter/packs';
@@ -426,7 +428,7 @@ export class RunScene extends BlockoutScene {
     this.runtime = null;
     this.lview?.dispose();
     const rt = new LevelRuntime(level);
-    const view = new LevelView(level, biome);
+    const view = new LevelView(level, biome, this.acidLook());
     this.lrt = rt;
     this.lview = view;
     this.three.add(view.group);
@@ -482,6 +484,12 @@ export class RunScene extends BlockoutScene {
     this.events.emit('roomStart', start);
   }
 
+  /** The liquid look of acid hazards (data/tuning/liquid.json); none before the content is loaded. */
+  private acidLook(): LiquidLookDef | undefined {
+    const t = this.sim?.game.store.content.tuning.liquid;
+    return t ? liquidLook(t, 'acid') : undefined;
+  }
+
   /** vex's packs, rolled for this incursion and placed on the level; they wake as the player nears (RunEncounter.startPacks). */
   private planPacks(): void {
     const level = this.level!;
@@ -520,7 +528,7 @@ export class RunScene extends BlockoutScene {
     this.view?.dispose();
 
     const runtime = new RoomRuntime(room);
-    const view = new RoomView(room, biome);
+    const view = new RoomView(room, biome, this.acidLook());
     this.runtime = runtime;
     this.view = view;
     this.three.add(view.group);
@@ -596,6 +604,8 @@ export class RunScene extends BlockoutScene {
     this.lastRender = now;
     this.sim?.render(alpha, dt);
     if (this.sim) this.sim.drops(this.dna.drops, this.loot.drops, dt);
+    this.view?.update(now / 1000);
+    this.lview?.update(now / 1000);
     this.updateOverview();
     super.render(alpha, aspect);
   }

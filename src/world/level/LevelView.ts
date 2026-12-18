@@ -2,6 +2,8 @@
 // scenery is instanced; only the crates, the gate, the exit pad and the crystals are separate meshes.
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, OctahedronGeometry, type BufferGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { LiquidLookDef } from '../../core/content/schema';
+import type { LiquidPool } from '../../game/render/Liquid';
 import { buildDecor } from '../rooms/decor';
 import { hazardMesh } from '../rooms/RoomView';
 import type { BiomeDef, DoorDef, RoomDef } from '../rooms/schema';
@@ -57,7 +59,10 @@ export class LevelView {
   private padShut: MeshStandardMaterial;
   private gateShut: MeshStandardMaterial;
 
-  constructor(readonly level: LevelDef, biome: BiomeDef) {
+  /** liquid hazards (acid), whose wobble runs on `update` */
+  readonly pools: LiquidPool[] = [];
+
+  constructor(readonly level: LevelDef, biome: BiomeDef, liquid?: LiquidLookDef) {
     const g = this.group;
     const add = (m: Mesh | null) => m && g.add(m);
 
@@ -80,7 +85,7 @@ export class LevelView {
       decor.position.set(c.cx, 0, c.cz);
       g.add(decor);
     }
-    for (const h of level.hazards) g.add(hazardMesh(h, biome));
+    for (const h of level.hazards) g.add(hazardMesh(h, biome, liquid ? { look: liquid, pools: this.pools } : undefined));
     const chestMat = mat(biome.chest, biome.chest, 0.25);
     for (const c of level.chests) {
       const mesh = new Mesh(new BoxGeometry(c.size, c.size * 0.8, c.size), chestMat);
@@ -120,6 +125,11 @@ export class LevelView {
   setCleared(cleared: boolean): void {
     this.pad.material = cleared ? this.padOpen : this.padShut;
     this.pad.position.y = cleared ? 0.1 : 0.06;
+  }
+
+  /** Run the liquids' wobble; `time` is the scene clock. */
+  update(time: number): void {
+    for (const p of this.pools) p.still(time);
   }
 
   dispose(): void {
