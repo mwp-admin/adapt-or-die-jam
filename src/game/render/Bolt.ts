@@ -1,0 +1,268 @@
+import * as THREE from 'three';
+import type { BiomeBoltDef } from '../../world/rooms/schema';
+
+/** points per fork (they are short) */
+const FORK_POINTS = 7;
+
+/** Camera-facing ribbon: 3 vertices per path point (edge, centre, edge), the centre bright and the edges black, so it fades soft when added. */
+class Ribbon {
+  readonly mesh: THREE.Mesh;
+  private pos: Float32Array;
+  private col: Float32Array;
+
+  constructor(maxPoints: number, private halfWidth: number, private color: THREE.Color, scene: THREE.Scene) {
+    this.pos = new Float32Array(maxPoints * 9);
+    this.col = new Float32Array(maxPoints * 9);
+    const idx: number[] = [];
+    // a path is drawn as quads between consecutive points; a path break is a degenerate (zero-area) quad
+    for (let i = 0; i < maxPoints - 1; i++) {
+      const a = i * 3;
+      const b = (i + 1) * 3;
+      idx.push(a, a + 1, b, a + 1, b + 1, b, a + 1, a + 2, b + 1, a + 2, b + 2, b + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setIndex(idx);
+    this.mesh = new THREE.Mesh(
+      g,
+      new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
+    );
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 4;
+    scene.add(this.mesh);
+  }
+
+  /** Write `paths` (each a list of points with a 0..1 brightness) facing `cam`; unused points collapse to nothing. */
+  write(paths: { p: THREE.Vector3; k: number }[][], cam: THREE.Vector3, gain: number): void {
+    let v = 0;
+    const t = new THREE.Vector3();
+    const view = new THREE.Vector3();
+    const side = new THREE.Vector3();
+    const dead = (p: THREE.Vector3): void => {
+      // a zero-width black point: the quad joining two of them (or one to a path end) draws nothing
+      const o = v * 9;
+      this.pos.set([p.x, p.y, p.z, p.x, p.y, p.z, p.x, p.y, p.z], o);
+      this.col.fill(0, o, o + 9);
+      v++;
+    };
+    for (const path of paths) {
+      dead(path[0]!.p);
+      for (let i = 0; i < path.length; i++) {
+        const cur = path[i]!;
+        const a = path[Math.max(0, i - 1)]!.p;
+        const b = path[Math.min(path.length - 1, i + 1)]!.p;
+        t.subVectors(b, a).normalize();
+        view.subVectors(cam, cur.p).normalize();
+        side.crossVectors(t, view).normalize().multiplyScalar(this.halfWidth * (0.35 + 0.65 * cur.k));
+        const o = v * 9;
+        const br = cur.k * gain;
+        this.pos.set([cur.p.x - side.x, cur.p.y - side.y, cur.p.z - side.z, cur.p.x, cur.p.y, cur.p.z, cur.p.x + side.x, cur.p.y + side.y, cur.p.z + side.z], o);
+        this.col.set([0, 0, 0, this.color.r * br, this.color.g * br, this.color.b * br, 0, 0, 0], o);
+        v++;
+      }
+      dead(path[path.length - 1]!.p);
+    }
+    // park the rest on the last point
+    const cap = this.pos.length / 9;
+    const rest = paths.length ? paths[paths.length - 1]![paths[paths.length - 1]!.length - 1]!.p : new THREE.Vector3();
+    for (; v < cap; v++) {
+      const o = v * 9;
+      this.pos.set([rest.x, rest.y, rest.z, rest.x, rest.y, rest.z, rest.x, rest.y, rest.z], o);
+      this.col.fill(0, o, o + 9);
+    }
+    (this.mesh.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+    (this.mesh.geometry.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  dispose(scene: THREE.Scene): void {
+    scene.remove(this.mesh);
+    this.mesh.geometry.dispose();
+    (this.mesh.material as THREE.Material).dispose();
+  }
+}
+
+/** a soft round glow, made from numbers (no canvas, so it also builds in node) */
+function glowTexture(): THREE.DataTexture {
+  const n = 64;
+  const d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const r = Math.hypot((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5) * 2;
+      const a = Math.max(0, 1 - r) ** 2.2;
+      d.set([255, 255, 255, Math.round(a * 255)], (y * n + x) * 4);
+    }
+  const t = new THREE.DataTexture(d, n, n);
+  t.needsUpdate = true;
+  return t;
+}
+
+/**
+ * A flickering lightning bolt from one crown to another: a jagged path re-rolled `hz` times a second (with the odd dim beat), a wide cyan
+ * glow ribbon under a thin white core, short forks, a flare at each end and at the midpoint, and a small spark burst from the midpoint.
+ * Everything is additive, so it lights up a dark scene without needing a bloom pass. Data: `bolt` of a biome.
+ */
+export class Bolt {
+  private glow: Ribbon;
+  private core: Ribbon;
+  private flares: THREE.Sprite[] = [];
+  private sparks: THREE.Points;
+  private sparkVel: THREE.Vector3[] = [];
+  private sparkAge: number[] = [];
+  private sparkLife = 0.4;
+  private paths: { p: THREE.Vector3; k: number }[][] = [];
+  private clock = 0;
+  private roll = 0;
+  private level = 1;
+  private tex = glowTexture();
+  private mid = new THREE.Vector3();
+
+  constructor(
+    private scene: THREE.Scene,
+    private cfg: BiomeBoltDef,
+    private camera: () => THREE.Vector3,
+  ) {
+    const maxPoints = cfg.segments + 1 + cfg.forks * FORK_POINTS + 2 * (cfg.forks + 1) + 2;
+    this.glow = new Ribbon(maxPoints, cfg.glow, new THREE.Color(cfg.color), scene);
+    this.core = new Ribbon(maxPoints, cfg.core, new THREE.Color(cfg.coreColor), scene);
+    for (let i = 0; i < 3; i++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex, color: cfg.color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+      s.renderOrder = 4;
+      scene.add(s);
+      this.flares.push(s);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cfg.sparks * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    this.sparks = new THREE.Points(
+      g,
+      new THREE.PointsMaterial({ map: this.tex, color: '#bfeaff', size: 0.5, sizeAttenuation: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }),
+    );
+    this.sparks.frustumCulled = false;
+    this.sparks.renderOrder = 5;
+    this.sparks.visible = false;
+    scene.add(this.sparks);
+    for (let i = 0; i < cfg.sparks; i++) {
+      this.sparkVel.push(new THREE.Vector3());
+      this.sparkAge.push(Infinity);
+    }
+    this.reroll();
+  }
+
+  /** midpoint of the bolt (where the sparks fly from) */
+  get midpoint(): THREE.Vector3 {
+    return this.mid;
+  }
+
+  private reroll(): void {
+    const { from, to, segments, jitter, arch, forks } = this.cfg;
+    const a = new THREE.Vector3(...from);
+    const b = new THREE.Vector3(...to);
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = dir.length();
+    dir.normalize();
+    // two directions across the bolt: up, and sideways on the ground
+    const up = new THREE.Vector3(0, 1, 0);
+    const across = new THREE.Vector3().crossVectors(dir, up).normalize();
+    const main: { p: THREE.Vector3; k: number }[] = [];
+    let walk = 0;
+    let walkUp = 0;
+    for (let i = 0; i <= segments; i++) {
+      const u = i / segments;
+      const env = Math.sin(Math.PI * u) ** 0.6; // calm at the crowns
+      walk = walk * 0.35 + (Math.random() * 2 - 1) * jitter * env;
+      walkUp = walkUp * 0.35 + (Math.random() * 2 - 1) * jitter * 0.8 * env;
+      const p = a.clone().lerp(b, u);
+      p.addScaledVector(across, walk).addScaledVector(up, walkUp + arch * Math.sin(Math.PI * u));
+      main.push({ p, k: 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 1.3 + 0.1)) });
+    }
+    this.paths = [main];
+    for (let f = 0; f < forks; f++) {
+      const at = 4 + Math.floor(Math.random() * (segments - 8));
+      const base = main[at]!.p;
+      const ang = Math.random() * Math.PI * 2;
+      const out = new THREE.Vector3().addScaledVector(across, Math.cos(ang)).addScaledVector(up, Math.sin(ang) * 0.7).addScaledVector(dir, (Math.random() - 0.5) * 0.8).normalize();
+      const flen = len * (0.05 + Math.random() * 0.06);
+      const fork: { p: THREE.Vector3; k: number }[] = [];
+      let w = 0;
+      for (let i = 0; i < FORK_POINTS; i++) {
+        const u = i / (FORK_POINTS - 1);
+        w = w * 0.3 + (Math.random() * 2 - 1) * jitter * 0.35;
+        fork.push({ p: base.clone().addScaledVector(out, flen * u).addScaledVector(across, w * u), k: 0.5 * (1 - u) + 0.05 });
+      }
+      this.paths.push(fork);
+    }
+    this.mid.copy(main[Math.floor(segments / 2)]!.p);
+    // flicker: mostly bright, sometimes a dim beat, rarely a near-blackout
+    const r = Math.random();
+    this.level = r < 0.08 ? 0.15 : r < 0.3 ? 0.55 + Math.random() * 0.2 : 0.9 + Math.random() * 0.4;
+    if (this.cfg.sparks > 0 && this.level > 0.8 && Math.random() < 0.7) this.burst();
+    this.roll++;
+  }
+
+  private burst(): void {
+    const g = this.sparks.geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < this.sparkVel.length; i++) {
+      g.setXYZ(i, this.mid.x, this.mid.y, this.mid.z);
+      const th = Math.random() * Math.PI * 2;
+      const sp = 2 + Math.random() * 5;
+      this.sparkVel[i]!.set(Math.cos(th) * sp, 1 + Math.random() * 4, Math.sin(th) * sp);
+      this.sparkAge[i] = Math.random() * 0.05;
+    }
+    this.sparks.visible = true;
+  }
+
+  update(dt: number): void {
+    this.clock += dt;
+    if (this.clock >= 1 / this.cfg.hz) {
+      this.clock = this.clock % (1 / this.cfg.hz);
+      this.reroll();
+    }
+    const cam = this.camera();
+    const gain = this.cfg.intensity * this.level;
+    this.glow.write(this.paths, cam, gain * 0.7);
+    this.core.write(this.paths, cam, gain * 1.1);
+    const main = this.paths[0]!;
+    const ends = [main[0]!.p, this.mid, main[main.length - 1]!.p];
+    const size = [2.2, 1.7, 2.2];
+    for (let i = 0; i < 3; i++) {
+      const s = this.flares[i]!;
+      s.position.copy(ends[i]!);
+      s.scale.setScalar(size[i]! * (0.8 + 0.4 * this.level));
+      (s.material as THREE.SpriteMaterial).opacity = Math.min(1, 0.5 * this.level + 0.1);
+    }
+    // sparks: fly out from the midpoint, fall, fade (size shrinks by dimming through the colour)
+    if (this.sparks.visible) {
+      const g = this.sparks.geometry.getAttribute('position') as THREE.BufferAttribute;
+      let alive = 0;
+      for (let i = 0; i < this.sparkVel.length; i++) {
+        this.sparkAge[i]! += dt;
+        const age = this.sparkAge[i]!;
+        if (age > this.sparkLife) {
+          g.setXYZ(i, 0, -50, 0);
+          continue;
+        }
+        alive++;
+        const v = this.sparkVel[i]!;
+        v.y -= 14 * dt;
+        v.multiplyScalar(1 - 2 * dt);
+        g.setXYZ(i, g.getX(i) + v.x * dt, g.getY(i) + v.y * dt, g.getZ(i) + v.z * dt);
+      }
+      g.needsUpdate = true;
+      (this.sparks.material as THREE.PointsMaterial).opacity = 1;
+      if (!alive) this.sparks.visible = false;
+    }
+  }
+
+  dispose(): void {
+    this.glow.dispose(this.scene);
+    this.core.dispose(this.scene);
+    for (const s of this.flares) {
+      this.scene.remove(s);
+      (s.material as THREE.Material).dispose();
+    }
+    this.scene.remove(this.sparks);
+    this.sparks.geometry.dispose();
+    (this.sparks.material as THREE.Material).dispose();
+    this.tex.dispose();
+  }
+}

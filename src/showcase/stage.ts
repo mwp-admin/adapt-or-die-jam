@@ -34,7 +34,7 @@ export interface Stage {
   /** The 80 x 80 tissue floor; the Scene tab hides it behind its own room. */
   floor: Mesh;
   /** The two lights an environment grade tints (`applyBiome(scene, biome, lights.ambient, lights.sun)`). */
-  lights: { ambient: HemisphereLight; sun: DirectionalLight };
+  lights: { ambient: HemisphereLight; sun: DirectionalLight; rim: DirectionalLight; back: DirectionalLight };
   /** Called every frame with dt in seconds; returns the unsubscribe. */
   onFrame(fn: (dt: number) => void): () => void;
   /** Where the camera looks (world XZ + height) and how close: `game` is the game's pulled-back view. */
@@ -132,7 +132,7 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
     iso,
     player,
     floor,
-    lights: { ambient: hemi, sun: key },
+    lights: { ambient: hemi, sun: key, rim, back },
     right: new Vector3(Math.cos(iso.yaw), 0, -Math.sin(iso.yaw)),
     onFrame(fn) {
       frameFns.add(fn);
