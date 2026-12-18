@@ -142,7 +142,6 @@ export const BiomeShowcase = z.strictObject({
 });
 export type BiomeShowcaseDef = z.infer<typeof BiomeShowcase>;
 
-<<<<<<< HEAD
 /** Folded floor (brain gyri): lobes lit by colour + bump, grooves glow (`grooveAlt` takes `altShare` of them). `tile` = metres per texture tile. */
 export const FloorFolds = z.strictObject({
   top: color,
@@ -191,7 +190,6 @@ export const Tree = z.strictObject({
   seed: z.number().int(),
 });
 export type TreeDef = z.infer<typeof Tree>;
-=======
 /** Optional lighting rig on top of ambient/sun: the hemisphere's ground colour and the two coloured fill lights (rim, back). Without it the scene's own rig stays. */
 export const BiomeLighting = z.strictObject({
   hemiGround: color.optional(),
@@ -223,7 +221,6 @@ export const BiomeBolt = z.strictObject({
   sparks: z.number().int().min(0).max(60).default(22),
 });
 export type BiomeBoltDef = z.infer<typeof BiomeBolt>;
->>>>>>> 70ff3a1 (WIP: biome lighting + bolt (Bolt.ts))
 
 export const Biome = z.strictObject({
   id,
@@ -247,14 +244,11 @@ export const Biome = z.strictObject({
   /** scenery, same for every room of this biome */
   decor: z.array(Decor).max(8).default([]),
   showcase: BiomeShowcase.optional(),
-<<<<<<< HEAD
   /** optional special looks; without them the biome is plain block-out */
   floorFolds: FloorFolds.optional(),
   rimBlocks: RimBlocks.optional(),
   trees: z.array(Tree).max(4).default([]),
-=======
   lighting: BiomeLighting.optional(),
   bolt: BiomeBolt.optional(),
->>>>>>> 70ff3a1 (WIP: biome lighting + bolt (Bolt.ts))
 });
 export type BiomeDef = z.infer<typeof Biome>;
