@@ -6,15 +6,23 @@ import {
   Fog,
   Mesh,
   MeshStandardMaterial,
-  PerspectiveCamera,
+  type PerspectiveCamera,
   Scene as ThreeScene,
+  Vector3,
 } from 'three';
 import type { AppContext, Scene, SceneId, SceneParams } from '../app/SceneManager';
+import { TUNING } from '../core/content/schema';
+import { IsoCamera } from '../game/camera/IsoCamera';
 import { PlayerMover } from '../game/PlayerMover';
+import cameraData from '../../data/tuning/camera.json';
 
 export const PLAYER_RADIUS = 0.5;
 export const PLAYER_HEIGHT = 1.8;
 
+/** data/tuning/camera.json: the follow camera's angle, distance, fov, follow speed and edge margin (yawDeg must stay 0: input is screen-up = -z). */
+const CAMERA = TUNING.camera.parse(cameraData);
+
+/** A fixed camera placement (room framing helpers still use it). */
 export interface CameraRig {
   x: number;
   y: number;
@@ -25,7 +33,7 @@ export interface CameraRig {
 
 /**
  * Shared base for the walkable block-out scenes (town, run rooms): a three scene with
- * lights, a capsule player on a PlayerMover, and a fixed camera. Subclasses fill the world.
+ * lights, a capsule player on a PlayerMover, and a fixed-angle camera that follows the player. Subclasses fill the world.
  */
 export abstract class BlockoutScene implements Scene {
   abstract readonly id: SceneId;
@@ -33,7 +41,9 @@ export abstract class BlockoutScene implements Scene {
 
   protected ctx!: AppContext;
   protected three = new ThreeScene();
-  protected camera = new PerspectiveCamera(38, 16 / 9, 0.1, 200);
+  protected iso = new IsoCamera(16 / 9, CAMERA);
+  private lastFrame = 0;
+  private focus = new Vector3();
   protected player!: Mesh;
   /** Kept so a scene can retint the lighting (run rooms: per-biome ambient + sun). */
   protected ambient = new AmbientLight('#ffffff', 0.9);
@@ -41,7 +51,12 @@ export abstract class BlockoutScene implements Scene {
   readonly mover = new PlayerMover({ speed: 7, accel: 60, radius: PLAYER_RADIUS });
 
   protected abstract build(params: SceneParams): void;
-  protected abstract rig(): CameraRig;
+  /** The walkable rectangle the camera stays inside, or null for no limit. */
+  protected abstract bounds(): { x0: number; x1: number; z0: number; z1: number } | null;
+  /** A fixed camera placement that replaces the follow camera (debug overviews), or null. */
+  protected overviewRig(): CameraRig | null {
+    return null;
+  }
   protected abstract background(): string;
 
   enter(ctx: AppContext, params: SceneParams): void {
@@ -57,16 +72,24 @@ export abstract class BlockoutScene implements Scene {
     t.add(this.player);
     this.build(params);
 
-    this.applyRig();
+    this.snapCamera();
   }
 
-  /** (Re)place the fixed camera from `rig()`. Run rooms call it when the room changes size. */
-  protected applyRig(): void {
-    const r = this.rig();
-    this.camera.fov = r.fov;
-    this.camera.position.set(r.x, r.y, r.z);
-    this.camera.lookAt(r.lookAt.x, r.lookAt.y, r.lookAt.z);
-    this.camera.updateProjectionMatrix();
+  protected get camera(): PerspectiveCamera {
+    return this.iso.camera;
+  }
+
+  /** Jump the camera onto the player (scene start, new room, teleport). Re-reads `bounds()`. */
+  protected snapCamera(): void {
+    const b = this.bounds();
+    if (b) this.iso.setRect(b.x0, b.x1, b.z0, b.z1);
+    this.lastFrame = 0;
+    this.iso.snapTo(this.focus.set(this.mover.x, 0, this.mover.z));
+  }
+
+  /** Screen shake to add to the camera this frame (run rooms: the sim's shake). */
+  protected shakeOffset(): Vector3 {
+    return NO_SHAKE;
   }
 
   abstract update(dt: number): void;
@@ -74,6 +97,18 @@ export abstract class BlockoutScene implements Scene {
   render(alpha: number, aspect: number): void {
     const p = this.mover.at(alpha);
     this.player.position.set(p.x, PLAYER_HEIGHT / 2, p.z);
+    const now = performance.now();
+    const dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
+    this.lastFrame = now;
+    this.iso.shakeOffset.copy(this.shakeOffset());
+    const ov = this.overviewRig();
+    if (ov) {
+      const c = this.camera;
+      c.fov = ov.fov;
+      c.position.set(ov.x, ov.y, ov.z);
+      c.lookAt(ov.lookAt.x, ov.lookAt.y, ov.lookAt.z);
+      c.updateProjectionMatrix();
+    } else this.iso.update(dt, this.focus.set(p.x, 0, p.z));
     if (Math.abs(this.camera.aspect - aspect) > 1e-3) {
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
@@ -91,6 +126,8 @@ export abstract class BlockoutScene implements Scene {
     this.three.clear();
   }
 }
+
+const NO_SHAKE = new Vector3();
 
 export function capsule(color: string): Mesh {
   return new Mesh(

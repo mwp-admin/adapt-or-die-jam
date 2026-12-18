@@ -12,7 +12,7 @@ import { DnaSystem, dropOnDeath } from '../game/dna/DnaSystem';
 import { RunLoot } from '../game/run/RunLoot';
 import { RigidbodyComponent } from '../game/RigidbodyComponent';
 import {
-  RoomRuntime, RoomView, RunFlow, applyBiome, exitZone, formatWorldError, loadWorld, pickSpawns, planRun, resolveRoom, roomCamera, worldFiles,
+  RoomRuntime, RoomView, RunFlow, applyBiome, exitZone, formatWorldError, loadWorld, pickSpawns, planRun, resolveRoom, worldFiles,
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
 } from '../world/rooms';
 import { generateLevel, LevelRuntime, LevelView, type LevelDef } from '../world/level';
@@ -62,11 +62,10 @@ export type RunEvents = {
 };
 
 const FALLBACK = { biome: 'lungs', rooms: 2 };
-/** Level camera: the town's angle pulled in a little (offset from the point it looks at). */
-const CAM_Y = 30;
-const CAM_Z = 25;
 /** Seconds between the player's death and the summary (lets the die skill play). */
 const DEATH_DELAY = 1.2;
+
+const rectOf = (b: { halfX: number; halfZ: number }) => ({ x0: -b.halfX, x1: b.halfX, z0: -b.halfZ, z1: b.halfZ });
 
 /** Block-out run: walks the incursion's room list (data/world), locking doors until each room is cleared. */
 export class RunScene extends BlockoutScene {
@@ -97,14 +96,13 @@ export class RunScene extends BlockoutScene {
   private level: LevelDef | null = null;
   private lrt: LevelRuntime | null = null;
   private lview: LevelView | null = null;
-  private camAt = { x: 0, z: 0 };
   /** debug: frame the whole level from above (screenshots, the level map) */
   overview = false;
   /** set before entering the run to replay a level (tests, debug) */
   levelSeed: number | undefined;
   /** play the old room-by-room run even if the incursion has a `level` (the room kit's own tests) */
   legacyRooms = false;
-  private currentRig: CameraRig = { x: 0, y: 24, z: 20, lookAt: { x: 0, y: 0, z: 0 }, fov: 38 };
+  private overviewCam: CameraRig | null = null;
   private ending = false;
   private sim: RunSim | null = null;
   private lastRender = 0;
@@ -121,7 +119,11 @@ export class RunScene extends BlockoutScene {
   private killedNow = false;
 
   protected background = () => '#1c1f24';
-  protected rig = () => this.currentRig;
+  protected bounds = () => (this.level ? this.level.bounds : this.runtime ? rectOf(this.runtime.room.bounds) : null);
+  protected override overviewRig = () => this.overviewCam;
+  protected override shakeOffset(): Vector3 {
+    return this.sim?.shakeOffset ?? super.shakeOffset();
+  }
 
   protected build(params: SceneParams): void {
     if (!this.world) {
@@ -277,6 +279,7 @@ export class RunScene extends BlockoutScene {
   teleport(x: number, z: number): void {
     this.sim?.teleport(x, z);
     this.mover.reset(x, z);
+    this.snapCamera();
   }
 
   /** Test/debug: where the run is. */
@@ -428,8 +431,6 @@ export class RunScene extends BlockoutScene {
     this.lview = view;
     this.three.add(view.group);
     applyBiome(this.three, biome, this.ambient, this.sun);
-    this.camAt = { ...level.playerSpawn };
-    this.followCamera(0);
     rt.syncPhysics(this.sim!.world);
     rt.events.on('sealed', () => {
       view.setSealed(true);
@@ -496,32 +497,20 @@ export class RunScene extends BlockoutScene {
     this.loot.startRoom(this.encounter.packGerms);
   }
 
-  /** The fixed-angle camera follows the player, eased, and never shows past the level's edge. */
-  private followCamera(dt: number): void {
+  /** Debug overview: frame the whole level from above; otherwise the base class's follow camera runs. */
+  private updateOverview(): void {
     const level = this.level;
-    if (!level || !this.sim) return;
-    if (this.overview) {
-      const b = level.bounds;
-      const w = b.x1 - b.x0;
-      const d = b.z1 - b.z0;
-      const h = Math.max(w * 0.95, d * 1.5);
-      const cx = (b.x0 + b.x1) / 2;
-      const cz = (b.z0 + b.z1) / 2;
-      this.currentRig = { x: cx, y: h, z: cz + h * 0.35, lookAt: { x: cx, y: 0, z: cz }, fov: 38 };
-      this.three.fog = null;
-      this.camera.far = 1000;
-      this.applyRig();
+    if (!level || !this.overview) {
+      this.overviewCam = null;
       return;
     }
-    const p = this.sim.position();
-    const k = dt <= 0 ? 1 : 1 - Math.exp(-dt * 6);
-    this.camAt.x += (p.x - this.camAt.x) * k;
-    this.camAt.z += (p.z - this.camAt.z) * k;
     const b = level.bounds;
-    const x = Math.max(b.x0 + 14, Math.min(b.x1 - 14, this.camAt.x));
-    const z = Math.max(b.z0 + 8, Math.min(b.z1 - 12, this.camAt.z));
-    this.currentRig = { x, y: CAM_Y, z: z + CAM_Z, lookAt: { x, y: 0, z: z + 1 }, fov: 38 };
-    this.applyRig();
+    const h = Math.max((b.x1 - b.x0) * 0.95, (b.z1 - b.z0) * 1.5);
+    const cx = (b.x0 + b.x1) / 2;
+    const cz = (b.z0 + b.z1) / 2;
+    this.overviewCam = { x: cx, y: h, z: cz + h * 0.35, lookAt: { x: cx, y: 0, z: cz }, fov: 38 };
+    this.three.fog = null;
+    this.camera.far = 1000;
   }
 
   private loadRoom(): void {
@@ -536,8 +525,6 @@ export class RunScene extends BlockoutScene {
     this.view = view;
     this.three.add(view.group);
     applyBiome(this.three, biome, this.ambient, this.sun);
-    this.currentRig = roomCamera(room);
-    this.applyRig();
 
     view.setLocked(true);
     runtime.syncPhysics(this.sim!.world);
@@ -609,12 +596,7 @@ export class RunScene extends BlockoutScene {
     this.lastRender = now;
     this.sim?.render(alpha, dt);
     if (this.sim) this.sim.drops(this.dna.drops, this.loot.drops, dt);
-    this.followCamera(dt);
-    const shake = this.sim?.shakeOffset;
-    if (shake) {
-      const r = this.rig();
-      this.camera.position.set(r.x, r.y, r.z).add(shake);
-    }
+    this.updateOverview();
     super.render(alpha, aspect);
   }
 
