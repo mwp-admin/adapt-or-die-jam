@@ -17,9 +17,9 @@
     "mucus": "#b8a8e0"
   },
   "chest": "#b99a6a",
-  "background": "#cfc6ea",
+  "background": "#18122a",
   "fog": {
-    "color": "#cfc6ea",
+    "color": "#18122a",
     "near": 55,
     "far": 120
   },
@@ -48,7 +48,7 @@
       "shape": "sphere",
       "zone": "behind",
       "count": 18,
-      "color": "#b8a8e8",
+      "color": "#28203e",
       "glow": 0,
       "size": [
         1.0,
@@ -64,7 +64,7 @@
       "shape": "cylinder",
       "zone": "behind",
       "count": 12,
-      "color": "#a898d8",
+      "color": "#27203e",
       "glow": 0,
       "size": [
         0.5,
