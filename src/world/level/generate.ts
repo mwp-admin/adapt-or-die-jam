@@ -9,13 +9,13 @@ import { between, hash, rng, shuffle } from './rng';
 import { buildWalls, inRect, rectBox, type Rect, type Wall } from './walls';
 import { validateLevel } from './validate';
 
-/** `level` in data/meta/incursions/*.json. `packs` is vex's (germ packs), passed through untouched. */
+/** `level` in data/meta/incursions/*.json. `packs` = how many germ packs the level holds (vex's rollPacks; default: one per chamber). */
 export interface LevelSpec {
   /** chambers on the main path before the boss chamber, the start chamber included: [min, max] */
   chambers: readonly [number, number];
   /** dead-end side chambers (chests, nodes): [min, max] */
   branches: readonly [number, number];
-  packs?: Record<string, unknown> | undefined;
+  packs?: number | undefined;
 }
 
 export type ChamberKind = 'start' | 'combat' | 'branch' | 'boss';

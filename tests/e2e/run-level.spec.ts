@@ -34,7 +34,7 @@ test('lungs level: one generated level, start → chambers → boss seals → ex
     await frames(page, 12);
     expect((await page.evaluate(() => window.__game!.run.state()))?.room).toBe(c.id);
     // the chamber's pack woke when the player got near
-    expect(await page.evaluate(() => [...window.__game!.run.scene.game!.combat.characters].filter((x) => x.defId !== 'player').length)).toBeGreaterThan(0);
+    await page.waitForFunction(() => [...window.__game!.run.scene.game!.combat.characters].some((x) => x.defId !== 'player'), null, { timeout: 15_000 });
     await page.screenshot({ path: `test-results/level/lungs_${c.id}.png` });
   }
 

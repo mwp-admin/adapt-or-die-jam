@@ -56,12 +56,12 @@ export const Incursion = z.strictObject({
   biome: id,
   /** combat rooms before the boss room (the old room-by-room run; a `level` replaces it) */
   rooms: z.number().int().min(1).max(8),
-  /** GDD 0.7: a run is ONE generated level (atlas, src/world/level). chambers/branches are [min, max]; `packs` is the germ-pack plan (vex), passed through */
+  /** GDD 0.7: a run is ONE generated level (atlas, src/world/level). chambers/branches are [min, max]; `packs` = how many germ packs the level holds (vex's rollPacks) */
   level: z
     .strictObject({
       chambers: z.tuple([z.number().int().min(2).max(8), z.number().int().min(2).max(8)]).refine(([a, b]) => a <= b, 'chambers must be [min, max]'),
       branches: z.tuple([z.number().int().min(0).max(3), z.number().int().min(0).max(3)]).refine(([a, b]) => a <= b, 'branches must be [min, max]'),
-      packs: z.record(z.string(), z.unknown()).optional(),
+      packs: z.number().int().min(1).max(30).optional(),
     })
     .optional(),
   /** GDD 0.5: the encounter picks families by `threat`, so the body part lists no enemies. Legacy: kept optional. */

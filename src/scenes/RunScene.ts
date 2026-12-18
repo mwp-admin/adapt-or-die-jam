@@ -17,7 +17,9 @@ import {
 } from '../world/rooms';
 import { generateLevel, LevelRuntime, LevelView, type LevelDef } from '../world/level';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
-import { stubPacks, type PackSpawn } from './levelPacks';
+import { rollPacks } from '../game/encounter/packs';
+import { floorOk, placePacks } from './levelPacks';
+import { layoutPack } from '../game/encounter/packs';
 import { RunEncounter } from './RunEncounter';
 import { RunSim } from './RunSim';
 
@@ -60,8 +62,6 @@ export type RunEvents = {
 };
 
 const FALLBACK = { biome: 'lungs', rooms: 2 };
-/** Metres: a germ pack wakes (spawns) when the player is this close to one of its spots. */
-const PACK_WAKE = 24;
 /** Level camera: the town's angle pulled in a little (offset from the point it looks at). */
 const CAM_Y = 30;
 const CAM_Z = 25;
@@ -97,8 +97,6 @@ export class RunScene extends BlockoutScene {
   private level: LevelDef | null = null;
   private lrt: LevelRuntime | null = null;
   private lview: LevelView | null = null;
-  /** the level's germ packs, placed at generation, spawned as the player nears their chamber */
-  private packs: { chamber: string; spawns: PackSpawn[]; done: boolean }[] = [];
   private camAt = { x: 0, z: 0 };
   /** debug: frame the whole level from above (screenshots, the level map) */
   overview = false;
@@ -151,7 +149,7 @@ export class RunScene extends BlockoutScene {
     for (const r of meta.resources.values()) colors[r.id] = r.color;
     this.dna = new DnaSystem(() => this.sim!.game.store.content.tuning.dna);
     const budget = meta.incursions.has(this.incursionId) ? rollRunLoot(meta, this.incursionId) : {};
-    this.loot = new RunLoot(budget, Math.max(1, this.level ? this.level.chambers.length - 2 : this.flow.plan.length - 1), Math.random, colors);
+    this.loot = new RunLoot(budget, this.level ? 1 : Math.max(1, this.flow.plan.length - 1), Math.random, colors);
     this.player.visible = false; // the sim draws the player
     this.sim?.dispose();
     const simGroup = new Group();
@@ -457,9 +455,7 @@ export class RunScene extends BlockoutScene {
       this.events.emit('hazardHit', h);
     });
     this.teleport(level.playerSpawn.x, level.playerSpawn.z);
-    const inc = getMeta().incursions.get(this.incursionId);
-    const spawns = stubPacks(level, inc?.enemies.length ? inc.enemies : ['coccus'], Math.random);
-    this.packs = level.chambers.filter((c) => c.kind !== 'start' && c.kind !== 'boss').map((c) => ({ chamber: c.id, spawns: spawns.filter((p) => p.chamber === c.id), done: false }));
+    this.planPacks();
     this.dna.vacuum = false;
     if (this.sandbox) rt.clear();
   }
@@ -485,20 +481,20 @@ export class RunScene extends BlockoutScene {
     this.events.emit('roomStart', start);
   }
 
-  /** Spawn each chamber's pack when the player gets within reach of it (they stand until then, so a far chamber costs nothing). */
-  private wakePacks(x: number, z: number): void {
-    for (const p of this.packs) {
-      if (p.done) continue;
-      const near = p.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < PACK_WAKE);
-      if (!near && p.spawns.length) continue;
-      p.done = true;
-      if (!this.encounters || this.sandbox) continue;
-      this.loot.startRoom(p.spawns.length);
-      for (const s of p.spawns) this.packGerms.add(this.spawnGerm(s.who, s.x, s.z));
-    }
+  /** vex's packs, rolled for this incursion and placed on the level; they wake as the player nears (RunEncounter.startPacks). */
+  private planPacks(): void {
+    const level = this.level!;
+    if (!this.encounters || this.sandbox || !this.encounter) return;
+    const { content } = this.sim!.game.store;
+    const inc = getMeta().incursions.get(this.incursionId);
+    const chambers = level.chambers.filter((c) => c.kind === 'combat' || c.kind === 'branch').length;
+    const def = content.encounters.get(this.incursionId);
+    const specs = rollPacks(content.characters, content.tuning.packs, { threat: inc?.threat ?? 1, packs: level.spec.packs ?? chambers, difficulty: inc?.threat ?? 1, ...(def ? { def } : {}) });
+    const ok = floorOk(level);
+    const placed = placePacks(level, specs, Math.random).map((p) => ({ ...p, germs: layoutPack(p.spec, p.at, content.tuning.packs, Math.random, ok) }));
+    this.encounter.startPacks(placed);
+    this.loot.startRoom(this.encounter.packGerms);
   }
-
-  private packGerms = new Set<Character>();
 
   /** The fixed-angle camera follows the player, eased, and never shows past the level's edge. */
   private followCamera(dt: number): void {
@@ -645,7 +641,6 @@ export class RunScene extends BlockoutScene {
     const floor = rt.floorAt(x, z, 0.4);
     if (floor.pushX !== 0 || floor.pushZ !== 0) sim.nudge(floor.pushX * dt, floor.pushZ * dt, rt.colliders(), 1e5, 1e5);
     rt.track(x, z);
-    this.wakePacks(x, z);
     this.encounter?.update(dt);
     if (rt.sealed && !rt.cleared) {
       let hatched = 0;
