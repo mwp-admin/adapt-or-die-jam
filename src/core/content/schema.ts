@@ -493,6 +493,8 @@ export const EncounterTuning = z.strictObject({
   delay: z.tuple([z.number().min(0), z.number().min(0)]),
   /** a wave never has more germs than this, whatever the difficulty scaling */
   maxAlive: z.number().int().positive(),
+  /** seconds a slain germ stays in the combat world (death reaction, kill fx) before RunSim takes it out */
+  corpseSeconds: z.number().positive(),
 });
 export type EncounterTuningDef = z.infer<typeof EncounterTuning>;
 

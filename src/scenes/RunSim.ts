@@ -16,9 +16,6 @@ import { type Box, clampToBounds, pushOutOfBox } from './collide';
 
 const GROUND = new Plane(new Vector3(0, 1, 0), 0);
 
-/** Seconds a slain germ stays in the combat world (death reaction, kill fx) before it is taken out. */
-export const CORPSE_SECONDS = 2.5;
-
 /**
  * The fight inside a run: ivy's combat world, the physics world the room solids go into, the player character and a
  * body for every character in play: models via a RunRenderer, or block-out capsules without one (tests). RunScene owns one per run.
@@ -144,7 +141,7 @@ export class RunSim {
     this.sweepCorpses();
   }
 
-  /** Slain germs leave the combat world `CORPSE_SECONDS` after dying, so a long run does not grow the set (and every per-tick scan of it). */
+  /** Slain germs leave the combat world `encounter.corpseSeconds` after dying, so a long run does not grow the set (and every per-tick scan of it). */
   private sweepCorpses(): void {
     for (const ch of this.game.combat.characters) {
       if (ch === this.player.ch || this.corpses.has(ch)) continue;
@@ -152,7 +149,7 @@ export class RunSim {
     }
     for (const [ch, at] of this.corpses) {
       if (!this.game.combat.characters.has(ch)) this.corpses.delete(ch);
-      else if (this.clock - at >= CORPSE_SECONDS) this.removeCharacter(ch);
+      else if (this.clock - at >= this.game.store.content.tuning.encounter.corpseSeconds) this.removeCharacter(ch);
     }
   }
 

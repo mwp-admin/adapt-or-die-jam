@@ -6,7 +6,7 @@ import { HealthComponent } from '../game/combat/HealthComponent';
 import { RunRenderer } from '../game/render/RunRenderer';
 import { loadMeta } from '../meta';
 import { metaFiles } from '../meta/dataFiles';
-import { CORPSE_SECONDS, RunSim } from './RunSim';
+import { RunSim } from './RunSim';
 
 // jsdom has no 2D canvas; the particle atlas fallback only needs something that accepts drawing calls.
 const gradient = { addColorStop: () => {} };
@@ -71,7 +71,7 @@ describe('RunRenderer in a RunSim', () => {
     for (const ch of dead) ch.find(HealthComponent)!.damage(1e9, { source: null, dir: { x: 0, z: 0 }, tags: ['debug'], stagger: false });
     sim.step(DT);
     expect(combat.characters.size).toBe(5);
-    for (let i = 0; i < Math.ceil((CORPSE_SECONDS + 0.5) / DT); i++) sim.step(DT);
+    for (let i = 0; i < Math.ceil((sim.game.store.content.tuning.encounter.corpseSeconds + 0.5) / DT); i++) sim.step(DT);
     sim.render(1, DT);
     expect(combat.characters.size).toBe(2);
     expect(combat.characters.has(alive)).toBe(true);

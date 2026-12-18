@@ -9,6 +9,7 @@ import { sandboxSection, sceneSection, townSection } from './debug/sections';
 import { Input } from './input/Input';
 import { type Town, getTown } from './meta';
 import { Prompt } from './ui/Hud';
+import { showTouchNotice } from './ui/touchNotice';
 import { UiRoot } from './ui/UiRoot';
 import './ui/ui.css';
 import { MapScene } from './scenes/MapScene';
@@ -38,6 +39,7 @@ declare global {
   }
 }
 
+showTouchNotice();
 const host = document.getElementById('game')!;
 const renderer = new WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
