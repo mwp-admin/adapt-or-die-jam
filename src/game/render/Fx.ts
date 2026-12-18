@@ -670,7 +670,7 @@ export class Fx {
     const base = this.telegraphLook?.();
     // the player's own wind-up stays a quiet outline: the slam ring that follows is the look
     const own = base?.own && ch.find(HealthComponent)?.team === 'player' ? base.own : undefined;
-    const look = base && own ? { ...base, zone: { ...base.zone, opacity: base.zone.opacity * own.fill }, fill: { ...base.fill, from: base.fill.from * own.fill, to: base.fill.to * own.fill }, land: { ...base.land, opacity: base.land.opacity * own.land } } : base;
+    const look = base && own ? { ...base, zone: { ...base.zone, opacity: base.zone.opacity * own.fill }, fill: { ...base.fill, from: base.fill.from * own.fill, to: base.fill.to * own.fill }, land: { ...base.land, opacity: base.land.opacity * own.land }, edge: { ...base.edge, width: base.edge.width * (own.width ?? 1), min: base.edge.min * (own.edge ?? 1), max: base.edge.max * (own.edge ?? 1) } } : base;
     const ac = ch.find(ActionController);
     const action = ac?.current ?? null;
     const mark = { ch, live: true };

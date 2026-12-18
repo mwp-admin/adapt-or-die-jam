@@ -44,18 +44,57 @@
       "far": 80
     },
     "ambient": {
-      "sky": "#2a3a6a",
-      "ground": "#10142a",
-      "intensity": 0.9
+      "sky": "#3a4a8c",
+      "ground": "#10142e",
+      "intensity": 0.57
     },
-    "directional": 0.4,
-    "directionalColor": "#8aa0ff"
+    "directional": 0.42,
+    "directionalColor": "#e4ebff",
+    "rim": {
+      "color": "#8a5cff",
+      "intensity": 0.45
+    },
+    "back": {
+      "color": "#3fb8ff",
+      "intensity": 0.5
+    }
   },
   "bolt": {
     "from": 0,
     "to": 1,
     "y": 6.2,
-    "color": "#cfffff",
-    "hz": 12
+    "color": "#5ab8ff",
+    "hz": 12,
+    "segments": 96,
+    "jitter": 0.5,
+    "arch": -0.3,
+    "glow": 0.28,
+    "core": 0.058,
+    "intensity": 1.6,
+    "forks": 6,
+    "sparks": 22,
+    "forkLen": [
+      0.8,
+      1.3
+    ],
+    "forkDroop": 0,
+    "strands": 1,
+    "strandGap": 0.4,
+    "light": {
+      "color": "#5ab8ff",
+      "crown": 110,
+      "along": [
+        0.35,
+        0.65
+      ],
+      "alongIntensity": 90,
+      "range": 9,
+      "height": 4.5,
+      "flicker": 0.7
+    },
+    "forkAngle": [
+      30,
+      60
+    ]
   }
 }
