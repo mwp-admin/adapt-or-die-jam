@@ -2,6 +2,7 @@ import { Emitter } from '../core/events';
 import { BuildingVisual } from '../world/buildingVisual';
 import { type LevelSource, StaticLevels } from '../world/levels';
 import { type TownModel, buildTownModel } from '../world/townModel';
+import type { ColliderShapes } from '../debug/ColliderOverlay';
 import { QuestArrow } from '../ui/QuestArrow';
 import { TreeVisual, buildGround, buildNpc, buildRubble } from '../world/townBuilder';
 import { BlockoutScene } from './BlockoutScene';
@@ -15,6 +16,9 @@ export class TownScene extends BlockoutScene {
   /** Fires on E at an interactable: 'tree', 'npc' or a building id. The Tree opens the map by default. */
   readonly interact = new Emitter<{ interact: string }>();
 
+  /** Debug: frame the whole town from above (collider shots, tests). */
+  overview = false;
+
   private model: TownModel = buildTownModel();
   private interactables: Interactable[] = [];
   private visuals = new Map<string, BuildingVisual>();
@@ -27,6 +31,7 @@ export class TownScene extends BlockoutScene {
     super();
   }
 
+  protected override overviewRig = () => (this.overview ? { x: 0, y: 62, z: 8, lookAt: { x: 0, y: 0, z: 0 }, fov: 40 } : null);
   protected background = () => layout.ground.void;
   /** Camera focus bounds: pulled in at north/south so the tilted view does not show the void past the ground. */
   protected bounds = () => ({
@@ -35,6 +40,11 @@ export class TownScene extends BlockoutScene {
     z0: -layout.bounds.halfZ + layout.cameraInset.north,
     z1: layout.bounds.halfZ - layout.cameraInset.south,
   });
+
+  override colliderShapes(): ColliderShapes {
+    const { halfX, halfZ } = layout.bounds;
+    return { boxes: this.model.boxes, circles: this.model.circles, floors: [{ x: 0, z: 0, hx: halfX, hz: halfZ }] };
+  }
 
   /** Point the quest arrow at an interactable id ('tree', 'armory', ...), or null to hide it (nova's UI). */
   setQuestTarget(id: string | null): void {

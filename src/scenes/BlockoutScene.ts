@@ -15,6 +15,7 @@ import { TUNING } from '../core/content/schema';
 import { IsoCamera } from '../game/camera/IsoCamera';
 import { PlayerMover } from '../game/PlayerMover';
 import cameraData from '../../data/tuning/camera.json';
+import { ColliderOverlay, type ColliderShapes } from '../debug/ColliderOverlay';
 
 export const PLAYER_RADIUS = 0.5;
 export const PLAYER_HEIGHT = 1.8;
@@ -48,6 +49,8 @@ export abstract class BlockoutScene implements Scene {
   /** Kept so a scene can retint the lighting (run rooms: per-biome ambient + sun). */
   protected ambient = new AmbientLight('#ffffff', 0.9);
   protected sun = new DirectionalLight('#ffffff', 1.6);
+  /** `?dev` / F2: outlines of every solid the player collides with. */
+  readonly colliderView = new ColliderOverlay();
   readonly mover = new PlayerMover({ speed: 7, accel: 60, radius: PLAYER_RADIUS });
 
   protected abstract build(params: SceneParams): void;
@@ -58,6 +61,10 @@ export abstract class BlockoutScene implements Scene {
     return null;
   }
   protected abstract background(): string;
+  /** What the player collides with right now, for the collider view (null = nothing to show). */
+  colliderShapes(): ColliderShapes | null {
+    return null;
+  }
 
   enter(ctx: AppContext, params: SceneParams): void {
     this.ctx = ctx;
@@ -67,6 +74,7 @@ export abstract class BlockoutScene implements Scene {
     t.add(this.ambient);
     this.sun.position.set(-12, 24, 10);
     t.add(this.sun);
+    t.add(this.colliderView.group);
 
     this.player = capsule('#f2f4f8');
     t.add(this.player);
@@ -113,6 +121,7 @@ export abstract class BlockoutScene implements Scene {
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
     }
+    if (this.colliderView.on) this.colliderView.update(this.colliderShapes());
     this.ctx.renderer.render(this.three, this.camera);
   }
 

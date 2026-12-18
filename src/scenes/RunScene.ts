@@ -15,6 +15,8 @@ import {
   RoomRuntime, RoomView, RunFlow, applyBiome, exitZone, formatWorldError, loadWorld, pickSpawns, planRun, resolveRoom, worldFiles,
   type BiomeDef, type HazardHit, type RoomDef, type WorldContent,
 } from '../world/rooms';
+import { rectBox } from '../world/level/walls';
+import type { ColliderShapes } from '../debug/ColliderOverlay';
 import { generateLevel, LevelRuntime, LevelView, type LevelDef } from '../world/level';
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
 import type { LiquidLookDef } from '../core/content/schema';
@@ -275,6 +277,15 @@ export class RunScene extends BlockoutScene {
     };
     window.addEventListener('keydown', onKey);
     this.devKeys = () => window.removeEventListener('keydown', onKey);
+  }
+
+  /** The solids the player's rigidbody really collides with (the physics world), and the level's floors. */
+  override colliderShapes(): ColliderShapes | null {
+    const world = this.sim?.world;
+    if (!world) return null;
+    const boxes = world.boxes.map((b) => ({ x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2 }));
+    const floors = this.level?.floors.map(rectBox);
+    return { boxes, ...(floors ? { floors } : {}) };
   }
 
   /** Test/debug: put the player at (x, z). */

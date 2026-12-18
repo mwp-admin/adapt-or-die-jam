@@ -16,6 +16,9 @@ import { MapScene } from './scenes/MapScene';
 import { RunScene } from './scenes/RunScene';
 import { TownScene } from './scenes/TownScene';
 import { townLevels } from './world/levels';
+import { auditFootprints, type FootprintCheck } from './debug/colliderAudit';
+import type { ColliderShapes } from './debug/ColliderOverlay';
+import type { Object3D } from 'three';
 
 declare global {
   interface Window {
@@ -35,6 +38,8 @@ declare global {
       /** The save-backed Town and the UI root (tests, debug panel). */
       town: Town;
       ui: UiRoot;
+      /** Collider outlines of the active scene (?dev, F2): on/off, the shapes it draws, the scene itself. */
+      colliders: { on: boolean; shapes: () => ColliderShapes | null; scene: () => unknown; audit: () => FootprintCheck[] };
     };
   }
 }
@@ -156,4 +161,24 @@ window.__game = {
   town: save,
   ui,
   frames: () => frames,
+  colliders: {
+    get on() {
+      return town.colliderView.on;
+    },
+    set on(v: boolean) {
+      town.colliderView.on = run.colliderView.on = v;
+    },
+    shapes: () => (scenes.active?.id === 'run' ? run : town).colliderShapes(),
+    scene: () => (scenes.active?.id === 'run' ? run : town),
+    audit: () => {
+      const s = (scenes.active?.id === 'run' ? run : town) as unknown as { three: Object3D; colliderShapes: () => ColliderShapes | null };
+      const shapes = s.colliderShapes();
+      // a round obstacle is audited on the square inside it
+      const round = (shapes?.circles ?? []).map((c) => ({ x: c.x, z: c.z, hx: c.r * 0.55, hz: c.r * 0.55 }));
+      return auditFootprints(s.three, [...(shapes?.boxes ?? []), ...round]);
+    },
+  },
 };
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'F2') window.__game!.colliders.on = !window.__game!.colliders.on;
+});
