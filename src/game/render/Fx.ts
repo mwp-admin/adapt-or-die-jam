@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ActionController, type Character } from '../../core';
+import { HealthComponent } from '../combat/HealthComponent';
 import { LiquidPool, liquidLook } from './Liquid';
 import type { Particles } from './Particles';
 import { TelegraphMark, telegraphShape, type ShapeSpec } from './Telegraph';
@@ -666,7 +667,10 @@ export class Fx {
    */
   private telegraph(b: Bound, ch: Character, info: FxInfo): void {
     const duration = info.duration ?? 0.6;
-    const look = this.telegraphLook?.();
+    const base = this.telegraphLook?.();
+    // the player's own wind-up stays a quiet outline: the slam ring that follows is the look
+    const own = base?.own && ch.find(HealthComponent)?.team === 'player' ? base.own : undefined;
+    const look = base && own ? { ...base, zone: { ...base.zone, opacity: base.zone.opacity * own.fill }, fill: { ...base.fill, from: base.fill.from * own.fill, to: base.fill.to * own.fill }, land: { ...base.land, opacity: base.land.opacity * own.land } } : base;
     const ac = ch.find(ActionController);
     const action = ac?.current ?? null;
     const mark = { ch, live: true };
@@ -697,7 +701,7 @@ export class Fx {
       },
       () => {
         this.telegraphs.delete(mark);
-        if (!mark.live) return tele.dispose();
+        if (!mark.live || (own && own.land <= 0)) return tele.dispose();
         // the wind-up ran out: the strike is landing, flash the whole zone
         tele.strike();
         this.add(

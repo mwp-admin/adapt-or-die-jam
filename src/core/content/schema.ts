@@ -1371,6 +1371,8 @@ export const Telegraph = z.strictObject({
   edge: z.strictObject({ width: z.number().positive().max(0.5), min: z.number().min(0), max: z.number().min(0), hzStart: z.number().positive(), hzEnd: z.number().positive() }),
   /** the flash the moment the wind-up ends and the strike lands */
   land: z.strictObject({ time: z.number().positive(), color, opacity: z.number().min(0).max(1) }),
+  /** the player's own wind-up (a slam's gather): a quiet outline so the strike's look (the slam ring) carries the moment; the zone and fill opacity are scaled by `fill`, the landing flash by `land` */
+  own: z.strictObject({ fill: z.number().min(0).max(1), land: z.number().min(0).max(1) }).optional(),
 });
 export type TelegraphTuning = z.infer<typeof Telegraph>;
 
