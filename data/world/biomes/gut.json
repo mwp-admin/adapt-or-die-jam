@@ -1,7 +1,7 @@
 {
   "id": "gut",
   "name": "Gut",
-  "floor": "#d9b45a",
+  "floor": "#905b46",
   "wall": "#9c6f2e",
   "obstacle": "#f6e2a6",
   "door": {
