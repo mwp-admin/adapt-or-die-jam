@@ -496,6 +496,22 @@ export const EncounterTuning = z.strictObject({
 });
 export type EncounterTuningDef = z.infer<typeof EncounterTuning>;
 
+/** data/tuning/packs.json: germ packs placed along a generated level (src/game/encounter/packs.ts). Pack budget = base + perSection * section, spent on germs by their `encounter.cost`. */
+export const PacksTuning = z.strictObject({
+  id: z.literal('packs'),
+  /** families per section: every pack of a section is made of these (a section is a stretch of the path) */
+  families: z.number().int().min(1).max(4),
+  budget: z.strictObject({ base: z.number().positive(), perSection: z.number().min(0) }),
+  /** a pack never has more germs than this */
+  maxGerms: z.number().int().positive(),
+  /** germs of a pack stand in a blob this wide (radius, m) and at least `gap` apart when the space allows */
+  spread: z.number().positive(),
+  gap: z.number().min(0),
+  /** a pack stays dormant (not spawned) until the player is this close to its centre; then its germs are telegraphed and appear */
+  wakeRadius: z.number().positive(),
+});
+export type PacksTuningDef = z.infer<typeof PacksTuning>;
+
 export const Arena = z.strictObject({ id: z.literal('arena'), radius: z.number().positive() });
 
 export const Dna = z.strictObject({
@@ -1423,5 +1439,5 @@ export const Impact = z.strictObject({
 export type ImpactTuning = z.infer<typeof Impact>;
 export type ImpactWeight = keyof ImpactTuning['tiers'];
 
-export const TUNING = { encounter: EncounterTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact } as const;
+export const TUNING = { encounter: EncounterTuning, packs: PacksTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact } as const;
 export type Tuning = { [K in keyof typeof TUNING]: z.infer<(typeof TUNING)[K]> };
