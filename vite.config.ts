@@ -28,5 +28,7 @@ export default defineConfig(({ command, isPreview }) => ({
   test: {
     include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts'],
     environment: 'node',
+    // CI runners are ~3x slower than a laptop: the level generator's sweep test needs ~8 s there
+    testTimeout: 30_000,
   },
 }));
