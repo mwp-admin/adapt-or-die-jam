@@ -107,7 +107,7 @@
     { "id": "boss", "name": "Boss", "file": "music/music_boss", "volume": 0.5, "loopStart": 0.0, "loopEnd": 19.5, "note": "boss fight" }
   ],
   "moments": [
-    {"id":"brain_ring","name":"Brain ring","group":"Environments","note":"Brain arena germ mix (owner lock brain9 #4): 7 coccus + 5 capsid in a ring around the cell, standing still","loop":8,"player":{"x":0,"z":0},"targets":[{"who":"coccus","x":5.2,"z":0.0},{"who":"coccus","x":5.05,"z":3.93},{"who":"capsid","x":3.63,"z":4.26},{"who":"coccus","x":-0.72,"z":6.76},{"who":"capsid","x":-2.67,"z":4.22},{"who":"coccus","x":-4.81,"z":3.92},{"who":"coccus","x":-5.71,"z":-1.0},{"who":"capsid","x":-5.93,"z":-2.89},{"who":"coccus","x":-3.01,"z":-4.36},{"who":"capsid","x":1.05,"z":-5.91},{"who":"coccus","x":2.05,"z":-5.32},{"who":"capsid","x":5.73,"z":-3.08}],"script":[]},
+    {"id":"brain_ring","name":"Brain cluster","group":"Environments","note":"Brain arena germ mix (owner lock brain10): a tight cluster of 8 right of the cell, 5 green coccus + 3 purple capsid, standing still","loop":8,"player":{"x":-2,"z":0},"targets":[{"who":"coccus","x":3.0,"z":0.4},{"who":"capsid","x":4.3,"z":-1.1},{"who":"coccus","x":4.6,"z":1.5},{"who":"coccus","x":5.9,"z":0.2},{"who":"capsid","x":6.1,"z":-1.7},{"who":"coccus","x":3.5,"z":-2.2},{"who":"capsid","x":5.3,"z":3.0},{"who":"coccus","x":7.2,"z":1.4}],"script":[]},
     { "id": "sword_combo", "name": "Sword combo", "group": "Player", "note": "3-hit combo on a small pack", "loop": 3.2, "weapon": "sword",
       "player": { "x": -0.6, "z": 0 },
       "targets": [ { "who": "coccus", "x": 1.2, "z": 0.2, "hp": 200 }, { "who": "coccus", "x": 1.6, "z": -1.6, "hp": 200 }, { "who": "coccus", "x": 1.4, "z": 1.8, "hp": 200 } ],
@@ -213,7 +213,7 @@
     "envs": [
     { "id": "lungs", "name": "Lungs", "biome": "lungs", "music": "lungs", "ambient": [{ "sfx": "heartbeat", "every": 1.1, "volume": 0.5 }], "pack": ["coccus", "coccus", "capsid", "coccus", "phage", "capsid", "coccus", "puffball"], "boss": "colony_colossus" },
     { "id": "gut", "name": "Gut", "biome": "gut", "music": "gut", "ambient": [{ "sfx": "heartbeat", "every": 1.3, "volume": 0.45 }], "pack": ["leech", "leech", "fluke", "leech", "burrower", "coccus", "leech", "puffball"], "boss": "gut_worm" },
-    { "id": "brain", "name": "Brain", "biome": "brain", "music": "marrow", "ambient": [{ "sfx": "heartbeat", "every": 1.5, "volume": 0.4 }], "pack": ["sporeling", "sporeling", "hypha", "sporeling", "puffball", "hypha", "sporeling", "puffball"], "boss": "spore_queen" }
+    { "id": "brain", "name": "Brain", "biome": "brain", "music": "marrow", "ambient": [{ "sfx": "heartbeat", "every": 1.5, "volume": 0.4 }], "pack": ["coccus", "capsid", "coccus", "coccus", "capsid", "coccus", "coccus", "capsid"], "boss": "spore_queen" }
     ]
   }
 }
