@@ -14,6 +14,7 @@ import { Character } from '../core/character';
 import type { ParticlesTuning, ReadabilityTuning, SmearTuning } from '../core/content/schema';
 import { Fx } from '../game/render/Fx';
 import { Particles } from '../game/render/Particles';
+import { Shockring } from '../game/render/Shockring';
 import { Smear } from '../game/render/Smear';
 import './echo.css';
 import type { Tab } from './tabs';
@@ -26,7 +27,7 @@ export interface Step {
   every?: number;
   n?: number;
   /** emit: a particle recipe; smear: a swing arc; hit/hurt: the germ/player flash + numbers; fx: a named Fx look; kill: gibs + pop; dash: the player runs at the germ; lob: a shot flies and lands */
-  do: 'emit' | 'smear' | 'hit' | 'hurt' | 'fx' | 'kill' | 'dash' | 'lob';
+  do: 'emit' | 'ring' | 'smear' | 'hit' | 'hurt' | 'fx' | 'kill' | 'dash' | 'lob';
   recipe?: string;
   name?: string;
   style?: string;
@@ -91,6 +92,7 @@ export const vfxTab: Tab = {
 
     const particles = new Particles(scene, particlesTuning as unknown as ParticlesTuning);
     const smear = new Smear(scene, () => smearTuning as unknown as SmearTuning, { particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
+    const ring = new Shockring(scene);
     const fx = new Fx(scene, {
       particles,
       killPop: () => killpop as never,
@@ -172,6 +174,14 @@ export const vfxTab: Tab = {
         case 'emit':
           particles.emit(s.recipe!, where(s), { dir: aim(s), color: s.color ?? cur?.germ, scale: s.scale });
           break;
+        case 'ring': {
+          // an area slam: the floor ring at the real radius, and the particle recipe scaled to it
+          const radius = s.radius ?? 3.2;
+          const at = { x: player.position.x, y: 0.02, z: player.position.z };
+          ring.spawn(at, radius, s.color);
+          particles.emit(s.recipe ?? 'slam', at, { color: s.color, scale: radius / 3.2 });
+          break;
+        }
         case 'smear': {
           const radius = s.radius ?? 2.2;
           const at = { x: player.position.x, y: 0.1, z: player.position.z };
@@ -274,6 +284,7 @@ export const vfxTab: Tab = {
       }
       fx.update(dt);
       smear.update(dt);
+      ring.update(dt);
       particles.update(dt);
     });
 

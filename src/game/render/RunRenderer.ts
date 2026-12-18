@@ -14,6 +14,7 @@ import { Hazards } from './Hazards';
 import { DnaOrbs } from './DnaOrbs';
 import { FALLBACK_MODEL, buildBody, disposeBody, primaryMaterial } from './Model';
 import { Particles } from './Particles';
+import { Shockring } from './Shockring';
 import { Smear } from './Smear';
 import { Trails } from './Trails';
 
@@ -71,6 +72,7 @@ export class RunRenderer {
   private particles!: Particles;
   private fx!: Fx;
   private smear!: Smear;
+  private ring!: Shockring;
   private trails!: Trails;
   private dnaOrbs!: DnaOrbs;
   private lootOrbs!: DnaOrbs;
@@ -114,6 +116,7 @@ export class RunRenderer {
       hitFlash: () => tuning().readability.hitFlash,
       light: !lowfx,
     });
+    this.ring = new Shockring(this.scene);
     this.smear = new Smear(this.scene, () => tuning().smear, { particles: this.particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
     this.trails = new Trails(this.scene, () => tuning().trails);
     this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
@@ -166,6 +169,7 @@ export class RunRenderer {
     this.fx.update(dt);
     this.particles.update(dt);
     this.smear.update(dt);
+    this.ring.update(dt);
     const { transients } = combat;
     this.trails.track('projectile', [...transients.projectiles, ...transients.lobs], dt, this.camera);
     this.trails.update(dt);
@@ -280,9 +284,10 @@ export class RunRenderer {
 
   /** A swing's arc: the curved smear if smear.json has a look for it, else a flat wedge that fades out. */
   private strikeVfx(name: string, at: { x: number; y: number; z: number }, { radius, arc, yaw, color }: { radius: number; arc: number; yaw: number; color?: string }): void {
-    // an AoE with its own particle recipe (the slam: flash, fire ring, cracks, debris) plays it, sized by the radius it was
+    // an AoE with its own particle recipe (the slam: sparks, debris, dust, with the Shockring floor ring drawn at the real radius) plays it, sized by the radius it was
     // authored for (3.2 m); the plain `shockwave` keeps the flat wedge, it is the default for every blast
     if (name !== 'shockwave' && this.particles.has(name)) {
+      if (name === 'slam') this.ring.spawn(at, radius, color);
       this.particles.emit(name, { x: at.x, y: at.y + 0.02, z: at.z }, { color, scale: radius / SLAM_RADIUS });
       return;
     }
