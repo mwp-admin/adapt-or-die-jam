@@ -1,5 +1,41 @@
 import * as THREE from 'three';
-import type { BiomeBoltDef } from '../../world/rooms/schema';
+
+/** Look of one bolt (data: `bolt` of a stage config). Defaults suit the Brain: icy cyan glow, white core, 12 Hz re-roll. */
+export interface BoltCfg {
+  from: [number, number, number];
+  to: [number, number, number];
+  /** path points; more = finer zigzag */
+  segments: number;
+  /** sideways zigzag, m (shrinks toward the ends) */
+  jitter: number;
+  /** how far the middle sags (negative) or arches (positive), m */
+  arch: number;
+  hz: number;
+  /** glow half-width and white core half-width, m */
+  glow: number;
+  core: number;
+  color: string;
+  coreColor: string;
+  intensity: number;
+  /** short side branches per roll */
+  forks: number;
+  /** sparks thrown from the midpoint per strong roll (0 = none) */
+  sparks: number;
+}
+
+export const BOLT_DEFAULTS: Omit<BoltCfg, 'from' | 'to'> = {
+  segments: 28,
+  jitter: 0.9,
+  arch: -0.6,
+  hz: 12,
+  glow: 0.34,
+  core: 0.07,
+  color: '#5ab8ff',
+  coreColor: '#ffffff',
+  intensity: 1.5,
+  forks: 2,
+  sparks: 22,
+};
 
 /** points per fork (they are short) */
 const FORK_POINTS = 7;
@@ -10,7 +46,7 @@ class Ribbon {
   private pos: Float32Array;
   private col: Float32Array;
 
-  constructor(maxPoints: number, private halfWidth: number, private color: THREE.Color, scene: THREE.Scene) {
+  constructor(maxPoints: number, private halfWidth: number, private color: THREE.Color, scene: THREE.Object3D) {
     this.pos = new Float32Array(maxPoints * 9);
     this.col = new Float32Array(maxPoints * 9);
     const idx: number[] = [];
@@ -75,7 +111,7 @@ class Ribbon {
     (this.mesh.geometry.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
   }
 
-  dispose(scene: THREE.Scene): void {
+  dispose(scene: THREE.Object3D): void {
     scene.remove(this.mesh);
     this.mesh.geometry.dispose();
     (this.mesh.material as THREE.Material).dispose();
@@ -118,8 +154,8 @@ export class Bolt {
   private mid = new THREE.Vector3();
 
   constructor(
-    private scene: THREE.Scene,
-    private cfg: BiomeBoltDef,
+    private scene: THREE.Object3D,
+    private cfg: BoltCfg,
     private camera: () => THREE.Vector3,
   ) {
     const maxPoints = cfg.segments + 1 + cfg.forks * FORK_POINTS + 2 * (cfg.forks + 1) + 2;
@@ -181,13 +217,13 @@ export class Bolt {
       const base = main[at]!.p;
       const ang = Math.random() * Math.PI * 2;
       const out = new THREE.Vector3().addScaledVector(across, Math.cos(ang)).addScaledVector(up, Math.sin(ang) * 0.7).addScaledVector(dir, (Math.random() - 0.5) * 0.8).normalize();
-      const flen = len * (0.05 + Math.random() * 0.06);
+      const flen = len * (0.025 + Math.random() * 0.035);
       const fork: { p: THREE.Vector3; k: number }[] = [];
       let w = 0;
       for (let i = 0; i < FORK_POINTS; i++) {
         const u = i / (FORK_POINTS - 1);
         w = w * 0.3 + (Math.random() * 2 - 1) * jitter * 0.35;
-        fork.push({ p: base.clone().addScaledVector(out, flen * u).addScaledVector(across, w * u), k: 0.5 * (1 - u) + 0.05 });
+        fork.push({ p: base.clone().addScaledVector(out, flen * u).addScaledVector(across, w * u * 2), k: 0.5 * (1 - u) + 0.05 });
       }
       this.paths.push(fork);
     }

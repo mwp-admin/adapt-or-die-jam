@@ -140,38 +140,6 @@ export const BiomeShowcase = z.strictObject({
 });
 export type BiomeShowcaseDef = z.infer<typeof BiomeShowcase>;
 
-/** Optional lighting rig on top of ambient/sun: the hemisphere's ground colour and the two coloured fill lights (rim, back). Without it the scene's own rig stays. */
-export const BiomeLighting = z.strictObject({
-  hemiGround: color.optional(),
-  rim: z.strictObject({ color, intensity: n.min(0) }).optional(),
-  back: z.strictObject({ color, intensity: n.min(0) }).optional(),
-});
-export type BiomeLightingDef = z.infer<typeof BiomeLighting>;
-
-/** A flickering lightning bolt between two points (crown to crown): re-rolled `hz` times a second, with a spark burst at its midpoint. */
-export const BiomeBolt = z.strictObject({
-  from: z.tuple([n, n, n]),
-  to: z.tuple([n, n, n]),
-  /** path points; more = finer zigzag */
-  segments: z.number().int().min(4).max(64).default(28),
-  /** sideways zigzag, m (shrinks toward the ends) */
-  jitter: n.positive().default(0.9),
-  /** how far the middle sags (negative) or arches (positive), m */
-  arch: n.default(-0.6),
-  hz: n.positive().max(30).default(12),
-  /** glow half-width and white core half-width, m */
-  glow: n.positive().default(0.34),
-  core: n.positive().default(0.07),
-  color: color.default('#5ab8ff'),
-  coreColor: color.default('#ffffff'),
-  intensity: n.positive().default(1.5),
-  /** short side branches per roll */
-  forks: z.number().int().min(0).max(6).default(2),
-  /** sparks thrown from the midpoint per strong roll (0 = none) */
-  sparks: z.number().int().min(0).max(60).default(22),
-});
-export type BiomeBoltDef = z.infer<typeof BiomeBolt>;
-
 export const Biome = z.strictObject({
   id,
   name: z.string().min(1),
@@ -194,7 +162,5 @@ export const Biome = z.strictObject({
   /** scenery, same for every room of this biome */
   decor: z.array(Decor).max(8).default([]),
   showcase: BiomeShowcase.optional(),
-  lighting: BiomeLighting.optional(),
-  bolt: BiomeBolt.optional(),
 });
 export type BiomeDef = z.infer<typeof Biome>;

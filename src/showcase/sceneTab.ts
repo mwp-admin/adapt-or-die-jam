@@ -7,8 +7,7 @@ import '../ui/ui.css';
 import { DnaMeter } from '../ui/DnaMeter';
 import { dnaCards, dnaOfferPanel } from '../ui/DnaOffer';
 import { RoomRuntime, formatWorldError, loadWorld, worldFiles, type WorldContent } from '../world/rooms';
-import { applyLighting, buildEnvRoom, rigBase, type EnvRoom } from '../world/rooms';
-import { Bolt } from '../game/render/Bolt';
+import { buildEnvRoom, type EnvRoom } from '../world/rooms';
 import { audio, playLoop, type Voice } from './audio';
 import { makeSfx, MomentPlayer, type MomentEntry } from './momentPlayer';
 import { type EnvEntry, type SceneData, sceneMoment } from './sceneData';
@@ -39,8 +38,6 @@ export const sceneTab: Tab = {
 
     // what the stage looked like before the scene took it over
     const before = snapshot(stage.scene, stage.lights.ambient, stage.lights.sun);
-    const rig = rigBase(stage.lights);
-    let bolt: Bolt | null = null;
     stage.floor.visible = false;
 
     const hud = new DnaMeter(host);
@@ -139,9 +136,6 @@ export const sceneTab: Tab = {
       room = buildEnvRoom(world, env.biome, boss ? 'boss' : 'room');
       stage.scene.add(room.view.group);
       room.grade(stage.scene, lights.ambient, lights.sun);
-      applyLighting(room.biome, lights, rig);
-      bolt?.dispose();
-      bolt = room.biome.bolt ? new Bolt(stage.scene, room.biome.bolt, () => stage.iso.camera.position) : null;
       runtime = new RoomRuntime(room.room);
       runtime.syncPhysics(player.world);
       stage.iso.setBounds(room.room.bounds.halfX, room.room.bounds.halfZ);
@@ -155,10 +149,7 @@ export const sceneTab: Tab = {
       startSound();
     };
 
-    const off = stage.onFrame((dt) => {
-      room?.view.update(performance.now() / 1000);
-      bolt?.update(dt);
-    });
+    const off = stage.onFrame(() => room?.view.update(performance.now() / 1000));
     (window as unknown as { __scene: unknown }).__scene = { player, env: () => env, boss: () => boss, room: () => room, runtime: () => runtime };
 
     // --- UI ---
@@ -226,8 +217,6 @@ export const sceneTab: Tab = {
       (host.querySelector('#dna-meter') as HTMLElement | null)?.remove();
       player.dispose();
       room?.dispose();
-      bolt?.dispose();
-      applyLighting({ lighting: undefined } as never, stage.lights, rig);
       stage.iso.setBounds(1000, 1000);
       stage.floor.visible = true;
       restore(before, stage.scene, stage.lights.ambient, stage.lights.sun);

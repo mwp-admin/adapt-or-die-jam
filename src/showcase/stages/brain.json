@@ -18,9 +18,11 @@
   "light": {
     "background": "#0a0c18",
     "fog": { "color": "#0a0c18", "near": 38, "far": 80 },
-    "ambient": { "sky": "#2a3a6a", "ground": "#10142a", "intensity": 0.9 },
-    "directional": 0.4,
-    "directionalColor": "#8aa0ff"
+    "ambient": { "sky": "#3a4a8c", "ground": "#10142e", "intensity": 0.95 },
+    "directional": 0.7,
+    "directionalColor": "#e4ebff",
+    "rim": { "color": "#8a5cff", "intensity": 0.7 },
+    "back": { "color": "#3fb8ff", "intensity": 0.8 }
   },
-  "bolt": { "from": 0, "to": 1, "y": 6.2, "color": "#cfffff", "hz": 12 }
+  "bolt": { "from": 0, "to": 1, "y": 6.2, "color": "#5ab8ff", "hz": 12, "segments": 56, "jitter": 0.34, "arch": -0.35, "glow": 0.2, "core": 0.045, "intensity": 1.6, "forks": 5, "sparks": 22 }
 }
