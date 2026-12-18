@@ -59,7 +59,7 @@ export interface FoldSample {
  * The fold pattern at (u, v) in 0..1 (wraps). A warped Worley (cell) field: the grooves are the cell edges (F2 - F1 near
  * zero), so they form one connected network with no islands, and each cell is a puffy lobe that peaks in its middle.
  */
-export function foldField(u: number, v: number, def: Pick<FoldParams, 'cells' | 'warp' | 'grooveWidth' | 'seed' | 'altShare'>): FoldSample {
+export function foldField(u: number, v: number, def: FoldParams): FoldSample {
   const n = def.cells;
   // warp the lookup so the cell edges wander instead of forming straight polygons
   const wu = u + (tileNoise(u, v, 6, def.seed + 5) - 0.5) * def.warp;
@@ -83,13 +83,25 @@ export function foldField(u: number, v: number, def: Pick<FoldParams, 'cells' | 
     }
   }
   const edge = f2 - f1; // 0 on a groove, grows toward the lobe middle
-  const height = smooth(Math.min(1, edge / 0.7));
+  let height = smooth(Math.min(1, edge / 0.7));
+  const cr = def.creases;
+  if (cr && cr.levels > 0) {
+    // contour lines of a warped noise field = wormy creases; a second noise masks them so they end in dead ends
+    const cu = u + (tileNoise(u, v, 5, def.seed + 61) - 0.5) * 0.25;
+    const cv = v + (tileNoise(u, v, 5, def.seed + 67) - 0.5) * 0.25;
+    const f = tileNoise(cu, cv, 3, def.seed + 71) * 0.6 + tileNoise(cu, cv, 6, def.seed + 73) * 0.3 + tileNoise(cu, cv, 12, def.seed + 79) * 0.1;
+    const t = f * cr.levels;
+    const d = Math.min(t - Math.floor(t), Math.ceil(t) - t);
+    const mask = smooth(Math.min(1, Math.max(0, (tileNoise(u, v, 7, def.seed + 83) - (1 - cr.share)) * 6)));
+    const c = (1 - smooth(Math.min(1, d / cr.width))) * mask;
+    height *= 1 - c * cr.depth;
+  }
   const g = 1 - smooth(Math.min(1, edge / def.grooveWidth));
   const alt = tileNoise(u, v, 4, def.seed + 99) < def.altShare ? 1 : 0;
   return { height, groove: g * g, alt };
 }
 
-type FoldParams = Pick<FloorFoldsDef, 'cells' | 'warp' | 'grooveWidth' | 'seed' | 'altShare'>;
+type FoldParams = Pick<FloorFoldsDef, 'cells' | 'warp' | 'grooveWidth' | 'seed' | 'altShare' | 'creases'>;
 
 const rgb = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 
@@ -219,22 +231,22 @@ export function dendrite(def: TreeDef, half: Half): Branch[] {
     if (depth <= 0) return;
     const kids = def.forks + (rand() < 0.4 ? 1 : 0);
     for (let k = 0; k < kids; k++) {
-      const spread = 0.5 + rand() * 0.4;
+      const spread = 0.65 + rand() * 0.5;
       const around = (k / kids) * Math.PI * 2 + rand();
-      const d = dir.clone().add(new Vector3(Math.cos(around) * spread, 0.15 + rand() * 0.2, Math.sin(around) * spread)).normalize();
-      grow(end, d, len * (0.68 + rand() * 0.1), radius * 0.62, depth - 1);
+      const d = dir.clone().add(new Vector3(Math.cos(around) * spread, 0.02 + rand() * 0.22, Math.sin(around) * spread)).normalize();
+      grow(end, d, len * (0.66 + rand() * 0.12), radius * 0.6, depth - 1);
     }
   };
-  const trunk = def.height * 0.3;
-  grow(new Vector3(x, 0, z), new Vector3(toCentre.x * 0.15, 1, toCentre.z * 0.15).normalize(), trunk, def.height * 0.045, def.depth);
+  const trunk = def.height * 0.34;
+  grow(new Vector3(x, 0, z), new Vector3(toCentre.x * 0.15, 1, toCentre.z * 0.15).normalize(), trunk, def.height * 0.03, def.depth);
 
   // roots: flat glowing veins on the floor
-  const rootRadius = Math.max(0.03, def.height * 0.006);
+  const rootRadius = Math.max(0.025, def.height * 0.004);
   for (let r = 0; r < def.roots; r++) {
     const a = Math.atan2(toCentre.z, toCentre.x) + (r / Math.max(1, def.roots - 1) - 0.5) * 2.2 + (rand() - 0.5) * 0.3;
     let p = new Vector3(x, 0.03, z);
     let ang = a;
-    const steps = 3 + Math.floor(rand() * 3);
+    const steps = 4 + Math.floor(rand() * 4);
     for (let s = 0; s < steps; s++) {
       ang += (rand() - 0.5) * 0.7;
       const len = def.height * (0.2 - s * 0.025);
@@ -250,7 +262,7 @@ export function dendrite(def: TreeDef, half: Half): Branch[] {
 export function buildTree(def: TreeDef, half: Half): InstancedMesh {
   const branches = dendrite(def, half);
   const mesh = new InstancedMesh(
-    new CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0),
+    new CylinderGeometry(0.62, 1, 1, 5).translate(0, 0.5, 0),
     new MeshStandardMaterial({ color: def.color, emissive: def.edge, emissiveIntensity: def.glow, roughness: 0.4 }),
     branches.length,
   );

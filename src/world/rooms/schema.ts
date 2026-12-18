@@ -157,6 +157,16 @@ export const FloorFolds = z.strictObject({
   warp: n.min(0).max(0.5).default(0.12),
   /** groove width in cell units */
   grooveWidth: n.positive().max(0.6).default(0.14),
+  /** wormy dark creases inside each lobe (gyri): contour lines of a noise field. levels = how many contours, 0 = none */
+  creases: z.strictObject({
+    levels: n.min(0).default(0),
+    /** crease width as a fraction of a contour step */
+    width: n.positive().max(0.5).default(0.08),
+    /** 0..1: how much of each contour is drawn; the rest fades out so creases end in dead ends */
+    share: n.min(0).max(1).default(0.6),
+    /** 0..1: how far a crease sinks below the lobe top */
+    depth: n.min(0).max(1).default(0.7),
+  }).default({ levels: 0, width: 0.08, share: 0.6, depth: 0.7 }),
   tile: n.positive().default(14),
   resolution: z.number().int().min(64).max(1024).default(512),
   seed: z.number().int(),
@@ -185,8 +195,8 @@ export const Tree = z.strictObject({
   edge: color,
   glow: n.min(0).default(1.2),
   forks: z.number().int().min(2).max(4).default(2),
-  depth: z.number().int().min(2).max(6).default(5),
-  roots: z.number().int().min(0).max(8).default(5),
+  depth: z.number().int().min(2).max(7).default(5),
+  roots: z.number().int().min(0).max(16).default(5),
   seed: z.number().int(),
 });
 export type TreeDef = z.infer<typeof Tree>;

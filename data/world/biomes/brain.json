@@ -67,23 +67,29 @@
     "closed": true
   },
   "floorFolds": {
-    "top": "#66566a",
-    "low": "#241c28",
+    "top": "#9a8aa8",
+    "low": "#30283c",
     "groove": "#4fc3f7",
     "grooveAlt": "#9a5cff",
     "altShare": 0.3,
-    "glow": 0.75,
-    "bump": 5,
-    "cells": 6,
-    "warp": 0.14,
-    "grooveWidth": 0.085,
+    "glow": 0.8,
+    "bump": 10,
+    "cells": 3,
+    "warp": 0.34,
+    "grooveWidth": 0.07,
     "tile": 14,
-    "resolution": 512,
-    "seed": 7
+    "resolution": 1024,
+    "seed": 7,
+    "creases": {
+      "levels": 6,
+      "width": 0.11,
+      "share": 0.65,
+      "depth": 0.85
+    }
   },
   "rimBlocks": {
-    "color": "#4a4a58",
-    "bevel": "#8a8a9c",
+    "color": "#2c2c38",
+    "bevel": "#4c4c5c",
     "length": [
       1.2,
       2.4
@@ -98,12 +104,12 @@
         -0.62
       ],
       "height": 9,
-      "color": "#f4faff",
-      "edge": "#6fd4ff",
-      "glow": 0.45,
+      "color": "#eaf5ff",
+      "edge": "#5ab8ff",
+      "glow": 0.4,
       "forks": 2,
-      "depth": 5,
-      "roots": 7,
+      "depth": 7,
+      "roots": 14,
       "seed": 11
     },
     {
@@ -112,12 +118,12 @@
         -0.62
       ],
       "height": 9,
-      "color": "#f4faff",
-      "edge": "#6fd4ff",
-      "glow": 0.45,
+      "color": "#eaf5ff",
+      "edge": "#5ab8ff",
+      "glow": 0.4,
       "forks": 2,
-      "depth": 5,
-      "roots": 7,
+      "depth": 7,
+      "roots": 14,
       "seed": 23
     }
   ]

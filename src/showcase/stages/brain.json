@@ -44,8 +44,8 @@
       "far": 80
     },
     "ambient": {
-      "sky": "#2a3a6a",
-      "ground": "#10142a",
+      "sky": "#5a5470",
+      "ground": "#1c1830",
       "intensity": 0.9
     },
     "directional": 0.4,
