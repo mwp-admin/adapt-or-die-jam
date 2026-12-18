@@ -86,9 +86,11 @@ function effectSchema(n: NumSchema): z.ZodType<EffectDef> {
       who: id.optional(),
       /** summon: most of its adds alive at once */
       cap: n.optional(),
-      /** telegraph vfx: the danger zone's shape; one language for every attack (arc | circle | ring | rect). Left out it follows the fields below */
+      /** telegraph vfx and strikes (swing, shockwave): the zone's shape, the same word for the hitbox, the telegraph and the look; one language for every attack (arc | circle | ring | rect). Left out it follows the fields below */
       shape: z.enum(['arc', 'circle', 'ring', 'rect']).optional(),
-      /** telegraph vfx: a rect lane this wide (m) and `length` long (default `radius`) */
+      /** strikes: how hard it lands, the cue map's row (default: by damage, cues.json heavyAt/finisherAt) */
+      weight: z.enum(['light', 'heavy', 'finisher', 'boss']).optional(),
+      /** telegraph vfx and strikes: a rect lane this wide (m) and `length` long (default `radius`) */
       width: n.optional(),
       length: n.optional(),
       /** telegraph vfx: a ring's danger band from `inner` to `outer` (m) */
@@ -1473,5 +1475,33 @@ export const Screen = z.strictObject({
 });
 export type ScreenTuning = z.infer<typeof Screen>;
 
-export const TUNING = { encounter: EncounterTuning, packs: PacksTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact, screen: Screen } as const;
+/** A cue-map rule (data/tuning/cues.json): when a skill announces `event` (with these tags and weight), play this look, sound and camera. */
+export const CueRule = z.strictObject({
+  event: z.enum(['windup', 'swing', 'hit', 'kill', 'hurt', 'land', 'dash', 'adapt', 'zone']),
+  /** every tag must be on the cue (the skill's tags, the effect type and the owner's team) */
+  tags: z.array(z.string()).optional(),
+  weight: z.enum(['light', 'heavy', 'finisher', 'boss']).optional(),
+  /** a named look (smear.json style, Fx name or particle recipe); a skill's own `vfx` beats it */
+  vfx: z.string().optional(),
+  /** a preset from tuning/sfx.json */
+  sfx: z.string().optional(),
+  pitch: z.number().positive().optional(),
+  /** camera shake amount */
+  shake: z.number().min(0).optional(),
+  /** seconds the owner and the victim freeze (never global time) */
+  hitstop: z.number().min(0).optional(),
+});
+export type CueRule = z.infer<typeof CueRule>;
+
+/** data/tuning/cues.json: events + tags + weight -> look, sound, camera. The most specific rule wins per channel. */
+export const Cues = z.strictObject({
+  id: z.literal('cues'),
+  rules: z.array(CueRule),
+  /** damage at or above which a skill that names no `weight` counts as heavy / a finisher */
+  heavyAt: z.number().positive(),
+  finisherAt: z.number().positive(),
+});
+export type CuesTuning = z.infer<typeof Cues>;
+
+export const TUNING = { encounter: EncounterTuning, packs: PacksTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact, screen: Screen, cues: Cues } as const;
 export type Tuning = { [K in keyof typeof TUNING]: z.infer<(typeof TUNING)[K]> };

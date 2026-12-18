@@ -4,12 +4,15 @@ import { MoverComponent } from '../MoverComponent';
 import { RigidbodyComponent } from '../RigidbodyComponent';
 import { HealthComponent } from './HealthComponent';
 import { Transients } from './Transients';
+import type { CuesTuning } from '../../core/content/schema';
+import { type Cue, freeze, resolveCue } from './cues';
+import { shapeRadius } from './geometry';
 
 /** Look-and-feel sinks. The renderer plugs in; tests record. */
 export interface FeelSink {
   shake(amount: number): void;
   /** A strike's shape on the floor (arcs, spins, shockwaves). */
-  vfx(name: string, at: { x: number; y: number; z: number }, info: { radius: number; arc: number; yaw: number; color?: string }): void;
+  vfx(name: string, at: { x: number; y: number; z: number }, info: { radius: number; arc: number; yaw: number; color?: string; shape?: string; length?: number; width?: number; inner?: number; outer?: number; weight?: string }): void;
   /** A named look on a character (flash_white, pop, streak...); skills pick the name and duration. */
   fx(name: string, ch: Character, info: { duration?: number; color?: string; radius?: number; arc?: number; width?: number; length?: number; inner?: number; outer?: number; shape?: string }): void;
   /** A sound preset from tuning/sfx.json; `pitch` and `volume` scale it. */
@@ -25,12 +28,36 @@ export class CombatWorld implements WorldQueries {
     (owner) => this.enemiesOf(owner),
     (name) => this.feel.sfx(name, {}),
     () => this.characters,
+    () => this,
   );
 
   /** Puts a germ into the world (physics, renderer); set by whoever hosts the fight. Lets skills call for adds (`summon`). */
   summoner?: (who: string, x: number, z: number) => Character | null;
 
+  /** data/tuning/cues.json, set by `bootGame`; without it cues only draw the skill's own look. */
+  cues?: CuesTuning;
+
   constructor(readonly feel: FeelSink) {}
+
+  /**
+   * A skill says what happened (`swing`, `hit`, `kill`, `land`...) and the cue map turns it into the look, sound and
+   * camera. `skipFeel`: the skill carries its own sound/shake/hitstop (an `onHit` list), so only the look is drawn.
+   */
+  cue(cue: Cue, who: { owner: Character; victim?: Character }, skipFeel = false): void {
+    const r = this.cues ? resolveCue(this.cues.rules, cue) : {};
+    const name = cue.vfx ?? r.vfx;
+    const s = cue.shape;
+    if (name) {
+      const info = { radius: shapeRadius(s), arc: s.kind === 'arc' ? s.arc : 360, yaw: cue.yaw, color: cue.color, shape: s.kind, weight: cue.weight };
+      if (s.kind === 'rect') Object.assign(info, { length: s.length, width: s.width });
+      if (s.kind === 'ring') Object.assign(info, { inner: s.inner, outer: s.outer });
+      this.feel.vfx(name, cue.pos, info);
+    }
+    if (skipFeel) return;
+    if (r.sfx) this.feel.sfx(r.sfx, { pitch: r.pitch });
+    if (r.shake) this.feel.shake(r.shake);
+    if (r.hitstop) freeze(r.hitstop, who.owner, who.victim);
+  }
 
   step(dt: number): void {
     this.transients.step(dt);

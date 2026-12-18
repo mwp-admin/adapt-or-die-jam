@@ -36,5 +36,6 @@ export function bootGame(feel: FeelSink = SILENT, files: Record<string, unknown>
     ...missingBehaviours(store.content, registry.tags.keys()),
   ];
   if (bad.length) throw new Error(`data/ does not match the code:\n${bad.join('\n')}`);
+  combat.cues = store.content.tuning.cues;
   return { store, registry, combat };
 }

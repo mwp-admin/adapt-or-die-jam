@@ -5,7 +5,6 @@
       "effects": [ { "type": "sfx", "sfx": "windup" } ] },
     { "name": "thrust", "duration": 0.14, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 16, "hold": true } },
-      "effects": [ { "type": "swing", "damage": "18 + 32*charge", "radius": "3.6 + 1.6*charge", "arc": 40, "knockback": "8 + 8*charge", "vfx": "thrust_heavy", "color": "#ffd34d",
-                     "onHit": [ { "type": "hitstop", "time": "0.06 + 0.05*charge" }, { "type": "shake", "amount": "0.15 + 0.25*charge" }, { "type": "sfx", "sfx": "hit_heavy" } ] },
+      "effects": [ { "type": "swing", "damage": "18 + 32*charge", "shape": "rect", "length": "3.6 + 1.6*charge", "width": "1.4 + 0.6*charge", "knockback": "8 + 8*charge", "weight": "heavy", "vfx": "thrust_heavy", "color": "#ffd34d" },
                    { "type": "sfx", "sfx": "swing_heavy" } ] },
     { "name": "recover", "duration": 0.3, "steer": 0.3, "interruptible": true } ] }

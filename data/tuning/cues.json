@@ -1,0 +1,18 @@
+{
+  "id": "cues",
+  "heavyAt": 22,
+  "finisherAt": 40,
+  "rules": [
+    { "event": "swing", "tags": ["thrust"], "vfx": "thrust" },
+
+    { "event": "hit", "tags": ["player"], "weight": "light",    "sfx": "hit",       "shake": 0.08, "hitstop": 0.06 },
+    { "event": "hit", "tags": ["player"], "weight": "heavy",    "sfx": "hit_heavy", "shake": 0.20, "hitstop": 0.08 },
+    { "event": "hit", "tags": ["player"], "weight": "finisher", "sfx": "hit_heavy", "shake": 0.30, "hitstop": 0.10 },
+    { "event": "hit", "tags": ["player"], "weight": "boss",     "sfx": "hit_heavy", "shake": 0.10, "hitstop": 0.05 },
+    { "event": "hit", "tags": ["player", "projectile"], "weight": "light", "sfx": "", "shake": 0.02, "hitstop": 0 },
+    { "event": "kill", "tags": ["player"], "shake": 0.06, "hitstop": 0.04 },
+
+    { "event": "land", "tags": ["slam", "player"], "weight": "heavy",    "sfx": "slam", "shake": 0.35 },
+    { "event": "land", "tags": ["slam", "player"], "weight": "finisher", "sfx": "slam", "pitch": 0.8, "shake": 0.6 }
+  ]
+}

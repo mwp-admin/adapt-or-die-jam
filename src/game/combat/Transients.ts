@@ -1,4 +1,5 @@
 import type { Character, EffectContext, EffectDef } from '../../core';
+import type { CombatWorld } from './CombatWorld';
 import { StatusComponent } from '../effects/status';
 import { landHit } from '../effects/swing';
 import { HealthComponent } from './HealthComponent';
@@ -159,6 +160,8 @@ export class Transients {
     private readonly sound: (name: string) => void = () => {},
     /** everyone alive but the owner (zones with `targets: "all"` also hurt the owner: see stepZones) */
     private readonly everyone: () => Iterable<Character> = () => [],
+    /** the world hits are cued through (look, sound and camera by weight) */
+    private readonly combat: () => CombatWorld | undefined = () => undefined,
   ) {}
 
   /** Drop everything in flight (room restart). */
@@ -242,7 +245,7 @@ export class Transients {
         const trb = target.get(RigidbodyComponent);
         if (Math.hypot(trb.position.x - p.x, trb.position.z - p.z) > p.size + trb.radius) continue;
         p.hit.add(target);
-        landHit(p.ctx, p.def, target, p.dir, p.damage, p.knockback);
+        landHit(p.ctx, p.def, target, p.dir, p.damage, p.knockback, this.combat());
         if (p.pull > 0) pullToward(p.ctx.ch, target, p.pull);
         if (typeof p.def.impactSfx === 'string') this.sound(p.def.impactSfx);
         if (p.chain > 0 && this.redirect(p, target)) {
@@ -312,7 +315,7 @@ export class Transients {
         const dx = trb.position.x - orb.position.x;
         const dz = trb.position.z - orb.position.z;
         const len = Math.hypot(dx, dz);
-        landHit(h.ctx, h.def, target, len > 1e-6 ? { x: dx / len, z: dz / len } : { x: f.x, z: f.z }, h.damage, h.knockback);
+        landHit(h.ctx, h.def, target, len > 1e-6 ? { x: dx / len, z: dz / len } : { x: f.x, z: f.z }, h.damage, h.knockback, this.combat());
       }
       if (h.time <= 1e-6) this.hitboxes.splice(i, 1);
     }
@@ -334,7 +337,7 @@ export class Transients {
         const dist = Math.hypot(dx, dz);
         if (dist - trb.radius > r.front) continue;
         r.hit.add(target);
-        landHit(r.ctx, r.def, target, dist > 1e-6 ? { x: dx / dist, z: dz / dist } : { x: 0, z: 1 }, r.damage, r.knockback);
+        landHit(r.ctx, r.def, target, dist > 1e-6 ? { x: dx / dist, z: dz / dist } : { x: 0, z: 1 }, r.damage, r.knockback, this.combat());
       }
       if (r.front >= r.radius) this.rings.splice(i, 1);
     }

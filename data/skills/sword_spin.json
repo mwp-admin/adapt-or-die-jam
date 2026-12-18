@@ -1,7 +1,6 @@
 { "id": "sword_spin", "tags": ["primary", "melee", "sword", "heavy"], "priority": 0, "cooldown": 0,
   "states": [
     { "name": "spin", "duration": 0.45, "steer": 0.4, "face": "lock",
-      "effects": [ { "type": "swing", "at": 0.15, "damage": 18, "radius": 2.6, "arc": 360, "knockback": 7, "vfx": "spin", "color": "#c69bff",
-                     "onHit": [ { "type": "hitstop", "time": 0.06 }, { "type": "shake", "amount": 0.2 }, { "type": "sfx", "sfx": "hit", "pitch": 0.85 } ] },
+      "effects": [ { "type": "swing", "at": 0.15, "damage": 18, "radius": 2.6, "arc": 360, "knockback": 7, "weight": "heavy", "vfx": "spin", "color": "#c69bff" },
                    { "type": "sfx", "sfx": "swing_heavy", "at": 0.1 } ] },
     { "name": "recover", "duration": 0.15, "steer": 0.5, "interruptible": true } ] }

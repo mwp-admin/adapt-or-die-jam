@@ -255,7 +255,7 @@ export class RunRenderer {
     const off = ch.events.on('damaged', (e) => {
       if (e.tags.includes('silent')) return;
       const quiet = e.tags.some((t) => t === 'dot' || t === 'self');
-      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : undefined });
+      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : e.weight });
       if (!quiet && def?.team === 'player') this.shake.add(this.screen.hurt(e.amount));
       if (!quiet) anim.hit(e.dir, mover.facingAngle, Math.min(1.6, 0.6 + e.amount / 25));
     });
@@ -288,25 +288,46 @@ export class RunRenderer {
     this.views.delete(ch);
   }
 
-  /** A swing's arc: the curved smear if smear.json has a look for it, else a flat wedge that fades out. */
-  private strikeVfx(name: string, at: { x: number; y: number; z: number }, { radius, arc, yaw, color }: { radius: number; arc: number; yaw: number; color?: string }): void {
+  /**
+   * A strike's shape on the floor, from its cue. A smear look draws a swing or stab (a `line` shape sets its reach and
+   * width); a name that is a particle recipe plays at the shape's size (ground AOE: ring + dust); the flat shape that
+   * hit fades out as the fallback, so what is drawn is always where it hurt.
+   */
+  private strikeVfx(
+    name: string,
+    at: { x: number; y: number; z: number },
+    { radius, arc, yaw, color, shape, width, weight }: { radius: number; arc: number; yaw: number; color?: string; shape?: string; width?: number; weight?: string },
+  ): void {
     if (!this.smear) return;
+    const f = { x: Math.sin(yaw), z: Math.cos(yaw) };
     if (this.smear.has(name)) {
       // the blade's sparks, air wisps and flash fly out ahead of the smear, in the swing's colour
-      const f = { x: Math.sin(yaw), z: Math.cos(yaw) };
       this.particles.emit('swing_burst', { x: at.x + f.x * radius * 0.6, y: at.y, z: at.z + f.z * radius * 0.6 }, { dir: f, color, scale: Math.max(0.7, radius / 2) });
-      return this.smear.spawn(name, at, radius, arc, yaw, color);
+      return this.smear.spawn(name, at, radius, arc, yaw, color, shape === 'rect' ? width : undefined);
     }
-    const rad = THREE.MathUtils.degToRad(Math.min(arc, 360));
-    // CircleGeometry lies in XY from +X. Rotating -90 deg about X sends -Y to +Z, so centre the wedge on -Y to land on the facing.
-    const geo = new THREE.CircleGeometry(radius, 32, -Math.PI / 2 - rad / 2, rad);
-    const mat = new THREE.MeshBasicMaterial({ color: color ?? '#ffffff', transparent: true, opacity: FLASH_OPACITY, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.rotation.set(-Math.PI / 2, 0, 0);
+    if ((shape === 'circle' || shape === 'ring') && this.particles.has(name)) {
+      // ground AOE: the recipe's ring grows to the shape's edge (a scale of 1 spreads to about 3.2 m), heavy ones kick up dust
+      const s = Math.max(0.3, radius / 3.2);
+      this.particles.emit(name, at, { color, scale: s });
+      if (weight === 'heavy' || weight === 'finisher' || weight === 'boss') this.particles.emit('dust', at, { scale: s });
+      return;
+    }
     const holder = new THREE.Group();
     holder.position.set(at.x, at.y + 0.1, at.z);
     holder.rotation.y = yaw;
-    holder.add(mesh);
+    let geo: THREE.BufferGeometry;
+    if (shape === 'rect') {
+      geo = new THREE.PlaneGeometry(width ?? 1, radius);
+      geo.translate(0, -radius / 2, 0); // -Y becomes +Z once laid flat
+      geo.rotateX(-Math.PI / 2);
+    } else {
+      const rad = THREE.MathUtils.degToRad(Math.min(arc, 360));
+      // CircleGeometry lies in XY from +X. Rotating -90 deg about X sends -Y to +Z, so centre the wedge on -Y to land on the facing.
+      geo = new THREE.CircleGeometry(radius, 32, -Math.PI / 2 - rad / 2, rad);
+      geo.rotateX(-Math.PI / 2);
+    }
+    const mat = new THREE.MeshBasicMaterial({ color: color ?? '#ffffff', transparent: true, opacity: FLASH_OPACITY, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    holder.add(new THREE.Mesh(geo, mat));
     this.scene.add(holder);
     this.flashes.push({ holder, age: 0 });
   }
