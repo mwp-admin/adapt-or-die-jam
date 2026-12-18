@@ -137,8 +137,53 @@ export const BiomeShowcase = z.strictObject({
   room: id,
   boss: id,
   features: z.array(z.enum(FEATURES)),
+  /** no door gaps: the rim runs all the way round (the room is for looking at) */
+  closed: z.boolean().default(false),
 });
 export type BiomeShowcaseDef = z.infer<typeof BiomeShowcase>;
+
+/** Folded floor (brain gyri): lobes lit by colour + bump, grooves glow (`grooveAlt` takes `altShare` of them). `tile` = metres per texture tile. */
+export const FloorFolds = z.strictObject({
+  top: color,
+  low: color,
+  groove: color,
+  grooveAlt: color,
+  altShare: n.min(0).max(1).default(0.35),
+  glow: n.min(0).default(1.4),
+  bump: n.min(0).default(2),
+  /** contour lines per tile: more = finer folds */
+  contours: n.min(1).max(12).default(4),
+  tile: n.positive().default(14),
+  resolution: z.number().int().min(64).max(1024).default(512),
+  seed: z.number().int(),
+});
+export type FloorFoldsDef = z.infer<typeof FloorFolds>;
+
+/** Rim wall drawn as chunky stone blocks that tile the wall's collider exactly. */
+export const RimBlocks = z.strictObject({
+  color,
+  /** block length range along the wall, m */
+  length: z.tuple([n.positive(), n.positive()]),
+  /** 0..1: how much shorter than the full wall height a block may be */
+  heightJitter: n.min(0).max(0.9).default(0.2),
+  seed: z.number().int(),
+});
+export type RimBlocksDef = z.infer<typeof RimBlocks>;
+
+/** A bare forking tree with glowing twigs and floor roots. `at` = position as a fraction of the room's half extents (1 = on the wall line). */
+export const Tree = z.strictObject({
+  at: z.tuple([n, n]),
+  height: n.positive(),
+  color,
+  /** emissive twig colour */
+  edge: color,
+  glow: n.min(0).default(1.2),
+  forks: z.number().int().min(2).max(4).default(2),
+  depth: z.number().int().min(2).max(6).default(5),
+  roots: z.number().int().min(0).max(8).default(5),
+  seed: z.number().int(),
+});
+export type TreeDef = z.infer<typeof Tree>;
 
 export const Biome = z.strictObject({
   id,
@@ -162,5 +207,9 @@ export const Biome = z.strictObject({
   /** scenery, same for every room of this biome */
   decor: z.array(Decor).max(8).default([]),
   showcase: BiomeShowcase.optional(),
+  /** optional special looks; without them the biome is plain block-out */
+  floorFolds: FloorFolds.optional(),
+  rimBlocks: RimBlocks.optional(),
+  trees: z.array(Tree).max(4).default([]),
 });
 export type BiomeDef = z.infer<typeof Biome>;

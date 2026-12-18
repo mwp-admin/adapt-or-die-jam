@@ -1,9 +1,9 @@
 {
   "id": "brain",
   "name": "Brain",
-  "floor": "#2a1f4a",
-  "wall": "#9a8cc8",
-  "obstacle": "#c4b8ec",
+  "floor": "#3a3346",
+  "wall": "#2a2a34",
+  "obstacle": "#2a2a34",
   "door": {
     "locked": "#e5484d",
     "open": "#4fe08a"
@@ -17,11 +17,11 @@
     "mucus": "#b8a8e0"
   },
   "chest": "#b99a6a",
-  "background": "#18122a",
+  "background": "#0a0c18",
   "fog": {
-    "color": "#18122a",
-    "near": 55,
-    "far": 120
+    "color": "#0a0c18",
+    "near": 70,
+    "far": 150
   },
   "ambient": {
     "color": "#e8e0ff",
@@ -44,54 +44,6 @@
   "bossRoom": "boss_arena",
   "decor": [
     {
-      "id": "fold_domes",
-      "shape": "sphere",
-      "zone": "behind",
-      "count": 18,
-      "color": "#28203e",
-      "glow": 0,
-      "size": [
-        1.0,
-        2.2
-      ],
-      "height": [
-        2.5,
-        5
-      ]
-    },
-    {
-      "id": "fold_columns",
-      "shape": "cylinder",
-      "zone": "behind",
-      "count": 12,
-      "color": "#27203e",
-      "glow": 0,
-      "size": [
-        0.5,
-        1.0
-      ],
-      "height": [
-        3.5,
-        6.5
-      ]
-    },
-    {
-      "id": "synapse_pads",
-      "shape": "cylinder",
-      "zone": "floor",
-      "count": 6,
-      "color": "#38d6e8",
-      "glow": 0.5,
-      "size": [
-        0.6,
-        1.2
-      ],
-      "height": [
-        0.05,
-        0.1
-      ]
-    },
-    {
       "id": "cyan_shards",
       "shape": "cone",
       "zone": "floor",
@@ -111,9 +63,59 @@
   "showcase": {
     "room": "showcase_brain",
     "boss": "boss_arena",
-    "features": [
-      "bone_spike",
-      "pillar_lanes"
-    ]
-  }
+    "features": [],
+    "closed": true
+  },
+  "floorFolds": {
+    "top": "#3a3346",
+    "low": "#14111e",
+    "groove": "#5ab8ff",
+    "grooveAlt": "#9a5cff",
+    "altShare": 0.35,
+    "glow": 1.5,
+    "bump": 2.5,
+    "contours": 4,
+    "tile": 14,
+    "resolution": 512,
+    "seed": 7
+  },
+  "rimBlocks": {
+    "color": "#2a2a34",
+    "length": [
+      1.2,
+      2.4
+    ],
+    "heightJitter": 0.2,
+    "seed": 3
+  },
+  "trees": [
+    {
+      "at": [
+        -1.12,
+        1.12
+      ],
+      "height": 6,
+      "color": "#bfe6ff",
+      "edge": "#5ad0ff",
+      "glow": 1.6,
+      "forks": 2,
+      "depth": 5,
+      "roots": 5,
+      "seed": 11
+    },
+    {
+      "at": [
+        1.12,
+        -1.12
+      ],
+      "height": 6,
+      "color": "#bfe6ff",
+      "edge": "#5ad0ff",
+      "glow": 1.6,
+      "forks": 2,
+      "depth": 5,
+      "roots": 5,
+      "seed": 23
+    }
+  ]
 }
