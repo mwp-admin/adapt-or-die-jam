@@ -4,7 +4,13 @@ import {
   BoxGeometry, CanvasTexture, CylinderGeometry, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, RepeatWrapping, SRGBColorSpace, Vector3,
 } from 'three';
 import type { Box } from '../../scenes/collide';
-import type { FloorFoldsDef, RimBlocksDef, RoomDef, TreeDef } from './schema';
+import type { FloorFoldsDef, RimBlocksDef, TreeDef } from './schema';
+
+/** What a tree's `at` is a fraction of: pass 1, 1 to place it in metres. */
+export interface Half {
+  halfX: number;
+  halfZ: number;
+}
 
 /** mulberry32: small, seedable. */
 function rng(seed: number): () => number {
@@ -64,8 +70,8 @@ export function foldField(u: number, v: number, def: Pick<FloorFoldsDef, 'contou
   }
   const level = (f / sum) * def.contours;
   const d = Math.abs(level - Math.round(level)); // 0 on a contour .. 0.5 mid-lobe
-  const height = smooth(Math.min(1, d / 0.32));
-  const groove = 1 - Math.min(1, d / 0.05);
+  const height = smooth(Math.min(1, d / 0.4));
+  const groove = 1 - Math.min(1, d / 0.09);
   const alt = tileNoise(u, v, 4, def.seed + 99) < def.altShare ? 1 : 0;
   return { height, groove: groove * groove, alt };
 }
@@ -73,7 +79,7 @@ export function foldField(u: number, v: number, def: Pick<FloorFoldsDef, 'contou
 const rgb = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 
 /** Floor material: lobes as colour + bump, grooves as an emissive mask. Without a canvas (tests, node) it is a plain dark colour. */
-export function foldsMaterial(def: FloorFoldsDef, room: RoomDef): MeshStandardMaterial {
+export function foldsMaterial(def: FloorFoldsDef, halfX: number, halfZ: number): MeshStandardMaterial {
   if (typeof document === 'undefined') return new MeshStandardMaterial({ color: def.top, roughness: 0.55 });
   const size = def.resolution;
   const make = (): [HTMLCanvasElement, CanvasRenderingContext2D, ImageData] => {
@@ -108,7 +114,7 @@ export function foldsMaterial(def: FloorFoldsDef, room: RoomDef): MeshStandardMa
   const tex = (c: HTMLCanvasElement, srgb: boolean): CanvasTexture => {
     const t = new CanvasTexture(c);
     t.wrapS = t.wrapT = RepeatWrapping;
-    t.repeat.set((room.bounds.halfX * 2) / def.tile, (room.bounds.halfZ * 2) / def.tile);
+    t.repeat.set((halfX * 2) / def.tile, (halfZ * 2) / def.tile);
     if (srgb) t.colorSpace = SRGBColorSpace;
     t.anisotropy = 4;
     return t;
@@ -174,10 +180,10 @@ export interface Branch {
 }
 
 /** A bare forking tree plus roots spreading over the floor toward the arena centre. Same def, same tree. */
-export function dendrite(def: TreeDef, room: RoomDef): Branch[] {
+export function dendrite(def: TreeDef, half: Half): Branch[] {
   const rand = rng(def.seed);
-  const x = def.at[0] * room.bounds.halfX;
-  const z = def.at[1] * room.bounds.halfZ;
+  const x = def.at[0] * half.halfX;
+  const z = def.at[1] * half.halfZ;
   const out: Branch[] = [];
   const toCentre = new Vector3(-x, 0, -z).normalize();
 
@@ -215,8 +221,8 @@ export function dendrite(def: TreeDef, room: RoomDef): Branch[] {
 }
 
 /** One draw call per tree: every twig is an instance of one unit cylinder. */
-export function buildTree(def: TreeDef, room: RoomDef): InstancedMesh {
-  const branches = dendrite(def, room);
+export function buildTree(def: TreeDef, half: Half): InstancedMesh {
+  const branches = dendrite(def, half);
   const mesh = new InstancedMesh(
     new CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0),
     new MeshStandardMaterial({ color: def.color, emissive: def.edge, emissiveIntensity: def.glow, roughness: 0.4 }),
@@ -239,9 +245,9 @@ export function buildTree(def: TreeDef, room: RoomDef): InstancedMesh {
 }
 
 /** The trees as one group. */
-export function buildTrees(defs: readonly TreeDef[], room: RoomDef): Group {
+export function buildTrees(defs: readonly TreeDef[], half: Half): Group {
   const g = new Group();
   g.name = 'trees';
-  for (const t of defs) g.add(buildTree(t, room));
+  for (const t of defs) g.add(buildTree(t, half));
   return g;
 }

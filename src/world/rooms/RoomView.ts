@@ -32,7 +32,7 @@ export class RoomView {
 
   constructor(private room: RoomDef, biome: BiomeDef, liquid?: LiquidLookDef) {
     const { halfX, halfZ } = room.bounds;
-    const floor = new Mesh(new PlaneGeometry(halfX * 2, halfZ * 2), biome.floorFolds ? foldsMaterial(biome.floorFolds, room) : mat(biome.floor));
+    const floor = new Mesh(new PlaneGeometry(halfX * 2, halfZ * 2), biome.floorFolds ? foldsMaterial(biome.floorFolds, halfX, halfZ) : mat(biome.floor));
     floor.rotation.x = -Math.PI / 2;
     this.group.add(floor);
 
@@ -42,7 +42,7 @@ export class RoomView {
       if (!rim) this.group.add(block(wallMat, w.box.hx * 2, w.height, w.box.hz * 2, w.box.x, w.box.z));
       else this.group.add(buildRim(rimChunks([w.box], rim), w.height, rim));
     }
-    if (biome.trees.length) this.group.add(buildTrees(biome.trees, room));
+    if (biome.trees.length) this.group.add(buildTrees(biome.trees, room.bounds));
     const obstacleMat = mat(biome.obstacle);
     for (const o of room.obstacles) this.group.add(block(obstacleMat, o.w, o.h, o.d, o.x, o.z));
 

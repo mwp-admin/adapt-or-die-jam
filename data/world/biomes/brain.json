@@ -67,14 +67,14 @@
     "closed": true
   },
   "floorFolds": {
-    "top": "#3a3346",
+    "top": "#463d58",
     "low": "#14111e",
     "groove": "#5ab8ff",
     "grooveAlt": "#9a5cff",
     "altShare": 0.35,
-    "glow": 1.5,
-    "bump": 2.5,
-    "contours": 4,
+    "glow": 1.8,
+    "bump": 3,
+    "contours": 5,
     "tile": 14,
     "resolution": 512,
     "seed": 7

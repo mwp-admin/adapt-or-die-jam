@@ -343,8 +343,8 @@ describe('environment looks (showcase Scene)', () => {
     const b = W.biomes.get('brain')!;
     const room = W.rooms.get(b.showcase!.room)!;
     for (const t of b.trees) {
-      const a = dendrite(t, room);
-      expect(dendrite(t, room)).toEqual(a);
+      const a = dendrite(t, room.bounds);
+      expect(dendrite(t, room.bounds)).toEqual(a);
       const top = Math.max(...a.map((s) => s.to[1]));
       expect(top).toBeGreaterThan(t.height * 0.6);
       expect(top).toBeLessThan(t.height * 1.4);
