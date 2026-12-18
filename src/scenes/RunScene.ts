@@ -162,7 +162,7 @@ export class RunScene extends BlockoutScene {
       { x: 0, z: 0 },
       this.feel,
       this.ctx.town.weapon(),
-      new RunRenderer(this.three, { lowfx: wantsLowFx(location.search, this.ctx.renderer), ...(this.feel ? { sfx: this.feel.sfx } : {}) }),
+      new RunRenderer(this.three, { lowfx: wantsLowFx(location.search, this.ctx.renderer), screenCanvas: this.ctx.renderer.domElement, ...(this.feel ? { sfx: this.feel.sfx } : {}) }),
     );
     this.ctx.ui.slots.set('special', null);
     // Puddles that hatch (a zone with `hatch`): the hatchlings join the fight and the room is not clear until they are dead.

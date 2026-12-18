@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ScreenFx, ScreenOverlay } from './ScreenFx';
 import { ActionController, type Character, type SkillAction } from '../../core';
 import type { Game } from '../boot';
 import { CameraShake } from '../camera/CameraShake';
@@ -49,6 +50,8 @@ export interface RunRendererOptions {
   lowfx?: boolean;
   /** sound is not drawn: whoever owns audio gets the sfx calls */
   sfx?: FeelSink['sfx'];
+  /** the game canvas: with it the player's hurt vignette and low-HP pulse are drawn over it (without it the state still runs) */
+  screenCanvas?: HTMLElement;
 }
 
 const FLASH_TIME = 0.18;
@@ -73,6 +76,8 @@ export class RunRenderer {
   private lootOrbs!: DnaOrbs;
   private hazards!: Hazards;
   private readonly shake = new CameraShake();
+  private screen!: ScreenFx;
+  private overlay: ScreenOverlay | null = null;
   private readonly views = new Map<Character, View>();
   private readonly transientViews = new Map<object, THREE.Mesh>();
   private flashes: { holder: THREE.Group; age: number }[] = [];
@@ -101,6 +106,8 @@ export class RunRenderer {
     const tuning = () => store.content.tuning;
     const lowfx = this.opts.lowfx ?? false;
     this.particles = new Particles(this.scene, tuning().particles, { lowfx });
+    this.screen = new ScreenFx(() => tuning().screen);
+    if (this.opts.screenCanvas) this.overlay = new ScreenOverlay(this.screen, this.opts.screenCanvas, () => tuning().screen.hurt.color);
     this.fx = new Fx(this.scene, {
       particles: this.particles,
       killPop: () => tuning().killpop,
@@ -155,11 +162,15 @@ export class RunRenderer {
       const ground = this.world.surfaceBelow(this.lerped);
       v.shadow.position.set(this.lerped.x, ground + 0.03, this.lerped.z);
       v.shadow.scale.setScalar(rb.radius * 1.1 * Math.max(0.4, 1 - (this.lerped.y - ground) * 0.12));
-      if (ch.find(HealthComponent)?.team === 'player') {
+      const health = ch.find(HealthComponent);
+      if (health?.team === 'player') {
+        this.screen.setHp(health.hp / health.maxHp);
         const held = turn;
         this.fx.setCharge(ch, held?.vars.charge ?? 0);
       }
     }
+    this.screen.update(dt);
+    this.overlay?.draw();
     this.fx.update(dt);
     this.particles.update(dt);
     this.smear.update(dt);
@@ -201,6 +212,7 @@ export class RunRenderer {
     for (const f of this.flashes) this.scene.remove(f.holder);
     this.flashes = [];
     this.hazards?.clear();
+    this.overlay?.dispose();
     this.shadowGeo.dispose();
   }
 
@@ -244,6 +256,7 @@ export class RunRenderer {
       if (e.tags.includes('silent')) return;
       const quiet = e.tags.some((t) => t === 'dot' || t === 'self');
       this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : undefined });
+      if (!quiet && def?.team === 'player') this.shake.add(this.screen.hurt(e.amount));
       if (!quiet) anim.hit(e.dir, mover.facingAngle, Math.min(1.6, 0.6 + e.amount / 25));
     });
     return {

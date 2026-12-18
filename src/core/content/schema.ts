@@ -1441,5 +1441,37 @@ export const Impact = z.strictObject({
 export type ImpactTuning = z.infer<typeof Impact>;
 export type ImpactWeight = keyof ImpactTuning['tiers'];
 
-export const TUNING = { encounter: EncounterTuning, packs: PacksTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact } as const;
+/** data/tuning/screen.json: the screen-space feedback (src/game/render/ScreenFx.ts): the hurt flash and the low-HP pulse. */
+export const Screen = z.strictObject({
+  id: z.literal('screen'),
+  hurt: z.strictObject({
+    /** vignette colour at the screen edge */
+    color,
+    /** edge opacity of a hit of `fullAt` damage (smaller hits scale down to `min`) */
+    peak: z.number().min(0).max(1),
+    min: z.number().min(0).max(1),
+    /** damage that counts as a full-strength hit */
+    fullAt: z.number().positive(),
+    /** seconds the vignette takes to fade */
+    duration: z.number().positive(),
+    /** camera shake added per hit (CameraShake units, 0.1 light .. 0.5 slam) */
+    shake: z.number().min(0),
+    /** colour fringe at the edges, px at full strength, and how long it lasts (s) */
+    chroma: z.strictObject({ px: z.number().min(0), duration: z.number().positive() }),
+    /** saturation the picture drops to at full strength (1 = none) and how long it takes to come back (s) */
+    desat: z.strictObject({ to: z.number().min(0).max(1), duration: z.number().positive() }),
+  }),
+  lowHp: z.strictObject({
+    /** below this HP fraction the edge pulses */
+    below: z.number().min(0).max(1),
+    /** pulses per second at `below` and at 0 HP */
+    hz: z.tuple([z.number().positive(), z.number().positive()]),
+    /** edge opacity of the pulse (min..max swing) at `below` and at 0 HP */
+    low: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+    high: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+  }),
+});
+export type ScreenTuning = z.infer<typeof Screen>;
+
+export const TUNING = { encounter: EncounterTuning, packs: PacksTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact, screen: Screen } as const;
 export type Tuning = { [K in keyof typeof TUNING]: z.infer<(typeof TUNING)[K]> };
