@@ -44,7 +44,10 @@ export interface StageConfig {
   trees: StageTree[];
   light: StageLight;
   /** crown-to-crown bolt: tree indices, crown height, colour, re-roll rate; the rest is `BoltCfg` (echo) */
-  bolt?: { from: number; to: number; y: number; color: string; hz: number } & Partial<Pick<BoltCfg, 'segments' | 'jitter' | 'arch' | 'glow' | 'core' | 'coreColor' | 'intensity' | 'forks' | 'sparks'>>;
+  bolt?: { from: number; to: number; y: number; color: string; hz: number } & Partial<Pick<BoltCfg, 'segments' | 'jitter' | 'arch' | 'glow' | 'core' | 'coreColor' | 'intensity' | 'forks' | 'forkLen' | 'forkDroop' | 'strands' | 'strandGap' | 'sparks'>> & {
+    /** cyan point lights: one over each crown and `along` on the bolt; `range` m, `flicker` follows the bolt's level (0..1) */
+    light?: { color: string; crown: number; along: number[]; alongIntensity: number; range: number; height: number; flicker: number };
+  };
 }
 
 /** What an arena or fx builder hands back: things in the scene, ticked every frame, freed on dispose. */

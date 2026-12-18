@@ -19,6 +19,12 @@ export interface BoltCfg {
   intensity: number;
   /** short side branches per roll */
   forks: number;
+  /** how far the forks run (fraction of the bolt length, lo..hi) and how much they droop toward the floor, m */
+  forkLen: [number, number];
+  forkDroop: number;
+  /** fainter strands running alongside the main path, and how far apart they sit, m */
+  strands: number;
+  strandGap: number;
   /** sparks thrown from the midpoint per strong roll (0 = none) */
   sparks: number;
 }
@@ -34,11 +40,15 @@ export const BOLT_DEFAULTS: Omit<BoltCfg, 'from' | 'to'> = {
   coreColor: '#ffffff',
   intensity: 1.5,
   forks: 2,
+  forkLen: [0.06, 0.11],
+  forkDroop: 1.6,
+  strands: 2,
+  strandGap: 0.55,
   sparks: 22,
 };
 
 /** points per fork (they are short) */
-const FORK_POINTS = 7;
+const FORK_POINTS = 10;
 
 /** Camera-facing ribbon: 3 vertices per path point (edge, centre, edge), the centre bright and the edges black, so it fades soft when added. */
 class Ribbon {
@@ -66,6 +76,7 @@ class Ribbon {
     );
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 4;
+    this.mesh.userData.bloom = true;
     scene.add(this.mesh);
   }
 
@@ -158,12 +169,13 @@ export class Bolt {
     private cfg: BoltCfg,
     private camera: () => THREE.Vector3,
   ) {
-    const maxPoints = cfg.segments + 1 + cfg.forks * FORK_POINTS + 2 * (cfg.forks + 1) + 2;
+    const maxPoints = (cfg.segments + 1) * (1 + cfg.strands) + cfg.forks * FORK_POINTS + 2 * (cfg.forks + cfg.strands + 1) + 2;
     this.glow = new Ribbon(maxPoints, cfg.glow, new THREE.Color(cfg.color), scene);
     this.core = new Ribbon(maxPoints, cfg.core, new THREE.Color(cfg.coreColor), scene);
     for (let i = 0; i < 3; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex, color: cfg.color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
       s.renderOrder = 4;
+      s.userData.bloom = true;
       scene.add(s);
       this.flares.push(s);
     }
@@ -175,6 +187,7 @@ export class Bolt {
     );
     this.sparks.frustumCulled = false;
     this.sparks.renderOrder = 5;
+    this.sparks.userData.bloom = true;
     this.sparks.visible = false;
     scene.add(this.sparks);
     for (let i = 0; i < cfg.sparks; i++) {
@@ -182,6 +195,17 @@ export class Bolt {
       this.sparkAge.push(Infinity);
     }
     this.reroll();
+  }
+
+  /** this roll's brightness, 0..~1.3 (lights follow it so the floor flickers with the bolt) */
+  get brightness(): number {
+    return this.level;
+  }
+
+  /** a point of this roll's main path, u 0..1 from the first crown (for lights that ride the bolt) */
+  pointAt(u: number, out: THREE.Vector3): THREE.Vector3 {
+    const main = this.paths[0]!;
+    return out.copy(main[Math.round(Math.min(1, Math.max(0, u)) * (main.length - 1))]!.p);
   }
 
   /** midpoint of the bolt (where the sparks fly from) */
@@ -212,18 +236,31 @@ export class Bolt {
       main.push({ p, k: 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 1.3 + 0.1)) });
     }
     this.paths = [main];
+    // fainter strands that hug the main path, each pushed to its own side and jittering on its own
+    for (let k = 0; k < this.cfg.strands; k++) {
+      const side = (k % 2 ? 1 : -1) * (1 + Math.floor(k / 2) * 0.7);
+      const strand: { p: THREE.Vector3; k: number }[] = [];
+      let w = 0;
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        w = w * 0.5 + (Math.random() * 2 - 1) * jitter * 0.5;
+        const q = main[i]!.p.clone().addScaledVector(across, side * this.cfg.strandGap * Math.sin(Math.PI * u) ** 0.7 + w * Math.sin(Math.PI * u));
+        strand.push({ p: q, k: main[i]!.k * 0.4 });
+      }
+      this.paths.push(strand);
+    }
     for (let f = 0; f < forks; f++) {
       const at = 4 + Math.floor(Math.random() * (segments - 8));
       const base = main[at]!.p;
       const ang = Math.random() * Math.PI * 2;
       const out = new THREE.Vector3().addScaledVector(across, Math.cos(ang)).addScaledVector(up, Math.sin(ang) * 0.7).addScaledVector(dir, (Math.random() - 0.5) * 0.8).normalize();
-      const flen = len * (0.025 + Math.random() * 0.035);
+      const flen = len * (this.cfg.forkLen[0] + Math.random() * (this.cfg.forkLen[1] - this.cfg.forkLen[0]));
       const fork: { p: THREE.Vector3; k: number }[] = [];
       let w = 0;
       for (let i = 0; i < FORK_POINTS; i++) {
         const u = i / (FORK_POINTS - 1);
         w = w * 0.3 + (Math.random() * 2 - 1) * jitter * 0.35;
-        fork.push({ p: base.clone().addScaledVector(out, flen * u).addScaledVector(across, w * u * 2), k: 0.5 * (1 - u) + 0.05 });
+        fork.push({ p: base.clone().addScaledVector(out, flen * u).addScaledVector(across, w * u * 2).addScaledVector(up, -this.cfg.forkDroop * u * u), k: 0.6 * (1 - u) + 0.05 });
       }
       this.paths.push(fork);
     }
