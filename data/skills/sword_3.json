@@ -2,7 +2,7 @@
   "states": [
     { "duration": 0.14 },
     { "duration": 0.12,
-      "effects": [ { "damage": 30, "radius": 2.4, "arc": 160, "knockback": 9, "weight": "finisher", "vfx": "arc_big", "color": "#ffffff" },
+      "effects": [ { "damage": 30, "radius": 2.8, "arc": 180, "knockback": 9, "weight": "finisher", "vfx": "arc_big", "color": "#ffffff" },
                    { "sfx": "sword_finisher" } ] },
     { "duration": 0.30 },
     { "duration": 0.15 } ] }
