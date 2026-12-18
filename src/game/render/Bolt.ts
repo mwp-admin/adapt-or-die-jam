@@ -6,7 +6,7 @@ export interface BoltCfg {
   to: [number, number, number];
   /** path points; more = finer zigzag */
   segments: number;
-  /** sideways zigzag, m (shrinks toward the ends) */
+  /** sideways zigzag of the lowest octave, m (shrinks toward the ends); each finer octave is about half as big */
   jitter: number;
   /** how far the middle sags (negative) or arches (positive), m */
   arch: number;
@@ -19,8 +19,9 @@ export interface BoltCfg {
   intensity: number;
   /** short side branches per roll */
   forks: number;
-  /** how far the forks run (fraction of the bolt length, lo..hi) and how much they droop toward the floor, m */
+  /** how far the forks run (m, lo..hi), their angle off the main path (deg, lo..hi) and how much they droop toward the floor, m */
   forkLen: [number, number];
+  forkAngle: [number, number];
   forkDroop: number;
   /** fainter strands running alongside the main path, and how far apart they sit, m */
   strands: number;
@@ -40,10 +41,11 @@ export const BOLT_DEFAULTS: Omit<BoltCfg, 'from' | 'to'> = {
   coreColor: '#ffffff',
   intensity: 1.5,
   forks: 2,
-  forkLen: [0.06, 0.11],
-  forkDroop: 1.6,
-  strands: 2,
-  strandGap: 0.55,
+  forkLen: [0.8, 1.3],
+  forkAngle: [30, 60],
+  forkDroop: 0,
+  strands: 1,
+  strandGap: 0.4,
   sparks: 22,
 };
 
@@ -224,15 +226,28 @@ export class Bolt {
     const up = new THREE.Vector3(0, 1, 0);
     const across = new THREE.Vector3().crossVectors(dir, up).normalize();
     const main: { p: THREE.Vector3; k: number }[] = [];
-    let walk = 0;
-    let walkUp = 0;
+    // fractal jag: a few octaves of value noise along the path, each twice as fine and half as tall
+    const wob = (): ((u: number) => number) => {
+      const oct: number[][] = [];
+      for (let o = 0; o < 4; o++) oct.push(Array.from({ length: 5 * 2 ** o }, () => Math.random() * 2 - 1));
+      return (u) => {
+        let sum = 0;
+        for (let o = 0; o < oct.length; o++) {
+          const knots = oct[o]!;
+          const x = u * (knots.length - 1);
+          const i = Math.min(knots.length - 2, Math.floor(x));
+          sum += (knots[i]! + (knots[i + 1]! - knots[i]!) * (x - i)) * 0.5 ** o;
+        }
+        return sum * 0.55;
+      };
+    };
+    const sideWob = wob();
+    const upWob = wob();
     for (let i = 0; i <= segments; i++) {
       const u = i / segments;
       const env = Math.sin(Math.PI * u) ** 0.6; // calm at the crowns
-      walk = walk * 0.35 + (Math.random() * 2 - 1) * jitter * env;
-      walkUp = walkUp * 0.35 + (Math.random() * 2 - 1) * jitter * 0.8 * env;
       const p = a.clone().lerp(b, u);
-      p.addScaledVector(across, walk).addScaledVector(up, walkUp + arch * Math.sin(Math.PI * u));
+      p.addScaledVector(across, sideWob(u) * jitter * env).addScaledVector(up, upWob(u) * jitter * 0.8 * env + arch * Math.sin(Math.PI * u));
       main.push({ p, k: 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 1.3 + 0.1)) });
     }
     this.paths = [main];
@@ -243,7 +258,7 @@ export class Bolt {
       let w = 0;
       for (let i = 0; i <= segments; i++) {
         const u = i / segments;
-        w = w * 0.5 + (Math.random() * 2 - 1) * jitter * 0.5;
+        w = w * 0.5 + (Math.random() * 2 - 1) * jitter * 0.2;
         const q = main[i]!.p.clone().addScaledVector(across, side * this.cfg.strandGap * Math.sin(Math.PI * u) ** 0.7 + w * Math.sin(Math.PI * u));
         strand.push({ p: q, k: main[i]!.k * 0.4 });
       }
@@ -252,15 +267,23 @@ export class Bolt {
     for (let f = 0; f < forks; f++) {
       const at = 4 + Math.floor(Math.random() * (segments - 8));
       const base = main[at]!.p;
-      const ang = Math.random() * Math.PI * 2;
-      const out = new THREE.Vector3().addScaledVector(across, Math.cos(ang)).addScaledVector(up, Math.sin(ang) * 0.7).addScaledVector(dir, (Math.random() - 0.5) * 0.8).normalize();
-      const flen = len * (this.cfg.forkLen[0] + Math.random() * (this.cfg.forkLen[1] - this.cfg.forkLen[0]));
+      // short branch 30-60 degrees off the path, in the sideways/up plane around it (never a drip to the floor)
+      const tan = new THREE.Vector3().subVectors(main[at + 1]!.p, main[at - 1]!.p).normalize();
+      const [a0, a1] = this.cfg.forkAngle;
+      const ang = ((a0 + Math.random() * (a1 - a0)) * Math.PI) / 180;
+      const roll = Math.random() * Math.PI;
+      const perp = new THREE.Vector3().addScaledVector(across, Math.cos(roll)).addScaledVector(up, Math.sin(roll)).addScaledVector(tan, 0);
+      perp.addScaledVector(tan, -perp.dot(tan)).normalize().multiplyScalar(Math.random() < 0.5 ? 1 : -1);
+      const out = tan.clone().multiplyScalar(Math.cos(ang) * (Math.random() < 0.5 ? 1 : -1)).addScaledVector(perp, Math.sin(ang));
+      if (out.y < -0.2) out.y = -0.2;
+      out.normalize();
+      const flen = this.cfg.forkLen[0] + Math.random() * (this.cfg.forkLen[1] - this.cfg.forkLen[0]);
       const fork: { p: THREE.Vector3; k: number }[] = [];
       let w = 0;
       for (let i = 0; i < FORK_POINTS; i++) {
         const u = i / (FORK_POINTS - 1);
-        w = w * 0.3 + (Math.random() * 2 - 1) * jitter * 0.35;
-        fork.push({ p: base.clone().addScaledVector(out, flen * u).addScaledVector(across, w * u * 2).addScaledVector(up, -this.cfg.forkDroop * u * u), k: 0.6 * (1 - u) + 0.05 });
+        w = w * 0.3 + (Math.random() * 2 - 1) * flen * 0.08;
+        fork.push({ p: base.clone().addScaledVector(out, flen * u).addScaledVector(across, w * u).addScaledVector(up, -this.cfg.forkDroop * u * u), k: 0.6 * (1 - u) + 0.05 });
       }
       this.paths.push(fork);
     }
