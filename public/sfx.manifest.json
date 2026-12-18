@@ -552,6 +552,51 @@
     "mp3"
    ],
    "note": "fade in within ~6 m of the Tree, fade out beyond"
+  },
+  "lungs": {
+   "file": "amb_lungs",
+   "loop": true,
+   "volume": 0.3,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "gut": {
+   "file": "amb_gut",
+   "loop": true,
+   "volume": 0.35,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  },
+  "marrow": {
+   "file": "amb_marrow",
+   "loop": true,
+   "volume": 0.35,
+   "formats": [
+    "ogg",
+    "mp3"
+   ]
+  }
+ },
+ "environments": {
+  "note": "Scene environment switch: play music[env] + ambience[env] together, crossfade ~1 s on switch; the Boss button swaps music to music.boss and keeps the ambience.",
+  "lungs": {
+   "music": "lungs",
+   "ambience": "lungs"
+  },
+  "gut": {
+   "music": "gut",
+   "ambience": "gut"
+  },
+  "marrow": {
+   "music": "marrow",
+   "ambience": "marrow"
+  },
+  "boss": {
+   "music": "boss"
   }
  }
 }

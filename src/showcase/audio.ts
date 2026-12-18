@@ -42,7 +42,7 @@ export interface Voice {
 }
 
 /** A looping voice (music), looped between `loopStart` and `loopEnd` seconds so mp3 padding stays out; fades in and out. */
-export async function playLoop(url: string, volume: number, loopStart = 0, loopEnd = 0): Promise<Voice> {
+export async function playLoop(url: string, volume: number, loopStart = 0, loopEnd = 0, fadeIn = 0.4): Promise<Voice> {
   const buf = await load(url);
   const c = audio();
   const src = c.createBufferSource();
@@ -52,7 +52,7 @@ export async function playLoop(url: string, volume: number, loopStart = 0, loopE
   src.loopEnd = loopEnd > loopStart ? Math.min(loopEnd, buf.duration) : buf.duration;
   const g = c.createGain();
   g.gain.setValueAtTime(0, c.currentTime);
-  g.gain.linearRampToValueAtTime(volume, c.currentTime + 0.4);
+  g.gain.linearRampToValueAtTime(volume, c.currentTime + fadeIn);
   src.connect(g).connect(c.destination);
   src.start();
   return {
