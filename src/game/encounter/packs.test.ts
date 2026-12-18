@@ -4,7 +4,7 @@ import { arena, DATA, germ } from '../ai/aitestkit';
 import { spawnGerm } from '../ai/spawnGerm';
 import { HealthComponent } from '../combat/HealthComponent';
 import type { EncounterHost } from './RoomEncounter';
-import { layoutPack, PackField, rollPacks } from './packs';
+import { layoutPack, packCount, PackField, rollPacks } from './packs';
 
 const tune = DATA.tuning.packs;
 function seeded(seed: number): () => number {
@@ -95,6 +95,24 @@ describe('layoutPack', () => {
   });
 });
 
+describe('pack density (arena size)', () => {
+  it('packCount keeps the authored count on a small level, grows with floor area, and stops at maxPacks', () => {
+    expect(packCount(tune, 6, 100)).toBe(6);
+    expect(packCount(tune, 6, tune.areaPerPack * 10)).toBe(10);
+    expect(packCount(tune, 6, tune.areaPerPack * 1000)).toBe(tune.maxPacks);
+    expect(packCount(tune, 20, 100)).toBe(20); // authored count is never cut
+  });
+
+  it('every pack has at least minGerms (caps allowing) and at most maxGerms', () => {
+    for (let seed = 1; seed < 30; seed++) {
+      for (const p of rollPacks(DATA.characters, tune, { threat: 3, packs: 9, rng: seeded(seed) })) {
+        expect(p.germs.length).toBeLessThanOrEqual(tune.maxGerms);
+        expect(p.germs.length).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+});
+
 describe('PackField', () => {
   function setup(playerAt = { x: 0, z: 0 }) {
     const a = arena();
@@ -123,6 +141,19 @@ describe('PackField', () => {
     expect(s.spawned).toHaveLength(0);
     expect(s.field.dormant).toBe(3);
     expect(s.field.remaining()).toBe(s.field.planned);
+  });
+
+  it('holds a pack at its wake radius while waking it would put more than maxAlive germs on the floor', () => {
+    const s = setup();
+    const [a, b] = s.packs.map((p) => p.spec.germs.length) as [number, number];
+    const capped = new PackField(
+      { spawn: (c) => (s.spawned.push(c.who), spawnGerm(germ(c.who), s.a.store, s.a.registry, s.a.world, new Vector3(c.x, 0, c.z), s.a.fx.combat).ch), telegraph: () => {}, despawn: () => {}, player: () => s.me },
+      { tune: { ...tune, maxAlive: a + b - 1 }, def: { hpMulPerDifficulty: 0 }, tell: 0.1, difficulty: 1, rng: seeded(2) },
+    );
+    capped.add([{ spec: s.packs[0]!.spec, at: { x: 0, z: 0 } }, { spec: s.packs[1]!.spec, at: { x: 5, z: 0 } }]);
+    s.a.run(1, () => capped.update(1 / 60));
+    expect(s.spawned).toEqual(s.packs[0]!.spec.germs); // second one waits: a + b > cap
+    expect(capped.dormant).toBe(1);
   });
 
   it('wakes only the near pack: telegraph first, then the germs appear, no door locks the rest', () => {

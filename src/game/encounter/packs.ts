@@ -33,6 +33,14 @@ export interface RollPacksOptions {
   rng?: () => number;
 }
 
+/**
+ * How many packs a level of `floorArea` m² holds: its authored `base` (`level.packs`) or one per `areaPerPack` m², whichever is more,
+ * never above `maxPacks`. A bigger arena gets more packs; a small one keeps its authored count.
+ */
+export function packCount(tune: Pick<PacksTuningDef, 'areaPerPack' | 'maxPacks'>, base: number, floorArea: number): number {
+  return Math.max(base, Math.min(tune.maxPacks, Math.round(floorArea / tune.areaPerPack)));
+}
+
 function weighted<T extends { weight: number }>(items: readonly T[], rng: () => number): T {
   let at = rng() * items.reduce((n, i) => n + i.weight, 0);
   for (const i of items) {
@@ -96,6 +104,11 @@ export function rollPacks(chars: ReadonlyMap<string, CharacterDef>, tune: PacksT
       if (fit.length === 0) break;
       add(weighted(fit, rng));
     }
+    while (germs.length < Math.min(tune.minGerms, tune.maxGerms)) {
+      const cheap = mine.filter((g) => (counts.get(g.id) ?? 0) < g.cap).sort((a, b) => a.cost - b.cost)[0];
+      if (!cheap) break;
+      add(cheap);
+    }
     if (germs.length === 0) add(weighted(mine, rng)); // a budget too small for anything still gets one germ
     out.push({ index: i, section, families, germs, cost });
   }
@@ -153,7 +166,7 @@ interface Live {
 }
 
 export interface PackFieldOptions {
-  tune: Pick<PacksTuningDef, 'spread' | 'gap' | 'wakeRadius'>;
+  tune: Pick<PacksTuningDef, 'spread' | 'gap' | 'wakeRadius'> & { maxAlive?: number };
   def: Pick<EncounterDef, 'hpMulPerDifficulty'>;
   /** seconds a spawn is telegraphed (tuning/waves.json spawnTell) */
   tell: number;
@@ -205,9 +218,13 @@ export class PackField {
   update(dt: number): void {
     const me = this.host.player();
     const hpMul = hpMulFor(this.opts.def, this.opts.difficulty);
+    const cap = this.opts.tune.maxAlive ?? Infinity;
+    let busy = this.packs.reduce((n, p) => n + (p.state === 'telling' ? p.germs.length : p.state === 'awake' ? this.liveOf(p) : 0), 0);
     for (const p of this.packs) {
       if (p.state === 'dormant') {
         if (Math.hypot(p.pack.at.x - me.x, p.pack.at.z - me.z) > this.opts.tune.wakeRadius) continue;
+        if (busy > 0 && busy + p.germs.length > cap) continue; // wait for room; with nothing alive it always wakes
+        busy += p.germs.length;
         p.state = 'telling';
         p.timer = this.opts.tell;
         for (const g of p.germs) this.host.telegraph({ kind: 'telegraph', who: g.who, x: g.x, z: g.z, tell: this.opts.tell });

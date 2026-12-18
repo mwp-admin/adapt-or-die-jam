@@ -508,11 +508,19 @@ export const PacksTuning = z.strictObject({
   budget: z.strictObject({ base: z.number().positive(), perSection: z.number().min(0) }),
   /** a pack never has more germs than this */
   maxGerms: z.number().int().positive(),
+  /** a pack gets at least this many germs: when the budget runs out early, the cheapest germs of its families top it up (caps still hold) */
+  minGerms: z.number().int().positive(),
   /** germs of a pack stand in a blob this wide (radius, m) and at least `gap` apart when the space allows */
   spread: z.number().positive(),
   gap: z.number().min(0),
   /** a pack stays dormant (not spawned) until the player is this close to its centre; then its germs are telegraphed and appear */
   wakeRadius: z.number().positive(),
+  /** never more germs alive (or telegraphing) at once; a pack that would go over waits at its wake radius until there is room */
+  maxAlive: z.number().int().positive(),
+  /** walkable m² per pack: a level holds at least `level.packs` packs and more as its floor area grows (bigger arena, more packs) */
+  areaPerPack: z.number().positive(),
+  /** a level never holds more packs than this, however big */
+  maxPacks: z.number().int().positive(),
 });
 export type PacksTuningDef = z.infer<typeof PacksTuning>;
 

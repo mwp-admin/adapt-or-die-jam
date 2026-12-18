@@ -19,7 +19,7 @@ import { generateLevel, LevelRuntime, LevelView, type LevelDef } from '../world/
 import { BlockoutScene, type CameraRig } from './BlockoutScene';
 import type { LiquidLookDef } from '../core/content/schema';
 import { liquidLook } from '../game/render/Liquid';
-import { rollPacks } from '../game/encounter/packs';
+import { packCount, rollPacks } from '../game/encounter/packs';
 import { floorOk, placePacks } from './levelPacks';
 import { layoutPack } from '../game/encounter/packs';
 import { RunEncounter } from './RunEncounter';
@@ -499,7 +499,7 @@ export class RunScene extends BlockoutScene {
     const inc = getMeta().incursions.get(this.incursionId);
     const chambers = level.chambers.filter((c) => c.kind === 'combat' || c.kind === 'branch').length;
     const def = content.encounters.get(this.incursionId);
-    const specs = rollPacks(content.characters, content.tuning.packs, { threat: inc?.threat ?? 1, packs: level.spec.packs ?? chambers, difficulty: inc?.threat ?? 1, ...(def ? { def } : {}) });
+    const specs = rollPacks(content.characters, content.tuning.packs, { threat: inc?.threat ?? 1, packs: packCount(content.tuning.packs, level.spec.packs ?? chambers, level.floors.reduce((n, r) => n + (r.x1 - r.x0) * (r.z1 - r.z0), 0)), difficulty: inc?.threat ?? 1, ...(def ? { def } : {}) });
     const ok = floorOk(level);
     const placed = placePacks(level, specs, Math.random, def?.finale).map((p) => ({ ...p, germs: layoutPack(p.spec, p.at, content.tuning.packs, Math.random, ok) }));
     this.encounter.startPacks(placed);
