@@ -1,8 +1,8 @@
 {
   "id": "screen",
   "hurt": {
-    "color": "#e0102a",
-    "peak": 0.75,
+    "color": "#8c0014",
+    "peak": 0.85,
     "min": 0.28,
     "fullAt": 30,
     "duration": 0.55,

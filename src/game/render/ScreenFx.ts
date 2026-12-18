@@ -75,7 +75,7 @@ export class ScreenFx {
   }
 }
 
-/** Draws a `ScreenFx` over the canvas: an edge-vignette div plus a saturation filter on `canvas`. */
+/** Draws a `ScreenFx` over the canvas (inside its parent, so the showcase's side panel stays clear): an edge-vignette div plus a saturation filter on `canvas`. */
 export class ScreenOverlay {
   private readonly node = document.createElement('div');
 
@@ -83,10 +83,10 @@ export class ScreenOverlay {
     readonly fx: ScreenFx,
     private readonly canvas: HTMLElement,
     private readonly color: () => string,
-    parent: HTMLElement = document.body,
+    parent: HTMLElement = canvas.parentElement ?? document.body,
   ) {
     this.node.id = 'screen-fx';
-    this.node.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:15;opacity:0;';
+    this.node.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:15;opacity:0;';
     parent.appendChild(this.node);
   }
 
