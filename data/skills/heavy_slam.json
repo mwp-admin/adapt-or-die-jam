@@ -12,7 +12,7 @@
       "tags": { "velocity": { "forward": 0, "down": 34, "hold": true } } },
     { "name": "impact", "duration": 0.12, "steer": 0, "face": "lock",
       "tags": { "velocity": { "forward": 0, "hold": true } },
-      "effects": [ { "type": "shockwave", "shape": "circle", "damage": 28, "radius": 3.2, "knockback": 9, "weight": "heavy", "vfx": "shockwave", "color": "#c69bff" } ] },
+      "effects": [ { "type": "shockwave", "shape": "circle", "damage": 28, "radius": 3.2, "knockback": 9, "weight": "heavy", "vfx": "slam", "color": "#c69bff" } ] },
     { "name": "recover", "duration": 0.3, "steer": 0,
       "tags": { "velocity": { "forward": 0, "hold": true } } },
     { "name": "follow", "duration": 0.15, "steer": 1, "interruptible": true } ] }

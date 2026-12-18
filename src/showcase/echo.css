@@ -8,3 +8,7 @@
 .sc-music .sc-btn { min-height: 64px; text-align: left; }
 .sc-music .sc-btn small { display: block; font: 400 12px system-ui; color: #9aa3b0; }
 .sc-music .sc-btn.on small { color: #4a1a28; }
+
+/* the concept frame an effect is judged against, pinned beside the stage */
+.fx-ref { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 600 12px system-ui; color: #9aa4b5; }
+.fx-ref img { height: 96px; border-radius: 6px; border: 1px solid #3a4150; }

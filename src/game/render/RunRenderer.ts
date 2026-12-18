@@ -16,6 +16,7 @@ import { Hazards } from './Hazards';
 import { DnaOrbs } from './DnaOrbs';
 import { FALLBACK_MODEL, buildBody, disposeBody, primaryMaterial } from './Model';
 import { Particles } from './Particles';
+import { Shockring } from './Shockring';
 import { Smear } from './Smear';
 import { Trails } from './Trails';
 
@@ -30,6 +31,9 @@ interface View {
   /** off the `damaged` listener, so a dropped view doesn't keep the character's events alive */
   off: () => void;
 }
+
+/** the radius (m) the `slam` particle recipe is drawn for */
+const SLAM_RADIUS = 3.2;
 
 /** A CPU rasteriser (SwiftShader, llvmpipe, ...): particles, lights and post would make it crawl. */
 export function isSoftwareRenderer(name: string): boolean {
@@ -72,6 +76,7 @@ export class RunRenderer {
   private particles!: Particles;
   private fx!: Fx;
   private smear!: Smear;
+  private ring!: Shockring;
   private trails!: Trails;
   private dnaOrbs!: DnaOrbs;
   private lootOrbs!: DnaOrbs;
@@ -121,6 +126,7 @@ export class RunRenderer {
       liquid: () => tuning().liquid,
       light: !lowfx,
     });
+    this.ring = new Shockring(this.scene);
     this.groundAoe = new GroundAoe(this.scene, () => tuning().groundaoe, this.particles, (amount) => this.shake.add(amount), lowfx);
     this.smear = new Smear(this.scene, () => tuning().smear, { particles: this.particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
     this.trails = new Trails(this.scene, () => tuning().trails);
@@ -179,6 +185,7 @@ export class RunRenderer {
     this.particles.update(dt);
     this.groundAoe.update(dt);
     this.smear.update(dt);
+    this.ring.update(dt);
     const { transients } = combat;
     this.trails.track('projectile', [...transients.projectiles, ...transients.lobs], dt, this.camera);
     this.trails.update(dt);
@@ -306,6 +313,12 @@ export class RunRenderer {
   ): void {
     // a ground slam (data/tuning/groundaoe.json): crack decal, ring, dust and debris instead of the flat flash
     if (this.groundAoe?.has(name)) return this.groundAoe.play(name, at, radius, color);
+    // the slam: sparks, debris, dust and the Shockring floor ring drawn at the real radius (3.2 m for the plain one)
+    if (name === 'slam' && this.particles.has(name)) {
+      this.ring.spawn(at, radius, color);
+      this.particles.emit(name, { x: at.x, y: at.y + 0.02, z: at.z }, { color, scale: radius / SLAM_RADIUS });
+      return;
+    }
     if (!this.smear) return;
     const f = { x: Math.sin(yaw), z: Math.cos(yaw) };
     if (this.smear.has(name)) {

@@ -110,7 +110,7 @@ describe('heavy slam is a real slam', () => {
     expect(hitAt).toBeGreaterThan(0.3); // not on the windup frame: after the rise and fall
     expect(f.p.ch.get(RigidbodyComponent).position.y).toBeCloseTo(0, 1); // back on the floor
     // the cue map made the ground AOE: a circle at the skill's radius, heavy, with the slam's shake and sound
-    const land = f.log.vfx.find((v) => v.name === 'shockwave')!;
+    const land = f.log.vfx.find((v) => v.name === 'slam')!;
     expect(land.info).toMatchObject({ shape: 'circle', radius: 3.2, weight: 'heavy' });
     expect(f.log.shakes).toContain(0.35);
     expect(f.log.sfx).toContain('slam');

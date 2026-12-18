@@ -14,6 +14,7 @@ import { Character } from '../core/character';
 import type { ParticlesTuning, ReadabilityTuning, SmearTuning } from '../core/content/schema';
 import { Fx } from '../game/render/Fx';
 import { Particles } from '../game/render/Particles';
+import { Shockring } from '../game/render/Shockring';
 import { Smear } from '../game/render/Smear';
 import './echo.css';
 import type { Tab } from './tabs';
@@ -26,7 +27,7 @@ export interface Step {
   every?: number;
   n?: number;
   /** emit: a particle recipe; smear: a swing arc; hit/hurt: the germ/player flash + numbers; fx: a named Fx look; kill: gibs + pop; dash: the player runs at the germ; lob: a shot flies and lands */
-  do: 'emit' | 'smear' | 'hit' | 'hurt' | 'fx' | 'kill' | 'dash' | 'lob';
+  do: 'emit' | 'ring' | 'smear' | 'hit' | 'hurt' | 'fx' | 'kill' | 'dash' | 'lob';
   recipe?: string;
   name?: string;
   style?: string;
@@ -58,6 +59,8 @@ export interface VfxEntry {
   id: string;
   name: string;
   group?: string;
+  /** the concept frame this effect is judged against (path under the site base), shown next to the playing effect */
+  concept?: string;
   note?: string;
   /** how long one play lasts (s); loop restarts after it */
   dur: number;
@@ -89,6 +92,7 @@ export const vfxTab: Tab = {
 
     const particles = new Particles(scene, particlesTuning as unknown as ParticlesTuning);
     const smear = new Smear(scene, () => smearTuning as unknown as SmearTuning, { particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
+    const ring = new Shockring(scene);
     const fx = new Fx(scene, {
       particles,
       killPop: () => killpop as never,
@@ -170,6 +174,14 @@ export const vfxTab: Tab = {
         case 'emit':
           particles.emit(s.recipe!, where(s), { dir: aim(s), color: s.color ?? cur?.germ, scale: s.scale });
           break;
+        case 'ring': {
+          // an area slam: the floor ring at the real radius, and the particle recipe scaled to it
+          const radius = s.radius ?? 3.2;
+          const at = { x: player.position.x, y: 0.02, z: player.position.z };
+          ring.spawn(at, radius, s.color);
+          particles.emit(s.recipe ?? 'slam', at, { color: s.color, scale: radius / 3.2 });
+          break;
+        }
         case 'smear': {
           const radius = s.radius ?? 2.2;
           const at = { x: player.position.x, y: 0.1, z: player.position.z };
@@ -272,6 +284,7 @@ export const vfxTab: Tab = {
       }
       fx.update(dt);
       smear.update(dt);
+      ring.update(dt);
       particles.update(dt);
     });
 
@@ -299,7 +312,16 @@ export const vfxTab: Tab = {
     const info = document.createElement('div');
     info.className = 'sc-note';
     info.textContent = 'Tap an effect. It plays between the cell and a germ stand-in, at game size.';
-    bar.append(row, info);
+    // the concept frame to match, beside the live effect (hidden for effects without one)
+    const ref = document.createElement('div');
+    ref.className = 'fx-ref';
+    ref.hidden = true;
+    const refImg = document.createElement('img');
+    refImg.alt = 'concept';
+    const refCap = document.createElement('span');
+    refCap.textContent = 'Concept';
+    ref.append(refImg, refCap);
+    bar.append(row, ref, info);
     panel.append(bar);
 
     const buttons = new Map<string, HTMLButtonElement>();
@@ -322,6 +344,8 @@ export const vfxTab: Tab = {
       b.onclick = () => {
         buttons.forEach((x, id) => x.classList.toggle('on', id === e.id));
         info.textContent = e.note ?? e.name;
+        ref.hidden = !e.concept;
+        if (e.concept) refImg.src = `${import.meta.env.BASE_URL}${e.concept}`;
         start(e);
       };
       buttons.set(e.id, b);

@@ -224,7 +224,7 @@ export class Fx {
     // white on a pale membrane is invisible, so the player flashes warm and the translucent body goes opaque for the flash
     const hf = this.hitFlash?.() ?? HIT_FLASH;
     if (info.onPlayer) this.flash(b, hf.color, hf.duration, false, hf.peak, hf.rimMul, hf.bodyTint);
-    else this.flash(b, '#ffffff', 0.18, false);
+    else this.flash(b, '#ffffff', 0.18, false, 0.55);
     this.squashBody(b, tier.squash, 0.16);
     if (info.onPlayer) this.particles?.emit('hurt', { x: b.view.position.x, y: b.view.position.y + b.mid, z: b.view.position.z }, { dir: info.dir });
     else this.impact(b, info.dir, tier.recipe);

@@ -51,17 +51,17 @@ describe('Smear', () => {
   it('a textured style writes ribbon UVs from its sheet row: head on the right edge of the texture, tail trailing to 0', () => {
     const scene = new THREE.Scene();
     const smear = new Smear(scene, () => tuning, { texture: new THREE.Texture() });
-    smear.spawn('arc_right', at, 2, 110, 0, '#ffffff');
-    smear.update(tuning.base.sweep * 0.5);
+    smear.spawn('arc_big', at, 2, 110, 0, '#ffffff');
+    smear.update(tuning.styles.arc_big!.sweep! * 0.5);
     const geo = ((scene.children[0] as THREE.Group).children[0] as THREE.Mesh).geometry;
     const uv = geo.attributes.uv!;
     const col = geo.attributes.color!;
-    const row = tuning.styles.arc_right!.tex!;
-    const vTop = (3 - row) / 3;
+    const row = tuning.styles.arc_big!.tex!;
+    const vTop = (4 - row) / 4;
     // outer vertices sit at the top of the row, inner at the bottom; both inside the row
     expect(uv.getY(0)).toBeLessThanOrEqual(vTop);
     expect(uv.getY(0)).toBeGreaterThan(uv.getY(1));
-    expect(uv.getY(1)).toBeGreaterThanOrEqual((2 - row) / 3);
+    expect(uv.getY(1)).toBeGreaterThanOrEqual((3 - row) / 4);
     // the lit step nearest the head carries the highest u
     let lit = 0;
     for (let i = 0; i <= tuning.base.segments; i++) if (col.getX(i * 2) > 0 && uv.getX(i * 2) >= uv.getX(lit * 2)) lit = i;
@@ -75,10 +75,31 @@ describe('Smear', () => {
     smear.spawn('arc_right', at, 2, 110, 0);
     smear.update(0.02);
     smear.update(0.02);
-    expect(emits).toEqual(['slash_edge', 'slash_edge']);
+    expect(emits.filter((r) => r === 'slash_edge')).toHaveLength(2);
     smear.update(tuning.base.sweep);
     emits.length = 0;
     smear.update(0.02);
     expect(emits).toEqual([]);
+  });
+
+  it('a full crescent is lit along its whole length once the sweep has crossed, and throws a spark fountain from each tip once', () => {
+    const scene = new THREE.Scene();
+    const emits: string[] = [];
+    const smear = new Smear(scene, () => tuning, { texture: new THREE.Texture(), particles: { emit: (r) => void emits.push(r) } });
+    smear.spawn('arc_right', at, 2, 110, 0, '#7fe7ff');
+    const st = tuning.styles.arc_right!;
+    expect(st.full).toBe(true);
+    smear.update(st.sweep! + 0.01);
+    const geo = ((scene.children[0] as THREE.Group).children[0] as THREE.Mesh).geometry;
+    const col = geo.attributes.color!;
+    const uv = geo.attributes.uv!;
+    const n = tuning.base.segments;
+    // every step but the last soft stretch is lit, and the texture runs 0 -> 1 along the arc by position
+    for (let i = 0; i <= Math.floor(n * 0.85); i++) expect(col.getX(i * 2)).toBeGreaterThan(0);
+    expect(uv.getX(0)).toBeCloseTo(0);
+    expect(uv.getX(n * 2)).toBeCloseTo(1);
+    smear.update(0.01);
+    smear.update(0.01);
+    expect(emits.filter((r) => r === 'slash_tip')).toHaveLength(2);
   });
 });
