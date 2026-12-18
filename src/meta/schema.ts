@@ -54,8 +54,16 @@ export const Incursion = z.strictObject({
   id,
   name: z.string().min(1),
   biome: id,
-  /** combat rooms before the boss room */
+  /** combat rooms before the boss room (the old room-by-room run; a `level` replaces it) */
   rooms: z.number().int().min(1).max(8),
+  /** GDD 0.7: a run is ONE generated level (atlas, src/world/level). chambers/branches are [min, max]; `packs` is the germ-pack plan (vex), passed through */
+  level: z
+    .strictObject({
+      chambers: z.tuple([z.number().int().min(2).max(8), z.number().int().min(2).max(8)]).refine(([a, b]) => a <= b, 'chambers must be [min, max]'),
+      branches: z.tuple([z.number().int().min(0).max(3), z.number().int().min(0).max(3)]).refine(([a, b]) => a <= b, 'branches must be [min, max]'),
+      packs: z.record(z.string(), z.unknown()).optional(),
+    })
+    .optional(),
   /** GDD 0.5: the encounter picks families by `threat`, so the body part lists no enemies. Legacy: kept optional. */
   enemies: z.array(id).default([]),
   /** how far up the germ tiers it reaches: 1 = tier 1 only, 2 adds tier 2, 3+ all tiers and more elites */

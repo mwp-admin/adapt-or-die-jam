@@ -8,6 +8,7 @@ test('run: the cell and germs are bodies, LMB swings, and equipping the spear ch
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./?lowfx');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => window.__game!.go('run', { incursion: 'lungs' }));
   await page.waitForFunction(() => window.__game!.scene() === 'run');
   await page.locator('canvas').first().click(); // the first click only focuses

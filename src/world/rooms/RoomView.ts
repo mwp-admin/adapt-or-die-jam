@@ -95,7 +95,7 @@ export class RoomView {
   }
 }
 
-function hazardMesh(h: HazardDef, biome: BiomeDef): Mesh | Group {
+export function hazardMesh(h: HazardDef, biome: BiomeDef): Mesh | Group {
   if (h.kind === 'acid') return acidPool(h, biome.hazard.acid);
   if (h.kind === 'spikes') return spikePatch(h, biome.hazard.spikes);
   if (h.kind === 'gust') return gustZone(h, biome.hazard.gust);

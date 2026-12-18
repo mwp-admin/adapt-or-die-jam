@@ -11,6 +11,7 @@ test('germs drop DNA and resources; clearing the room vacuums them into the haul
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => {
     const run = window.__game!.run.scene as any;
     run.dnaOffers = false; // the pick panel has its own spec

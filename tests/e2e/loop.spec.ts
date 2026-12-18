@@ -11,6 +11,7 @@ test('main loop: town -> Lungs, real encounters in every room, boss dies, summar
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game?.scene() === 'town');
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // drives the old room-by-room run
 
   await page.evaluate(() => {
     window.__game!.run.scene.dnaOffers = false;

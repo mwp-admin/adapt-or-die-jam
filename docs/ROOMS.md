@@ -1,5 +1,7 @@
 # Run rooms, biomes and the town (atlas)
 
+> GDD 0.7: a run is now ONE generated level built from these rooms as chambers. See **LEVELS.md**. The room-by-room flow below still works for incursions without `level`.
+
 Everything here is data under `data/world/` plus `src/world/`. New room = new JSON file, no code.
 
 ```
