@@ -1,7 +1,7 @@
 {
   "id": "marrow",
   "name": "Bone Marrow",
-  "floor": "#d6d0c0",
+  "floor": "#9b8981",
   "wall": "#8f887a",
   "obstacle": "#f6f2e6",
   "door": {

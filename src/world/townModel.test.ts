@@ -7,11 +7,35 @@ import { StaticLevels } from './levels';
 describe('town model', () => {
   const model = buildTownModel();
 
-  it('has a collider for every building and the Tree', () => {
+  it('a building blocks what its look shows: a ruin only its broken walls, a built one its whole body; the Tree always', () => {
+    const built = buildTownModel(layout, () => 2);
     for (const b of layout.buildings) {
-      expect(model.boxes.some((c) => c.x === b.x && c.z === b.z && c.hx === b.w / 2 && c.hz === b.d / 2)).toBe(true);
+      const whole = (m: typeof model) => m.boxes.some((c) => c.x === b.x && c.z === b.z && c.hx === b.w / 2 && c.hz === b.d / 2) || m.circles.some((c) => c.x === b.x && c.z === b.z);
+      expect(whole(built) || b.shape === 'capsule', b.id).toBe(true);
+      expect(whole(model), `${b.id} ruin`).toBe(false); // the empty plot can be walked onto
     }
     expect(model.circles.some((c) => c.x === layout.tree.x && c.r === layout.tree.radius)).toBe(true);
+  });
+
+  it('most of a plot is walkable until the building is built (nothing invisible blocks an empty lot)', () => {
+    for (const b of layout.buildings) {
+      const free = (m: typeof model) => {
+        let n = 0;
+        let all = 0;
+        for (let x = b.x - b.w / 2 + 0.5; x < b.x + b.w / 2; x += 1) {
+          for (let z = b.z - b.d / 2 + 0.5; z < b.z + b.d / 2; z += 1) {
+            all++;
+            const blocked =
+              m.boxes.some((c) => Math.abs(x - c.x) < c.hx + 0.45 && Math.abs(z - c.z) < c.hz + 0.45) ||
+              m.circles.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 0.45);
+            if (!blocked) n++;
+          }
+        }
+        return n / all;
+      };
+      expect(free(buildTownModel(layout, () => 0)), `${b.id} L0`).toBeGreaterThan(0.3);
+      expect(free(buildTownModel(layout, () => 2)), `${b.id} L2`).toBeLessThan(0.15);
+    }
   });
 
   it('has an interaction spot for the Tree, the NPC and each of the 5 plots', () => {
