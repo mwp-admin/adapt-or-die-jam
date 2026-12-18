@@ -1,0 +1,11 @@
+{
+  "id": "groundaoe",
+  "base": {
+    "crack": { "rays": 9, "width": 8, "reach": 1.15, "minRadius": 2.8, "grow": 0.12, "hold": 2.0, "fade": 1.2, "color": "#1c1a22", "glow": "$", "scorch": 0.35 },
+    "debris": { "base": 5, "perMetre": 2, "speed": 7, "size": 0.16, "life": 1.1, "color": "#5a5a66" },
+    "ring": "shockwave",
+    "dust": "slam_dust",
+    "shake": 0
+  },
+  "cues": { "shockwave": {} }
+}

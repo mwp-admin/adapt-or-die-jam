@@ -8,6 +8,8 @@ export interface DamageInfo {
   tags: readonly string[];
   /** false: the hit did not beat the target's poise, so no stagger (Reactions skips `damaged`) */
   stagger?: boolean;
+  /** how hard the skill meant it to land (cue map row); the hit look follows it */
+  weight?: 'light' | 'heavy' | 'finisher' | 'boss';
 }
 
 /**

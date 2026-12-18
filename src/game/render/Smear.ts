@@ -58,11 +58,12 @@ export class Smear {
     return name in this.tuning().styles;
   }
 
-  spawn(name: string, at: { x: number; y: number; z: number }, radius: number, arc: number, yaw: number, color?: string): void {
+  /** `radius` is the reach (a line's length); `width` overrides a line look's band width (a `line` shape's own width). */
+  spawn(name: string, at: { x: number; y: number; z: number }, radius: number, arc: number, yaw: number, color?: string, width?: number): void {
     const t = this.tuning();
     const style = t.styles[name];
     if (!style) return;
-    const look = { ...t.base, ...style };
+    const look = { ...t.base, ...style, ...(width !== undefined && style.shape === 'line' ? { width } : {}) };
     const { segments } = look;
     const half = THREE.MathUtils.degToRad(Math.min(arc, 360)) / 2;
     // Two vertices per step, outer then inner. s = 0 is the facing (+Z at yaw 0); +s runs toward +X.

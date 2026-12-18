@@ -8,6 +8,7 @@ test('boss room shows the boss HP bar, and it follows the boss HP', async ({ pag
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => {
     const g = window.__game!;
     g.run.scene.encounters = false;

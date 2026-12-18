@@ -4,12 +4,9 @@ import { type LevelSource, StaticLevels } from '../world/levels';
 import { type TownModel, buildTownModel } from '../world/townModel';
 import { QuestArrow } from '../ui/QuestArrow';
 import { TreeVisual, buildGround, buildNpc, buildRubble } from '../world/townBuilder';
-import { BlockoutScene, type CameraRig } from './BlockoutScene';
+import { BlockoutScene } from './BlockoutScene';
 import { type Interactable, nearestInteractable } from './interactables';
 import layout from './town.layout.json';
-
-/** Fixed, pulled-back camera framing the whole town (pix's numbers: the 38x29 ground fits at 16:9). */
-const CAMERA: CameraRig = { x: 0, y: 37, z: 32, lookAt: { x: 0, y: 0, z: 1 }, fov: 38 };
 
 /** Block-out hub built from town.layout.json; building looks follow the level source (L0 rubble -> L3). */
 export class TownScene extends BlockoutScene {
@@ -31,7 +28,13 @@ export class TownScene extends BlockoutScene {
   }
 
   protected background = () => layout.ground.void;
-  protected rig = () => CAMERA;
+  /** Camera focus bounds: pulled in at north/south so the tilted view does not show the void past the ground. */
+  protected bounds = () => ({
+    x0: -layout.bounds.halfX,
+    x1: layout.bounds.halfX,
+    z0: -layout.bounds.halfZ + layout.cameraInset.north,
+    z1: layout.bounds.halfZ - layout.cameraInset.south,
+  });
 
   /** Point the quest arrow at an interactable id ('tree', 'armory', ...), or null to hide it (nova's UI). */
   setQuestTarget(id: string | null): void {

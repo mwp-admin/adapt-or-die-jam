@@ -8,6 +8,7 @@ test('lungs run: rooms in order, doors lock until cleared, boss exit returns to 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
 
   // A germ hook that never dies keeps the room locked.
   await page.evaluate(() => {
@@ -60,7 +61,8 @@ test('lungs run: rooms in order, doors lock until cleared, boss exit returns to 
 test('every biome tints the same rooms differently', async ({ page }) => {
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
-  for (const inc of ['gut', 'marrow']) {
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
+  for (const inc of ['gut', 'brain']) {
     await page.evaluate((id) => window.__game!.go('run', { incursion: id }), inc);
     await page.waitForFunction(() => window.__game!.scene() === 'run');
     await frames(page);
@@ -73,6 +75,7 @@ test('room extras (gut): acid hurts the player, a chest breaks and drops loot', 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => {
     const g = window.__game!;
     (g as any).hurt = [];
@@ -101,6 +104,7 @@ test('lungs air gust shoves the player along its push and spares them outside it
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => {
     const g = window.__game!;
     g.run.scene.encounters = false;
@@ -127,6 +131,7 @@ test('player in the run: keys move them, a chaser bites, acid hurts real HP, dea
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => {
     const g = window.__game!;
     g.run.scene.hooks = { enemiesAlive: () => 1 }; // keep the room locked
@@ -173,6 +178,7 @@ test('player in the run: keys move them, a chaser bites, acid hurts real HP, dea
 test('an open panel freezes the run: WASD does nothing until it closes', async ({ page }) => {
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => {
     window.__game!.town.setFlag('introSeen');
     window.__game!.go('run', { incursion: 'lungs' });

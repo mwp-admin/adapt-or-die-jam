@@ -22,7 +22,7 @@ function setup(incursion = 'lungs') {
 
 describe('RunEncounter', () => {
   it('has the encounter files of every incursion', () => {
-    for (const id of ['lungs', 'gut', 'marrow']) expect(setup(id).enc.has).toBe(true);
+    for (const id of ['lungs', 'gut', 'brain']) expect(setup(id).enc.has).toBe(true);
     expect(DATA.encounters.size).toBeGreaterThanOrEqual(3);
   });
 

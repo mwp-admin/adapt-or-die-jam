@@ -111,7 +111,7 @@ describe('town economy', () => {
     t.upgradeBuilding('tree');
     expect(t.openIncursions()).toEqual(['lungs', 'gut']);
     t.upgradeBuilding('tree');
-    expect(t.openIncursions()).toEqual(['lungs', 'gut', 'marrow']);
+    expect(t.openIncursions()).toEqual(['lungs', 'gut', 'brain']);
   });
 
   it('upgrades need their Gym level, stack, and sum into bonuses', () => {
@@ -171,8 +171,8 @@ describe('town economy', () => {
       expect(l.oxygen).toBeLessThanOrEqual(14);
       expect(l.iron ?? 0).toBeLessThanOrEqual(4);
     }
-    expect(rollRunLoot(meta, 'marrow', () => 0).stem_crystal).toBeUndefined();
-    expect(rollRunLoot(meta, 'marrow', () => 0.999).stem_crystal).toBe(1);
+    expect(rollRunLoot(meta, 'brain', () => 0).stem_crystal).toBeUndefined();
+    expect(rollRunLoot(meta, 'brain', () => 0.999).stem_crystal).toBe(1);
     const drops = spreadLoot({ oxygen: 9, iron: 2 }, 4);
     expect(drops).toHaveLength(4);
     const sum: Record<string, number> = {};

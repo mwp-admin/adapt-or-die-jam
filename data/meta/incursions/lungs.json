@@ -3,6 +3,17 @@
   "name": "Lung Infection",
   "biome": "lungs",
   "rooms": 3,
+  "level": {
+    "chambers": [
+      3,
+      4
+    ],
+    "branches": [
+      1,
+      2
+    ],
+    "packs": 6
+  },
   "threat": 1,
   "features": [
     "air_gust",

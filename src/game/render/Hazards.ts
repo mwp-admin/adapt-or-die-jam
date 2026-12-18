@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { TelegraphTuning } from '../../core/content/schema';
 import type { Lob, Zone } from '../combat/Transients';
+import type { LiquidTuning } from '../../core/content/schema';
+import { LiquidPool, liquidLook } from './Liquid';
 import { TelegraphMark } from './Telegraph';
 
 /** Hostile throws warn in this colour whatever the shot looks like. */
@@ -100,7 +102,10 @@ function blobGeometry(): THREE.BufferGeometry {
 }
 interface ZoneView {
   decal: THREE.Mesh;
+  /** the liquid look (data/tuning/liquid.json), when there is one: then `decal` is its mesh; otherwise the flat puddle texture */
+  pool: LiquidPool | null;
   bubbleIn: number;
+  fumeIn: number;
   seen: boolean;
 }
 
@@ -126,6 +131,8 @@ export class Hazards {
     private readonly fx?: HazardFx,
     /** owner on the player's side? (hostile throws get the danger colour) */
     private readonly friendly: (lob: Lob) => boolean = () => false,
+    /** the liquid look for zones (data/tuning/liquid.json); without it a zone is the flat textured puddle */
+    private readonly liquid?: () => LiquidTuning,
   ) {}
 
   /** Number of live views (tests). */
@@ -208,18 +215,47 @@ export class Hazards {
   }
 
   private makeZone(z: Zone): ZoneView {
+    const tuning = this.liquid?.();
+    const seed = (z.x * 12.9898 + z.z * 78.233) % (Math.PI * 2);
+    if (tuning) {
+      // a real liquid: spreads out, wobbling edge, glossy, bubbling and fuming (data/tuning/liquid.json, kind named by the zone's `liquid`, default acid)
+      const look = liquidLook(tuning, typeof z.def.liquid === 'string' ? z.def.liquid : 'acid');
+      const pool = new LiquidPool(look, z.color ?? '#9cff3f', z.radius * 1.08, Math.abs(seed) * 16);
+      pool.mesh.position.set(z.x, z.y + FLOOR_LIFT, z.z);
+      this.scene.add(pool.mesh);
+      return { decal: pool.mesh, pool, bubbleIn: 0, fumeIn: 0, seen: true };
+    }
     const mat = new THREE.MeshBasicMaterial({ map: this.puddle, color: z.color ?? '#9cff3f', transparent: true, depthWrite: false, opacity: 0.8 });
     const decal = new THREE.Mesh(this.quad, mat);
     decal.rotation.x = -Math.PI / 2;
-    decal.rotation.z = (z.x * 12.9898 + z.z * 78.233) % (Math.PI * 2); // each puddle its own shape
+    decal.rotation.z = seed; // each puddle its own shape
     decal.position.set(z.x, z.y + FLOOR_LIFT, z.z);
     decal.renderOrder = 2;
     this.scene.add(decal);
-    return { decal, bubbleIn: 0, seen: true };
+    return { decal, pool: null, bubbleIn: 0, fumeIn: 0, seen: true };
   }
 
   private updateZone(z: Zone, v: ZoneView, dt: number, time: number): void {
     const age = z.life - z.time;
+    if (v.pool) {
+      const spread = v.pool.update(age, z.time, time);
+      v.decal.scale.setScalar(v.pool.radius);
+      const { bubbleRecipe, fumeRecipe, fumeEvery } = v.pool.look;
+      const settled = spread > 0.7 && z.time > v.pool.look.fade * 0.5;
+      v.bubbleIn -= dt;
+      v.fumeIn -= dt;
+      if (bubbleRecipe && settled && v.bubbleIn <= 0) {
+        v.bubbleIn = BUBBLE_EVERY;
+        const [x, zz] = this.inside(z);
+        this.fx?.emit(bubbleRecipe, { x, y: z.y + 0.08, z: zz }, { color: z.color });
+      }
+      if (fumeRecipe && settled && v.fumeIn <= 0) {
+        v.fumeIn = fumeEvery ?? 0.3;
+        const [x, zz] = this.inside(z);
+        this.fx?.emit(fumeRecipe, { x, y: z.y + 0.1, z: zz }, { color: z.color, scale: Math.max(0.6, z.radius / 2.5) });
+      }
+      return;
+    }
     const grow = 1 - (1 - Math.min(1, age / GROW)) ** 3;
     v.decal.scale.setScalar(Math.max(0.01, z.radius * 1.08 * grow));
     const fade = Math.min(1, z.time / FADE);
@@ -227,15 +263,22 @@ export class Hazards {
     v.bubbleIn -= dt;
     if (v.bubbleIn <= 0 && z.time > FADE * 0.5) {
       v.bubbleIn = BUBBLE_EVERY;
-      const a = Math.random() * Math.PI * 2;
-      const d = Math.sqrt(Math.random()) * z.radius * 0.8;
-      this.fx?.emit(BUBBLES, { x: z.x + Math.cos(a) * d, y: z.y + 0.08, z: z.z + Math.sin(a) * d }, { color: z.color });
+      const [x, zz] = this.inside(z);
+      this.fx?.emit(BUBBLES, { x, y: z.y + 0.08, z: zz }, { color: z.color });
     }
+  }
+
+  /** A random spot well inside the zone (where a bubble pops or fumes rise). */
+  private inside(z: Zone): [number, number] {
+    const a = Math.random() * Math.PI * 2;
+    const d = Math.sqrt(Math.random()) * z.radius * 0.8;
+    return [z.x + Math.cos(a) * d, z.z + Math.sin(a) * d];
   }
 
   private dropZone(v: ZoneView): void {
     this.scene.remove(v.decal);
-    (v.decal.material as THREE.Material).dispose();
+    if (v.pool) v.pool.dispose();
+    else (v.decal.material as THREE.Material).dispose();
   }
 
   /** Drops every view (room restart). */

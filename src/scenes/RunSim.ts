@@ -34,6 +34,9 @@ export class RunSim {
   private readonly look: RunRenderer | undefined;
   private readonly base: CharacterDef;
   private weapon: WeaponSlots | undefined;
+  /** slain germs and the sim time they died, until `step` sweeps them out of the combat world */
+  private readonly corpses = new Map<Character, number>();
+  private clock = 0;
 
   constructor(
     group: Group,
@@ -134,6 +137,20 @@ export class RunSim {
     const { combat } = this.game;
     combat.step(dt);
     for (const ch of [...combat.characters]) stepCharacter(ch, dt);
+    this.clock += dt;
+    this.sweepCorpses();
+  }
+
+  /** Slain germs leave the combat world `encounter.corpseSeconds` after dying, so a long run does not grow the set (and every per-tick scan of it). */
+  private sweepCorpses(): void {
+    for (const ch of this.game.combat.characters) {
+      if (ch === this.player.ch || this.corpses.has(ch)) continue;
+      if (ch.find(HealthComponent)?.alive === false) this.corpses.set(ch, this.clock);
+    }
+    for (const [ch, at] of this.corpses) {
+      if (!this.game.combat.characters.has(ch)) this.corpses.delete(ch);
+      else if (this.clock - at >= this.game.store.content.tuning.encounter.corpseSeconds) this.removeCharacter(ch);
+    }
   }
 
   /** The weapon in hand changes: LMB combo + hold, RMB secondary + charged; the DNA special in Q stays. Takes effect at once. */
@@ -207,6 +224,7 @@ export class RunSim {
 
   /** Take a character out of play (room ended with it alive). */
   removeCharacter(ch: Character): void {
+    this.corpses.delete(ch);
     this.game.combat.remove(ch);
   }
 

@@ -9,6 +9,7 @@ test('scene flow: town -> Tree -> map -> run (room 1 -> room 2) -> summary -> to
 
   await page.goto('./');
   await page.waitForFunction(() => window.__game?.scene() === 'town');
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // drives the old room-by-room run
   await page.locator('canvas').first().click();
 
   // The dying cell speaks first; three lines, E to advance.

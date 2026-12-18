@@ -1,4 +1,6 @@
 import { Color, type DirectionalLight, type Light, BoxGeometry, ConeGeometry, Fog, Group, InstancedMesh, Mesh, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, type Scene } from 'three';
+import type { LiquidLookDef } from '../../core/content/schema';
+import { LiquidPool } from '../../game/render/Liquid';
 import { buildDecor } from './decor';
 import { doorPlug, wallSegments } from './geometry';
 import type { BiomeDef, HazardDef, RoomDef } from './schema';
@@ -24,8 +26,10 @@ export class RoomView {
   private plugs = new Map<string, { mesh: Mesh; height: number }>();
   private locked: MeshStandardMaterial;
   private open: MeshStandardMaterial;
+  /** liquid hazards (acid), whose wobble runs on `update` */
+  readonly pools: LiquidPool[] = [];
 
-  constructor(private room: RoomDef, biome: BiomeDef) {
+  constructor(private room: RoomDef, biome: BiomeDef, liquid?: LiquidLookDef) {
     const { halfX, halfZ } = room.bounds;
     const floor = new Mesh(new PlaneGeometry(halfX * 2, halfZ * 2), mat(biome.floor));
     floor.rotation.x = -Math.PI / 2;
@@ -57,13 +61,18 @@ export class RoomView {
     }
 
     this.group.add(buildDecor(room, biome));
-    for (const h of room.hazards) this.group.add(hazardMesh(h, biome));
+    for (const h of room.hazards) this.group.add(hazardMesh(h, biome, liquid ? { look: liquid, pools: this.pools } : undefined));
     const chestMat = mat(biome.chest, biome.chest, 0.25);
     for (const c of room.chests) {
       const mesh = block(chestMat, c.size, c.size * 0.8, c.size, c.x, c.z);
       this.chestMeshes.push(mesh);
       this.group.add(mesh);
     }
+  }
+
+  /** Run the liquids' wobble; `time` is the scene clock. */
+  update(time: number): void {
+    for (const p of this.pools) p.still(time);
   }
 
   /** The chest at `index` was broken: take it off the floor. */
@@ -95,8 +104,9 @@ export class RoomView {
   }
 }
 
-function hazardMesh(h: HazardDef, biome: BiomeDef): Mesh | Group {
-  if (h.kind === 'acid') return acidPool(h, biome.hazard.acid);
+/** `liquid`: draw acid as real liquid (the pool is added to `pools` so the view can run it); without it, a flat glowing slab. */
+export function hazardMesh(h: HazardDef, biome: BiomeDef, liquid?: { look: LiquidLookDef; pools: LiquidPool[] }): Mesh | Group {
+  if (h.kind === 'acid') return liquid ? acidLiquid(h, biome.hazard.acid, liquid.look, liquid.pools) : acidPool(h, biome.hazard.acid);
   if (h.kind === 'spikes') return spikePatch(h, biome.hazard.spikes);
   if (h.kind === 'gust') return gustZone(h, biome.hazard.gust);
   return mucusFloor(h, biome.hazard.mucus);
@@ -132,6 +142,16 @@ function mucusFloor(h: HazardDef, color: string): Mesh {
   const m = new Mesh(new BoxGeometry(h.w, 0.1, h.d), new MeshStandardMaterial({ color, roughness: 0.1, metalness: 0.2 }));
   m.position.set(h.x, 0.05, h.z);
   return m;
+}
+
+/** Acid as a liquid filling the hazard's rectangle: wobbling edge, wet highlights, bubbles. */
+function acidLiquid(h: HazardDef, color: string, look: LiquidLookDef, pools: LiquidPool[]): Mesh {
+  const pool = new LiquidPool(look, color, 1, (h.x * 12.9898 + h.z * 78.233) % 100, 0.92);
+  pool.mesh.scale.set(h.w / 2, h.d / 2, 1);
+  pool.mesh.position.set(h.x, 0.06, h.z);
+  pool.still(0);
+  pools.push(pool);
+  return pool.mesh;
 }
 
 /** Flat glowing slab just above the floor. */

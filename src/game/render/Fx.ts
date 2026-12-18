@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { ActionController, type Character } from '../../core';
+import { LiquidPool, liquidLook } from './Liquid';
 import type { Particles } from './Particles';
 import { TelegraphMark, telegraphShape, type ShapeSpec } from './Telegraph';
-import type { AdaptTuning, AfterimageTuning, ImpactTuning, ImpactWeight, KillPopTuning, ReadabilityTuning, TelegraphTuning } from '../../core/content/schema';
+import type { AdaptTuning, AfterimageTuning, ImpactTuning, ImpactWeight, KillPopTuning, LiquidTuning, ReadabilityTuning, TelegraphTuning } from '../../core/content/schema';
 
 /** `shape`, `radius`, `arc`, `width`, `length`, `inner`, `outer`: a telegraph's danger zone, the attack's real hit area (see ShapeSpec). */
 export interface FxInfo extends ShapeSpec {
@@ -68,6 +69,8 @@ const STAIN = new THREE.CircleGeometry(1, 20);
 const STAIN_LIFE = 4;
 /** Oldest stains go first past this many, so a big wave can't flood the floor. */
 const MAX_STAINS = 160;
+/** A liquid spill is a shader mesh, so fewer are kept. */
+const MAX_LIQUID_STAINS = 72;
 /** Hits at or above this read as big: gold number, bigger burst. */
 const BIG_HIT = 25;
 /** hit looks when no data is given (data/tuning/impact.json is the real one) */
@@ -90,7 +93,9 @@ export class Fx {
   private timed: Timed[] = [];
   /** characters with a telegraph still winding up (not cut) */
   private telegraphs = new Set<{ ch: Character; live: boolean }>();
-  private stains: { m: THREE.Mesh; mat: THREE.Material; gone: boolean }[] = [];
+  /** running time, the wobble clock of the liquid spills */
+  private clock = 0;
+  private stains: { m: THREE.Mesh; mat: THREE.Material; gone: boolean; pool?: LiquidPool }[] = [];
 
   /** the shared kill light: one PointLight for the life of the scene, so the shader's light count never changes mid-fight */
   private glow: { light: THREE.PointLight; age: number; time: number; peak: number } | null = null;
@@ -101,6 +106,8 @@ export class Fx {
   private telegraphLook?: () => TelegraphTuning;
   private afterimage?: () => AfterimageTuning;
   private hitFlash?: () => ReadabilityTuning['hitFlash'];
+  /** the liquid look (data/tuning/liquid.json): death spills are real liquid, spreading and wobbling; without it they are flat discs */
+  private liquid?: () => LiquidTuning;
   /** the sprite bursts (data/tuning/particles.json); without it the effects that are only sprites draw nothing */
   private particles?: Pick<Particles, 'emit'>;
 
@@ -110,7 +117,7 @@ export class Fx {
    */
   constructor(
     private scene: THREE.Scene,
-    opts: { killPop?: () => KillPopTuning; impact?: () => ImpactTuning; ribbon?: (name: string, at: { x: number; y: number; z: number }, length: number, yaw: number, color?: string) => void; telegraph?: () => TelegraphTuning; afterimage?: () => AfterimageTuning; hitFlash?: () => ReadabilityTuning['hitFlash']; light?: boolean; particles?: Pick<Particles, 'emit'> } = {},
+    opts: { killPop?: () => KillPopTuning; impact?: () => ImpactTuning; ribbon?: (name: string, at: { x: number; y: number; z: number }, length: number, yaw: number, color?: string) => void; telegraph?: () => TelegraphTuning; afterimage?: () => AfterimageTuning; hitFlash?: () => ReadabilityTuning['hitFlash']; liquid?: () => LiquidTuning; light?: boolean; particles?: Pick<Particles, 'emit'> } = {},
   ) {
     this.killPop = opts.killPop;
     this.impactLook = opts.impact;
@@ -118,6 +125,7 @@ export class Fx {
     this.telegraphLook = opts.telegraph;
     this.afterimage = opts.afterimage;
     this.hitFlash = opts.hitFlash;
+    this.liquid = opts.liquid;
     this.particles = opts.particles;
     if (opts.killPop && opts.light) {
       const l = new THREE.PointLight('#ffffff', 0, opts.killPop().light.distance, 2);
@@ -267,6 +275,7 @@ export class Fx {
   }
 
   update(dt: number): void {
+    this.clock += dt;
     const g = this.glow;
     if (g && g.age < g.time) {
       g.age += dt;
@@ -807,24 +816,28 @@ export class Fx {
     this.particles?.emit('kill', { x: p.x, y: floor, z: p.z }, { dir: aimed ? dir : undefined, color: '#' + goo.getHexString(), scale: Math.max(0.8, r / 0.55) });
   }
 
-  /** A flat goo stain on the floor that splats in over `delay`, stays, then fades. */
+  /** A goo spill on the floor that splats in over `delay`, stays, then fades: real liquid (spreading, wobbling edge, glossy) when the liquid look is there, else a flat disc. */
   private stain(x: number, z: number, floor: number, radius: number, color: THREE.Color, delay: number): void {
-    while (this.stains.length >= MAX_STAINS) {
+    while (this.stains.length >= (this.liquid ? MAX_LIQUID_STAINS : MAX_STAINS)) {
       const old = this.stains.shift()!;
       old.gone = true;
       this.scene.remove(old.m);
       old.mat.dispose();
     }
-    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    const m = new THREE.Mesh(STAIN, mat);
-    m.rotation.x = -Math.PI / 2;
-    m.rotation.z = Math.random() * Math.PI * 2;
+    const tuning = this.liquid?.();
+    const pool = tuning ? new LiquidPool(liquidLook(tuning, 'spill'), color.clone().multiplyScalar(1.3), radius) : undefined;
+    const mat = pool ? (pool.mesh.material as THREE.Material) : new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const m = pool ? pool.mesh : new THREE.Mesh(STAIN, mat);
+    if (!pool) {
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = Math.random() * Math.PI * 2;
+      m.scale.setScalar(0.001);
+      m.renderOrder = 1;
+    } else m.rotation.z = Math.random() * Math.PI * 2;
     const squish = 0.7 + Math.random() * 0.5;
     m.position.set(x, floor + 0.02 + this.stains.length * 0.0002, z);
-    m.scale.setScalar(0.001);
-    m.renderOrder = 1;
     this.scene.add(m);
-    const entry = { m, mat, gone: false };
+    const entry = { m, mat, gone: false, ...(pool ? { pool } : {}) };
     this.stains.push(entry);
     const life = delay + STAIN_LIFE;
     this.add(
@@ -832,10 +845,18 @@ export class Fx {
       (t) => {
         if (entry.gone) return;
         const age = t * life;
+        if (pool) {
+          // the liquid's own spread and fade, started at `delay`; squashed a little so spills aren't all round
+          if (age < delay) return void (pool.mesh.visible = false);
+          pool.mesh.visible = true;
+          pool.update(age - delay, life - age, this.clock);
+          pool.mesh.scale.set(radius, radius * squish, 1);
+          return;
+        }
         const grow = Math.min(1, Math.max(0, (age - delay) / 0.08));
         const pop = grow < 1 ? grow * 1.15 : 1;
         m.scale.set(radius * pop, radius * pop * squish, 1);
-        mat.opacity = age < life - 1 ? 0.9 : 0.9 * (life - age);
+        (mat as THREE.MeshBasicMaterial).opacity = age < life - 1 ? 0.9 : 0.9 * (life - age);
       },
       () => {
         if (entry.gone) return;

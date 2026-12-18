@@ -86,9 +86,11 @@ function effectSchema(n: NumSchema): z.ZodType<EffectDef> {
       who: id.optional(),
       /** summon: most of its adds alive at once */
       cap: n.optional(),
-      /** telegraph vfx: the danger zone's shape; one language for every attack (arc | circle | ring | rect). Left out it follows the fields below */
+      /** telegraph vfx and strikes (swing, shockwave): the zone's shape, the same word for the hitbox, the telegraph and the look; one language for every attack (arc | circle | ring | rect). Left out it follows the fields below */
       shape: z.enum(['arc', 'circle', 'ring', 'rect']).optional(),
-      /** telegraph vfx: a rect lane this wide (m) and `length` long (default `radius`) */
+      /** strikes: how hard it lands, the cue map's row (default: by damage, cues.json heavyAt/finisherAt) */
+      weight: z.enum(['light', 'heavy', 'finisher', 'boss']).optional(),
+      /** telegraph vfx and strikes: a rect lane this wide (m) and `length` long (default `radius`) */
       width: n.optional(),
       length: n.optional(),
       /** telegraph vfx: a ring's danger band from `inner` to `outer` (m) */
@@ -493,6 +495,8 @@ export const EncounterTuning = z.strictObject({
   delay: z.tuple([z.number().min(0), z.number().min(0)]),
   /** a wave never has more germs than this, whatever the difficulty scaling */
   maxAlive: z.number().int().positive(),
+  /** seconds a slain germ stays in the combat world (death reaction, kill fx) before RunSim takes it out */
+  corpseSeconds: z.number().positive(),
 });
 export type EncounterTuningDef = z.infer<typeof EncounterTuning>;
 
@@ -1441,5 +1445,144 @@ export const Impact = z.strictObject({
 export type ImpactTuning = z.infer<typeof Impact>;
 export type ImpactWeight = keyof ImpactTuning['tiers'];
 
-export const TUNING = { encounter: EncounterTuning, packs: PacksTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact } as const;
+/** data/tuning/screen.json: the screen-space feedback (src/game/render/ScreenFx.ts): the hurt flash and the low-HP pulse. */
+export const Screen = z.strictObject({
+  id: z.literal('screen'),
+  hurt: z.strictObject({
+    /** vignette colour at the screen edge */
+    color,
+    /** edge opacity of a hit of `fullAt` damage (smaller hits scale down to `min`) */
+    peak: z.number().min(0).max(1),
+    min: z.number().min(0).max(1),
+    /** damage that counts as a full-strength hit */
+    fullAt: z.number().positive(),
+    /** seconds the vignette takes to fade */
+    duration: z.number().positive(),
+    /** camera shake added per hit (CameraShake units, 0.1 light .. 0.5 slam) */
+    shake: z.number().min(0),
+    /** colour fringe at the edges, px at full strength, and how long it lasts (s) */
+    chroma: z.strictObject({ px: z.number().min(0), duration: z.number().positive() }),
+    /** saturation the picture drops to at full strength (1 = none) and how long it takes to come back (s) */
+    desat: z.strictObject({ to: z.number().min(0).max(1), duration: z.number().positive() }),
+  }),
+  lowHp: z.strictObject({
+    /** below this HP fraction the edge pulses */
+    below: z.number().min(0).max(1),
+    /** pulses per second at `below` and at 0 HP */
+    hz: z.tuple([z.number().positive(), z.number().positive()]),
+    /** edge opacity of the pulse (min..max swing) at `below` and at 0 HP */
+    low: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+    high: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+  }),
+});
+export type ScreenTuning = z.infer<typeof Screen>;
+
+/** A cue-map rule (data/tuning/cues.json): when a skill announces `event` (with these tags and weight), play this look, sound and camera. */
+export const CueRule = z.strictObject({
+  event: z.enum(['windup', 'swing', 'hit', 'kill', 'hurt', 'land', 'dash', 'adapt', 'zone']),
+  /** every tag must be on the cue (the skill's tags, the effect type and the owner's team) */
+  tags: z.array(z.string()).optional(),
+  weight: z.enum(['light', 'heavy', 'finisher', 'boss']).optional(),
+  /** a named look (smear.json style, Fx name or particle recipe); a skill's own `vfx` beats it */
+  vfx: z.string().optional(),
+  /** a preset from tuning/sfx.json */
+  sfx: z.string().optional(),
+  pitch: z.number().positive().optional(),
+  /** camera shake amount */
+  shake: z.number().min(0).optional(),
+  /** seconds the owner and the victim freeze (never global time) */
+  hitstop: z.number().min(0).optional(),
+});
+export type CueRule = z.infer<typeof CueRule>;
+
+/** data/tuning/cues.json: events + tags + weight -> look, sound, camera. The most specific rule wins per channel. */
+export const Cues = z.strictObject({
+  id: z.literal('cues'),
+  rules: z.array(CueRule),
+  /** damage at or above which a skill that names no `weight` counts as heavy / a finisher */
+  heavyAt: z.number().positive(),
+  finisherAt: z.number().positive(),
+});
+export type CuesTuning = z.infer<typeof Cues>;
+
+/** data/tuning/liquid.json: real liquid on the floor (src/game/render/Liquid.ts): acid zones, death spills, puddles. Kinds are keyed by the zone's `liquid` / `spill`. */
+const LiquidLook = z.strictObject({
+  /** seconds to spread out to full size (a quick splat, then it settles) */
+  spread: z.number().positive(),
+  /** how far past full size the splat flies before it settles (share of the radius) */
+  overshoot: z.number().min(0).max(0.6),
+  /** how far the edge bulges in and out (share of the radius), and how fast (Hz) */
+  wobble: z.number().min(0).max(0.5),
+  wobbleHz: z.number().positive(),
+  /** bumps around the edge */
+  lobes: z.number().int().min(2).max(12),
+  /** strength of the wet highlight */
+  gloss: z.number().min(0).max(3),
+  /** darker band at the edge, as a share of the radius */
+  rim: z.number().min(0).max(0.6),
+  /** self-lit share, so it reads in shadow */
+  glow: z.number().min(0).max(1),
+  opacity: z.number().min(0).max(1),
+  /** bubbles drawn in the surface (0..1 density) */
+  bubbles: z.number().min(0).max(1),
+  /** seconds fading out at the end of its life */
+  fade: z.number().positive(),
+  /** particle recipe for bubbles popping on the surface / fumes rising off it, and how often (s) for the whole pool; left out = none */
+  bubbleRecipe: z.string().optional(),
+  fumeRecipe: z.string().optional(),
+  fumeEvery: z.number().positive().optional(),
+});
+export const Liquid = z.strictObject({
+  id: z.literal('liquid'),
+  base: LiquidLook,
+  kinds: z.record(z.string(), LiquidLook.partial()),
+});
+export type LiquidTuning = z.infer<typeof Liquid>;
+export type LiquidLookDef = z.infer<typeof LiquidLook>;
+
+/** data/tuning/groundaoe.json: the ground slam look (src/game/render/GroundAoe.ts): crack decal, shockwave, debris, dust. Keyed by the `vfx` name of the strike. */
+const GroundAoeLook = z.strictObject({
+  crack: z.strictObject({
+    /** main cracks running out from the centre */
+    rays: z.number().int().min(3).max(20),
+    /** crack width in texture pixels (of 256) */
+    width: z.number().positive(),
+    /** decal size as a share of the strike's radius */
+    reach: z.number().positive().max(2),
+    /** strikes smaller than this (metres) leave no crack: a small blast is a splash, not a slam (default 0) */
+    minRadius: z.number().min(0).optional(),
+    /** seconds to shoot out to full size, to stay, and to fade */
+    grow: z.number().positive(),
+    hold: z.number().min(0),
+    fade: z.number().positive(),
+    /** the crack's dark line and the glow in it; "$" is the strike's colour */
+    color: z.union([color, z.literal('$')]),
+    glow: z.union([color, z.literal('$')]),
+    /** dark scorch disc under the cracks (0..1) */
+    scorch: z.number().min(0).max(1),
+  }),
+  debris: z.strictObject({
+    /** chunks thrown: base + perMetre * radius */
+    base: z.number().min(0),
+    perMetre: z.number().min(0),
+    speed: z.number().positive(),
+    size: z.number().positive(),
+    life: z.number().positive(),
+    color: color,
+  }),
+  /** particle recipes: the shockwave ring and the dust that rolls out */
+  ring: z.string().optional(),
+  dust: z.string().optional(),
+  /** camera shake added with the slam (0 = the skill's own shake only) */
+  shake: z.number().min(0),
+});
+export const GroundAoe = z.strictObject({
+  id: z.literal('groundaoe'),
+  base: GroundAoeLook,
+  /** the strike vfx names that read as a ground slam; each may override any part of the base */
+  cues: z.record(z.string(), z.strictObject({ crack: GroundAoeLook.shape.crack.partial().optional(), debris: GroundAoeLook.shape.debris.partial().optional(), ring: z.string().optional(), dust: z.string().optional(), shake: z.number().min(0).optional() })),
+});
+export type GroundAoeTuning = z.infer<typeof GroundAoe>;
+export type GroundAoeLookDef = z.infer<typeof GroundAoeLook>;
+export const TUNING = { encounter: EncounterTuning, packs: PacksTuning, arena: Arena, dna: Dna, waves: Waves, camera: Camera, gen: Gen, sfx: Sfx, readability: Readability, hints: Hints, deathcard: DeathCard, adapt: Adapt, anim: Anim, clips: Clips, music: Music, scene: Scene, hud: Hud, trails: Trails, smear: Smear, killpop: KillPop, afterimage: Afterimage , telegraph: Telegraph, particles: Particles, impact: Impact, screen: Screen, cues: Cues, liquid: Liquid, groundaoe: GroundAoe } as const;
 export type Tuning = { [K in keyof typeof TUNING]: z.infer<(typeof TUNING)[K]> };

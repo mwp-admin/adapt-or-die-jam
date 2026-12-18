@@ -14,7 +14,7 @@ const AUTHORED: EncounterDef = {
   rooms: [{ waves: [{ delay: 1, spawn: { coccus: 6 } }, { delay: 1.5, spawn: { coccus: 7, capsid: 1 } }] }],
 };
 
-function setup(incursion: 'lungs' | 'gut' | 'marrow' | EncounterDef = AUTHORED, difficulty = 1, extra: { threat?: number; boss?: string } = {}) {
+function setup(incursion: 'lungs' | 'gut' | 'brain' | EncounterDef = AUTHORED, difficulty = 1, extra: { threat?: number; boss?: string } = {}) {
   const a = arena();
   const spawned: string[] = [];
   const telegraphs: string[] = [];

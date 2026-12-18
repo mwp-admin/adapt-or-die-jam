@@ -5,6 +5,7 @@ import { TUNING } from '../../core/content/schema';
 import telegraphJson from '../../../data/tuning/telegraph.json';
 import killpopJson from '../../../data/tuning/killpop.json';
 import impactJson from '../../../data/tuning/impact.json';
+import liquidJson from '../../../data/tuning/liquid.json';
 import { Fx } from './Fx';
 
 const killpop = TUNING.killpop.parse(killpopJson);
@@ -59,6 +60,43 @@ describe('Fx gibs', () => {
     expect(scene.children.length).toBeGreaterThan(before + 10);
     for (let i = 0; i < 60; i++) fx.update(0.1); // 6 s: past chunks, drops and stain life
     expect(scene.children.length).toBe(before);
+  });
+});
+
+describe('Fx death spill (liquid)', () => {
+  const liquid = TUNING.liquid.parse(liquidJson);
+  const pools = (scene: THREE.Scene) => scene.children.filter((o) => (o as THREE.Mesh).material instanceof THREE.ShaderMaterial) as THREE.Mesh[];
+
+  it('a kill spills real liquid, not flat discs: it spreads, wobbles on the fx clock, fades, and is cleaned up', () => {
+    const scene = new THREE.Scene();
+    const fx = new Fx(scene, { liquid: () => liquid });
+    const { view, ch } = body();
+    scene.add(view);
+    fx.bind(ch, view);
+    fx.play('gibs', ch, {});
+    const spill = pools(scene);
+    expect(spill.length).toBeGreaterThan(3); // the big splat and its droplets
+    const u = (m: THREE.Mesh, k: string) => ((m.material as THREE.ShaderMaterial).uniforms[k] as { value: number }).value;
+    fx.update(0.05);
+    const early = u(spill[0]!, 'uSpread');
+    fx.update(0.5);
+    expect(u(spill[0]!, 'uSpread')).toBeGreaterThan(early);
+    expect(u(spill[0]!, 'uTime')).toBeCloseTo(0.55, 5);
+    for (let i = 0; i < 60; i++) fx.update(0.1);
+    expect(pools(scene)).toHaveLength(0);
+    expect(scene.children.length).toBe(1); // just the body
+  });
+
+  it('keeps no more than the liquid cap on the floor', () => {
+    const scene = new THREE.Scene();
+    const fx = new Fx(scene, { liquid: () => liquid });
+    for (let i = 0; i < 30; i++) {
+      const { view, ch } = body();
+      scene.add(view);
+      fx.bind(ch, view);
+      fx.play('gibs', ch, {});
+    }
+    expect(pools(scene).length).toBeLessThanOrEqual(72);
   });
 });
 

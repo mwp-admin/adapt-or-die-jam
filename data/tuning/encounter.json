@@ -14,5 +14,6 @@
     1,
     1.5
   ],
-  "maxAlive": 20
+  "maxAlive": 20,
+  "corpseSeconds": 2.5
 }

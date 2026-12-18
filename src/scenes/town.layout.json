@@ -4,6 +4,10 @@
     "halfX": 19,
     "halfZ": 14.5
   },
+  "cameraInset": {
+    "north": 3,
+    "south": 4.5
+  },
   "ground": {
     "halfX": 20,
     "halfZ": 15,

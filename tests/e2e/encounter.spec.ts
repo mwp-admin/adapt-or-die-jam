@@ -8,6 +8,7 @@ test('lungs room 1 spawns its germs after a telegraph and stays locked until the
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await page.waitForFunction(() => window.__game && window.__game.frames() > 5);
+  await page.evaluate(() => ((window.__game!.run.scene as any).legacyRooms = true)); // these tests drive the old room-by-room run
   await page.evaluate(() => window.__game!.go('run', { incursion: 'lungs' }));
   await page.waitForFunction(() => window.__game!.scene() === 'run');
   await frames(page);

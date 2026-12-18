@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ScreenFx, ScreenOverlay } from './ScreenFx';
 import { ActionController, type Character, type SkillAction } from '../../core';
 import type { Game } from '../boot';
 import { CameraShake } from '../camera/CameraShake';
@@ -10,6 +11,7 @@ import { RigidbodyComponent } from '../RigidbodyComponent';
 import { Animator } from './Animator';
 import { ClipPlayer } from './ClipPlayer';
 import { Fx } from './Fx';
+import { GroundAoe } from './GroundAoe';
 import { Hazards } from './Hazards';
 import { DnaOrbs } from './DnaOrbs';
 import { FALLBACK_MODEL, buildBody, disposeBody, primaryMaterial } from './Model';
@@ -53,6 +55,8 @@ export interface RunRendererOptions {
   lowfx?: boolean;
   /** sound is not drawn: whoever owns audio gets the sfx calls */
   sfx?: FeelSink['sfx'];
+  /** the game canvas: with it the player's hurt vignette and low-HP pulse are drawn over it (without it the state still runs) */
+  screenCanvas?: HTMLElement;
 }
 
 const FLASH_TIME = 0.18;
@@ -77,7 +81,10 @@ export class RunRenderer {
   private dnaOrbs!: DnaOrbs;
   private lootOrbs!: DnaOrbs;
   private hazards!: Hazards;
+  private groundAoe!: GroundAoe;
   private readonly shake = new CameraShake();
+  private screen!: ScreenFx;
+  private overlay: ScreenOverlay | null = null;
   private readonly views = new Map<Character, View>();
   private readonly transientViews = new Map<object, THREE.Mesh>();
   private flashes: { holder: THREE.Group; age: number }[] = [];
@@ -106,6 +113,8 @@ export class RunRenderer {
     const tuning = () => store.content.tuning;
     const lowfx = this.opts.lowfx ?? false;
     this.particles = new Particles(this.scene, tuning().particles, { lowfx });
+    this.screen = new ScreenFx(() => tuning().screen);
+    if (this.opts.screenCanvas) this.overlay = new ScreenOverlay(this.screen, this.opts.screenCanvas, () => tuning().screen.hurt.color);
     this.fx = new Fx(this.scene, {
       particles: this.particles,
       killPop: () => tuning().killpop,
@@ -114,15 +123,17 @@ export class RunRenderer {
       telegraph: () => tuning().telegraph,
       afterimage: () => tuning().afterimage,
       hitFlash: () => tuning().readability.hitFlash,
+      liquid: () => tuning().liquid,
       light: !lowfx,
     });
     this.ring = new Shockring(this.scene);
+    this.groundAoe = new GroundAoe(this.scene, () => tuning().groundaoe, this.particles, (amount) => this.shake.add(amount), lowfx);
     this.smear = new Smear(this.scene, () => tuning().smear, { particles: this.particles, textureUrl: `${import.meta.env.BASE_URL}vfx/slash_ribbons.png` });
     this.trails = new Trails(this.scene, () => tuning().trails);
     this.dnaOrbs = new DnaOrbs(this.scene, () => tuning().trails);
     // resource drops reuse the orb at a smaller size; the colour is the resource's
     this.lootOrbs = new DnaOrbs(this.scene, () => ({ ...tuning().trails, orb: { ...tuning().trails.orb, brighten: 0.05, radius: tuning().trails.orb.radius * 0.7, glow: tuning().trails.orb.glow * 0.7, bead: { ...tuning().trails.orb.bead, orbit: 0 } } }));
-    this.hazards = new Hazards(this.scene, () => tuning().telegraph, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player');
+    this.hazards = new Hazards(this.scene, () => tuning().telegraph, this.particles, (l) => l.ctx.ch.find(HealthComponent)?.team === 'player', () => tuning().liquid);
   }
 
   /** Draw everything at `alpha` between ticks; `dt` is real time (animation, particles and shake play through hitstop). */
@@ -161,13 +172,18 @@ export class RunRenderer {
       const ground = this.world.surfaceBelow(this.lerped);
       v.shadow.position.set(this.lerped.x, ground + 0.03, this.lerped.z);
       v.shadow.scale.setScalar(rb.radius * 1.1 * Math.max(0.4, 1 - (this.lerped.y - ground) * 0.12));
-      if (ch.find(HealthComponent)?.team === 'player') {
+      const health = ch.find(HealthComponent);
+      if (health?.team === 'player') {
+        this.screen.setHp(health.hp / health.maxHp);
         const held = turn;
         this.fx.setCharge(ch, held?.vars.charge ?? 0);
       }
     }
+    this.screen.update(dt);
+    this.overlay?.draw();
     this.fx.update(dt);
     this.particles.update(dt);
+    this.groundAoe.update(dt);
     this.smear.update(dt);
     this.ring.update(dt);
     const { transients } = combat;
@@ -208,6 +224,8 @@ export class RunRenderer {
     for (const f of this.flashes) this.scene.remove(f.holder);
     this.flashes = [];
     this.hazards?.clear();
+    this.overlay?.dispose();
+    this.groundAoe?.clear();
     this.shadowGeo.dispose();
   }
 
@@ -250,7 +268,8 @@ export class RunRenderer {
     const off = ch.events.on('damaged', (e) => {
       if (e.tags.includes('silent')) return;
       const quiet = e.tags.some((t) => t === 'dot' || t === 'self');
-      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : undefined });
+      this.fx.hit(ch, { amount: e.amount, dir: e.dir, onPlayer: def?.team === 'player', quiet, mul: e.mul, weight: def?.tags?.includes('boss') ? 'boss' : e.weight });
+      if (!quiet && def?.team === 'player') this.shake.add(this.screen.hurt(e.amount));
       if (!quiet) anim.hit(e.dir, mover.facingAngle, Math.min(1.6, 0.6 + e.amount / 25));
     });
     return {
@@ -282,32 +301,54 @@ export class RunRenderer {
     this.views.delete(ch);
   }
 
-  /** A swing's arc: the curved smear if smear.json has a look for it, else a flat wedge that fades out. */
-  private strikeVfx(name: string, at: { x: number; y: number; z: number }, { radius, arc, yaw, color }: { radius: number; arc: number; yaw: number; color?: string }): void {
-    // an AoE with its own particle recipe (the slam: sparks, debris, dust, with the Shockring floor ring drawn at the real radius) plays it, sized by the radius it was
-    // authored for (3.2 m); the plain `shockwave` keeps the flat wedge, it is the default for every blast
-    if (name !== 'shockwave' && this.particles.has(name)) {
-      if (name === 'slam') this.ring.spawn(at, radius, color);
+  /**
+   * A strike's shape on the floor, from its cue. A smear look draws a swing or stab (a `line` shape sets its reach and
+   * width); a name that is a particle recipe plays at the shape's size (ground AOE: ring + dust); the flat shape that
+   * hit fades out as the fallback, so what is drawn is always where it hurt.
+   */
+  private strikeVfx(
+    name: string,
+    at: { x: number; y: number; z: number },
+    { radius, arc, yaw, color, shape, width, weight }: { radius: number; arc: number; yaw: number; color?: string; shape?: string; width?: number; weight?: string },
+  ): void {
+    // a ground slam (data/tuning/groundaoe.json): crack decal, ring, dust and debris instead of the flat flash
+    if (this.groundAoe?.has(name)) return this.groundAoe.play(name, at, radius, color);
+    // the slam: sparks, debris, dust and the Shockring floor ring drawn at the real radius (3.2 m for the plain one)
+    if (name === 'slam' && this.particles.has(name)) {
+      this.ring.spawn(at, radius, color);
       this.particles.emit(name, { x: at.x, y: at.y + 0.02, z: at.z }, { color, scale: radius / SLAM_RADIUS });
       return;
     }
     if (!this.smear) return;
+    const f = { x: Math.sin(yaw), z: Math.cos(yaw) };
     if (this.smear.has(name)) {
       // the blade's sparks, air wisps and flash fly out ahead of the smear, in the swing's colour
-      const f = { x: Math.sin(yaw), z: Math.cos(yaw) };
       this.particles.emit('swing_burst', { x: at.x + f.x * radius * 0.6, y: at.y, z: at.z + f.z * radius * 0.6 }, { dir: f, color, scale: Math.max(0.7, radius / 2) });
-      return this.smear.spawn(name, at, radius, arc, yaw, color);
+      return this.smear.spawn(name, at, radius, arc, yaw, color, shape === 'rect' ? width : undefined);
     }
-    const rad = THREE.MathUtils.degToRad(Math.min(arc, 360));
-    // CircleGeometry lies in XY from +X. Rotating -90 deg about X sends -Y to +Z, so centre the wedge on -Y to land on the facing.
-    const geo = new THREE.CircleGeometry(radius, 32, -Math.PI / 2 - rad / 2, rad);
-    const mat = new THREE.MeshBasicMaterial({ color: color ?? '#ffffff', transparent: true, opacity: FLASH_OPACITY, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.rotation.set(-Math.PI / 2, 0, 0);
+    if ((shape === 'circle' || shape === 'ring') && this.particles.has(name)) {
+      // ground AOE: the recipe's ring grows to the shape's edge (a scale of 1 spreads to about 3.2 m), heavy ones kick up dust
+      const s = Math.max(0.3, radius / 3.2);
+      this.particles.emit(name, at, { color, scale: s });
+      if (weight === 'heavy' || weight === 'finisher' || weight === 'boss') this.particles.emit('dust', at, { scale: s });
+      return;
+    }
     const holder = new THREE.Group();
     holder.position.set(at.x, at.y + 0.1, at.z);
     holder.rotation.y = yaw;
-    holder.add(mesh);
+    let geo: THREE.BufferGeometry;
+    if (shape === 'rect') {
+      geo = new THREE.PlaneGeometry(width ?? 1, radius);
+      geo.translate(0, -radius / 2, 0); // -Y becomes +Z once laid flat
+      geo.rotateX(-Math.PI / 2);
+    } else {
+      const rad = THREE.MathUtils.degToRad(Math.min(arc, 360));
+      // CircleGeometry lies in XY from +X. Rotating -90 deg about X sends -Y to +Z, so centre the wedge on -Y to land on the facing.
+      geo = new THREE.CircleGeometry(radius, 32, -Math.PI / 2 - rad / 2, rad);
+      geo.rotateX(-Math.PI / 2);
+    }
+    const mat = new THREE.MeshBasicMaterial({ color: color ?? '#ffffff', transparent: true, opacity: FLASH_OPACITY, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    holder.add(new THREE.Mesh(geo, mat));
     this.scene.add(holder);
     this.flashes.push({ holder, age: 0 });
   }

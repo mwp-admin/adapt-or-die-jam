@@ -3,6 +3,17 @@
   "name": "Gut Outbreak",
   "biome": "gut",
   "rooms": 3,
+  "level": {
+    "chambers": [
+      4,
+      5
+    ],
+    "branches": [
+      1,
+      2
+    ],
+    "packs": 8
+  },
   "threat": 2,
   "features": [
     "acid_pool",
