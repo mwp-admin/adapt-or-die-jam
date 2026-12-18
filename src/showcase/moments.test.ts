@@ -31,3 +31,15 @@ describe('public/samples/showcase.json moments', () => {
     }
   });
 });
+
+describe('moment stage envs', () => {
+  it('only name stage envs that exist, with a camera and light', async () => {
+    const { stageConfig } = await import('./stages');
+    for (const m of moments.filter((x) => x.stage)) {
+      const cfg = stageConfig(m.stage!);
+      expect(cfg, `${m.id}: stage ${m.stage}`).toBeDefined();
+      expect(cfg!.camera.distance).toBeGreaterThan(0);
+      expect(cfg!.light.background).toMatch(/^#/);
+    }
+  });
+});

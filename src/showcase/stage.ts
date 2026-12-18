@@ -43,6 +43,14 @@ export interface Stage {
   setView(mode: ViewMode, focus: Vector3, radius?: number): void;
   /** World direction on screen-right at the game camera's yaw. */
   readonly right: Vector3;
+  /** A stage env's own camera (pitch, distance in metres to the focus, vertical fov) for the game view; null = the game's. */
+  setLook(look: StageLook | null): void;
+}
+
+export interface StageLook {
+  pitchDeg: number;
+  distance: number;
+  fov?: number;
 }
 
 const gameCfg = cameraTuning as CameraConfig;
@@ -109,6 +117,7 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
   const goalFocus = new Vector3(0, 0.9, 0);
   let goalDist = gameCfg.distance;
   let wide = true;
+  let look: StageLook | null = null;
   let aspect = 1;
   const fit = (): void => {
     const w = host.clientWidth || 1;
@@ -140,7 +149,16 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
     setView(mode, focus, radius = 0.5) {
       goalFocus.copy(focus);
       wide = mode === 'game';
-      goalDist = wide ? gameCfg.distance : 3.5 + radius * 5;
+      goalDist = wide ? (look?.distance ?? gameCfg.distance) : 3.5 + radius * 5;
+    },
+    setLook(l) {
+      look = l;
+      if (wide) goalDist = l?.distance ?? gameCfg.distance;
+      const fov = l?.fov ?? gameCfg.fov;
+      if (iso.camera.fov !== fov) {
+        iso.camera.fov = fov;
+        iso.camera.updateProjectionMatrix();
+      }
     },
   };
 
@@ -150,7 +168,7 @@ export function createStage(host: HTMLElement, base = import.meta.env.BASE_URL):
     last = now;
     for (const fn of frameFns) fn(dt);
     // close-up leans the camera down to eye the mesh from the side; the game view keeps its steep angle
-    cfg.pitchDeg = MathUtils.damp(cfg.pitchDeg, wide ? gameCfg.pitchDeg : CLOSE_PITCH, 6, dt);
+    cfg.pitchDeg = MathUtils.damp(cfg.pitchDeg, wide ? (look?.pitchDeg ?? gameCfg.pitchDeg) : CLOSE_PITCH, 6, dt);
     cfg.distance = MathUtils.damp(cfg.distance, goalDist * (wide ? widthFix() : 1), 6, dt);
     iso.update(dt, goalFocus);
     renderer.render(scene, iso.camera);

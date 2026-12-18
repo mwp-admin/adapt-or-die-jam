@@ -107,7 +107,7 @@
     { "id": "boss", "name": "Boss", "file": "music/music_boss", "volume": 0.5, "loopStart": 0.0, "loopEnd": 19.5, "note": "boss fight" }
   ],
   "moments": [
-    {"id":"brain_ring","name":"Brain cluster","group":"Environments","note":"Brain arena germ mix (owner lock brain10): a tight cluster of 8 right of the cell, 5 green coccus + 3 purple capsid, standing still","loop":8,"player":{"x":-2,"z":0},"targets":[{"who":"coccus","x":3.0,"z":0.4},{"who":"capsid","x":4.3,"z":-1.1},{"who":"coccus","x":4.6,"z":1.5},{"who":"coccus","x":5.9,"z":0.2},{"who":"capsid","x":6.1,"z":-1.7},{"who":"coccus","x":3.5,"z":-2.2},{"who":"capsid","x":5.3,"z":3.0},{"who":"coccus","x":7.2,"z":1.4}],"script":[]},
+    {"id":"brain_ring","name":"Brain cluster","group":"Environments","stage":"brain","note":"Brain arena germ mix (owner lock brain10): a tight cluster of 8 right of the cell, 5 green coccus + 3 purple capsid, standing still","loop":8,"player":{"x":-2,"z":0},"targets":[{"who":"coccus","x":3.0,"z":0.4},{"who":"capsid","x":4.3,"z":-1.1},{"who":"coccus","x":4.6,"z":1.5},{"who":"coccus","x":5.9,"z":0.2},{"who":"capsid","x":6.1,"z":-1.7},{"who":"coccus","x":3.5,"z":-2.2},{"who":"capsid","x":5.3,"z":3.0},{"who":"coccus","x":7.2,"z":1.4}],"script":[]},
     { "id": "sword_combo", "name": "Sword combo", "group": "Player", "note": "3-hit combo on a small pack", "loop": 3.2, "weapon": "sword",
       "player": { "x": -0.6, "z": 0 },
       "targets": [ { "who": "coccus", "x": 1.2, "z": 0.2, "hp": 200 }, { "who": "coccus", "x": 1.6, "z": -1.6, "hp": 200 }, { "who": "coccus", "x": 1.4, "z": 1.8, "hp": 200 } ],

@@ -68,6 +68,8 @@ export interface MomentEntry {
   /** start the loop with this many hit points left (the low-HP look) */
   hpNow?: number;
   player?: { x: number; z: number };
+  /** play inside this stage env (src/showcase/stages): its arena, light and camera; the camera then holds its focus */
+  stage?: string;
   targets: MomentTarget[];
   script: MomentStep[];
 }
@@ -128,6 +130,8 @@ export class MomentPlayer {
   time = 0;
   slow = false;
   close = false;
+  /** a stage env holds the camera on this point instead of following the fight */
+  lockFocus: Vector3 | null = null;
   private acc = 0;
   private fired = 0;
   private spawned = 0;
@@ -320,6 +324,7 @@ export class MomentPlayer {
     if (!this.actors.length) return;
     const p = this.player.body.rb.position;
     if (this.close) this.focus.set(p.x, 0.9, p.z);
+    else if (this.lockFocus) this.focus.copy(this.lockFocus);
     else {
       const near = this.actors.filter((a) => a === this.player || (this.alive(a) && (this.opts.followRadius === undefined || a.body.rb.position.distanceTo(p) <= this.opts.followRadius)));
       this.focus.set(0, 0.9, 0);

@@ -1,6 +1,7 @@
 // Moments tab (kai): one scripted moment at a time on the stage, played by the real game (momentPlayer.ts). The sequences
 // are data: `moments` in public/samples/showcase.json.
 import { MomentPlayer, type MomentEntry } from './momentPlayer';
+import { mountStageEnv, stageFocus, type StageEnv } from './stages';
 import type { Tab } from './tabs';
 
 export type { Aim, MomentEntry, MomentStep, MomentTarget } from './momentPlayer';
@@ -12,8 +13,14 @@ export const momentsTab: Tab = {
     const list = (data.moments as MomentEntry[]).filter((m) => m.targets && m.script);
     const player = new MomentPlayer(stage);
     let current: MomentEntry | null = null;
+    let env: StageEnv | null = null;
     const startMoment = (m: MomentEntry): void => {
       current = m;
+      if (env?.id !== m.stage) {
+        env?.dispose();
+        env = m.stage ? mountStageEnv(stage, m.stage) : null;
+      }
+      player.lockFocus = env ? stageFocus(env) : null;
       player.start(m);
     };
 
@@ -74,6 +81,9 @@ export const momentsTab: Tab = {
     if (!list.length) panel.append(Object.assign(document.createElement('div'), { className: 'sc-coming', textContent: 'Moments: coming' }));
     else buttons.get(list[0]!.id)?.click();
 
-    return () => player.dispose();
+    return () => {
+      env?.dispose();
+      player.dispose();
+    };
   },
 };
